@@ -2,9 +2,12 @@ import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import Image from 'next/image'
+import Link from 'next/link'
 import ShareProfileButton from '@/components/ShareProfileButton'
+import ThemeToggle from '@/components/ThemeToggle'
+import { getCategoryTheme } from '@/lib/category-theme'
 import { cache } from 'react'
-import { ShieldCheck, Gift, CheckCircle2, PackageOpen, Sparkles, User } from 'lucide-react'
+import { ShieldCheck, Gift, CheckCircle2, PackageOpen, Sparkles, User, ArrowLeft } from 'lucide-react'
 
 type Props = {
   params: Promise<{ username: string }>
@@ -67,12 +70,25 @@ export default async function PublicProfilePage({ params }: Props) {
   const availableCount = items?.filter((i) => i.status === 'available').length || 0
 
   return (
-    <main className="min-h-screen bg-cotton pb-20 selection:bg-blush/50 selection:text-ink">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-8 sm:pt-16">
+    <main className="min-h-screen bg-cotton pb-20 selection:bg-blush/50 selection:text-ink transition-colors">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-12">
+
+        {/* Back Link to Home */}
+        <div className="flex items-center justify-between pb-4">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-parchment-light/80 border border-transparent hover:border-parchment"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
+            <span>Wishlink Home</span>
+          </Link>
+
+          <ThemeToggle />
+        </div>
 
         {/* Profile Registry Header */}
-        <header className="paper-tag rounded-3xl p-6 sm:p-8 mb-8 text-center sm:text-left flex flex-col sm:flex-row items-center sm:items-start gap-6 relative overflow-hidden bg-white border border-parchment md-elevation-1">
-          <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-parchment-light border border-parchment shrink-0 shadow-xs flex items-center justify-center">
+        <header className="paper-tag rounded-3xl p-6 sm:p-8 mb-8 text-center sm:text-left flex flex-col sm:flex-row items-center sm:items-start gap-6 relative overflow-hidden border border-parchment md-elevation-1">
+          <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-parchment-light dark:bg-[#1E1B18] border border-parchment shrink-0 shadow-xs flex items-center justify-center">
             {avatarUrl ? (
               <Image
                 src={avatarUrl}
@@ -84,7 +100,7 @@ export default async function PublicProfilePage({ params }: Props) {
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-parchment-light to-parchment text-mocha/60">
+              <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-parchment-light to-parchment dark:from-[#25201C] dark:to-[#1A1714] text-mocha/60 dark:text-[#EAD9C4]/60">
                 <User className="w-10 h-10 stroke-[1.8]" />
               </div>
             )}
@@ -105,12 +121,12 @@ export default async function PublicProfilePage({ params }: Props) {
             </div>
 
             <div className="flex items-center justify-center sm:justify-start gap-3 pt-1 text-xs text-slate-muted flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-parchment-light/80 text-mocha font-semibold border border-parchment">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-parchment-light/80 dark:bg-[#25201C] text-mocha dark:text-[#EAD9C4] font-semibold border border-parchment">
                 <Gift className="w-3.5 h-3.5 text-caramel stroke-[2]" />
                 <span>{availableCount} {availableCount === 1 ? 'wish' : 'wishes'} available</span>
               </span>
 
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-spruce-light text-spruce font-semibold border border-spruce/20">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-spruce-light dark:bg-[#14261E] text-spruce dark:text-[#8BBB93] font-semibold border border-spruce/20">
                 <ShieldCheck className="w-3.5 h-3.5 stroke-[2]" />
                 <span>Zero-leak delivery address privacy</span>
               </span>
@@ -123,7 +139,7 @@ export default async function PublicProfilePage({ params }: Props) {
           <div className="flex items-center justify-between">
             <h2 className="text-lg sm:text-xl font-serif font-bold text-ink flex items-center gap-2">
               <span>Wishlist Catalog</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-sans font-semibold bg-parchment-light text-mocha border border-parchment">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-sans font-semibold bg-parchment-light dark:bg-[#25201C] text-mocha dark:text-[#EAD9C4] border border-parchment">
                 <Sparkles className="w-3 h-3 inline mr-1 text-caramel" />
                 Curated
               </span>
@@ -134,7 +150,7 @@ export default async function PublicProfilePage({ params }: Props) {
           </div>
 
           {!items || items.length === 0 ? (
-            <div className="paper-tag rounded-3xl p-12 text-center bg-white border border-parchment md-elevation-1 space-y-3">
+            <div className="paper-tag rounded-3xl p-12 text-center border border-parchment md-elevation-1 space-y-3">
               <PackageOpen className="w-12 h-12 mx-auto text-caramel/60 stroke-[1.5]" />
               <h3 className="text-base font-serif font-bold text-ink">
                 No wishes published yet
@@ -147,17 +163,19 @@ export default async function PublicProfilePage({ params }: Props) {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {items.map((item) => {
                 const isReserved = item.status === 'reserved'
+                const categoryTheme = getCategoryTheme(item.category)
+
                 return (
                   <div
                     key={item.id}
-                    className={`paper-tag rounded-3xl overflow-hidden flex flex-col bg-white border border-parchment md-elevation-1 transition-all ${
+                    className={`paper-tag rounded-3xl overflow-hidden flex flex-col border border-parchment md-elevation-1 transition-all ${
                       isReserved
                         ? 'opacity-70 grayscale-[30%] border-dashed'
-                        : 'hover:border-caramel/40 hover:md-elevation-2'
+                        : `${categoryTheme.borderAccentClass} hover:md-elevation-2`
                     }`}
                   >
                     {/* Item Image */}
-                    <div className="relative aspect-square w-full bg-parchment-light overflow-hidden">
+                    <div className="relative aspect-square w-full bg-parchment-light dark:bg-[#1E1B18] overflow-hidden">
                       {item.image_url ? (
                         <Image
                           src={item.image_url}
@@ -173,11 +191,12 @@ export default async function PublicProfilePage({ params }: Props) {
                         </div>
                       )}
 
-                      {/* Status Badges */}
+                      {/* Status Badges with Category Palette */}
                       <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                        {item.category && (
-                          <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white/95 text-ink shadow-xs backdrop-blur-xs border border-parchment/60">
-                            {item.category}
+                        {item.category && item.category !== 'All Gifts' && (
+                          <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold shadow-xs backdrop-blur-xs border ${categoryTheme.badgeClass}`}>
+                            <span className={`w-1.5 h-1.5 rounded-full ${categoryTheme.dotClass}`} />
+                            <span>{item.category}</span>
                           </span>
                         )}
                         {isReserved && (
@@ -213,7 +232,7 @@ export default async function PublicProfilePage({ params }: Props) {
                           <button
                             disabled
                             type="button"
-                            className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-parchment-light text-slate-muted cursor-not-allowed text-center"
+                            className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-parchment-light dark:bg-[#25201C] text-slate-muted cursor-not-allowed text-center"
                           >
                             Claimed by another gifter
                           </button>

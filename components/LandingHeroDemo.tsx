@@ -136,7 +136,7 @@ export default function LandingHeroDemo() {
               <button
                 type="button"
                 onClick={() => setCurrentStep(1)}
-                className="inline-flex items-center gap-1 text-xs font-semibold bg-white border border-parchment text-ink px-3 py-1.5 rounded-xl hover:bg-parchment-light cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1 text-xs font-semibold paper-tag border border-parchment text-ink px-3 py-1.5 rounded-xl hover:bg-parchment-light cursor-pointer shadow-2xs"
               >
                 <RotateCcw className="w-3.5 h-3.5 text-caramel" />
                 <span>Restart</span>
@@ -152,7 +152,7 @@ export default function LandingHeroDemo() {
           {currentStep === 1 && (
             <div className="w-full space-y-4 animate-in fade-in duration-200">
               <div className="text-xs font-semibold text-slate-muted">Simulated Atelier Product URL Input:</div>
-              <div className="w-full p-3.5 rounded-2xl bg-white border border-parchment shadow-2xs flex items-center justify-between gap-3 font-mono text-xs text-ink/80">
+              <div className="w-full p-3.5 rounded-2xl paper-tag border border-parchment shadow-2xs flex items-center justify-between gap-3 font-mono text-xs text-ink/80">
                 <div className="flex items-center gap-2 truncate">
                   <Link2 className="w-4 h-4 text-caramel shrink-0" />
                   <span className="truncate">https://atelier-ceramics.com/matte-pour-over-kettle</span>
@@ -174,7 +174,7 @@ export default function LandingHeroDemo() {
 
           {/* STEP 2: Extracted Product Card */}
           {currentStep === 2 && (
-            <div className="w-full p-4 sm:p-5 rounded-2xl bg-white border border-parchment shadow-2xs flex flex-col sm:flex-row items-center gap-5 animate-in fade-in duration-200">
+            <div className="w-full p-4 sm:p-5 rounded-2xl paper-tag border border-parchment shadow-2xs flex flex-col sm:flex-row items-center gap-5 animate-in fade-in duration-200">
               <div className="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-2xl overflow-hidden relative border border-parchment bg-parchment-light">
                 <Image
                   src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&q=80&w=800"
@@ -183,7 +183,7 @@ export default function LandingHeroDemo() {
                   sizes="112px"
                   className="object-cover"
                 />
-                <span className="absolute top-2 left-2 bg-white/95 px-2 py-0.5 rounded-full text-[10px] font-semibold text-ink border border-parchment">
+                <span className="absolute top-2 left-2 bg-white/95 dark:bg-[#1E1B18] px-2 py-0.5 rounded-full text-[10px] font-semibold text-ink border border-parchment">
                   Kitchenware
                 </span>
               </div>
@@ -210,7 +210,7 @@ export default function LandingHeroDemo() {
 
           {/* STEP 3: Gifter Reserves Item */}
           {currentStep === 3 && (
-            <div className="w-full p-5 rounded-2xl bg-white border border-parchment shadow-2xs space-y-4 animate-in fade-in duration-200">
+            <div className="w-full p-5 rounded-2xl paper-tag border border-parchment shadow-2xs space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center justify-between border-b border-parchment pb-3">
                 <span className="text-xs font-serif font-bold text-ink">Gifter View (Public Registry)</span>
                 <span className="text-[11px] text-spruce bg-spruce-light border border-spruce/30 px-2.5 py-0.5 rounded-full font-semibold">
@@ -240,7 +240,7 @@ export default function LandingHeroDemo() {
 
           {/* STEP 4: Recipient Notification & Spoiler-Free Mode */}
           {currentStep === 4 && (
-            <div className="w-full p-5 rounded-2xl bg-white border border-parchment shadow-2xs space-y-4 animate-in fade-in duration-200">
+            <div className="w-full p-5 rounded-2xl paper-tag border border-parchment shadow-2xs space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center justify-between border-b border-parchment pb-3">
                 <div className="flex items-center gap-2">
                   <Bell className="w-4 h-4 text-ribbon" />
@@ -289,7 +289,7 @@ export default function LandingHeroDemo() {
 
           {/* STEP 5: Recipient Approves Address */}
           {currentStep === 5 && (
-            <div className="w-full p-5 rounded-2xl bg-white border border-parchment shadow-2xs space-y-4 animate-in fade-in duration-200">
+            <div className="w-full p-5 rounded-2xl paper-tag border border-parchment shadow-2xs space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center justify-between border-b border-parchment pb-3">
                 <span className="text-xs font-serif font-bold text-ink">Select Private Destination</span>
                 <span className="text-[11px] font-mono text-slate-muted">Step 5 of 6</span>
@@ -326,7 +326,7 @@ export default function LandingHeroDemo() {
 
           {/* STEP 6: Delivery Tracking Revealed to Gifter */}
           {currentStep === 6 && (
-            <div className="w-full p-5 rounded-2xl bg-white border border-parchment shadow-2xs space-y-4 animate-in fade-in duration-200">
+            <div className="w-full p-5 rounded-2xl paper-tag border border-parchment shadow-2xs space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center justify-between border-b border-parchment pb-3">
                 <div className="flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-caramel" />
@@ -350,7 +350,7 @@ export default function LandingHeroDemo() {
                     <span>{copiedAddress ? 'Copied' : 'Copy Address'}</span>
                   </button>
                 </div>
-                <p className="text-xs font-medium text-ink bg-white p-2.5 rounded-lg border border-parchment">
+                <p className="text-xs font-medium text-ink bg-white dark:bg-[#1A1714] p-2.5 rounded-lg border border-parchment">
                   Alex Rivera<br />
                   742 Evergreen Terrace, Apt 4B<br />
                   Springfield, OR 97477

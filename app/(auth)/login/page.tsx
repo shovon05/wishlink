@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import MaterialErrorBanner from '@/components/MaterialErrorBanner'
-import { Gift, Lock, ArrowLeft, Fingerprint, Sparkles } from 'lucide-react'
+import ThemeToggle from '@/components/ThemeToggle'
+import { Gift, Lock, ArrowLeft, Fingerprint, Sparkles, Mail, CheckCircle2, Loader2 } from 'lucide-react'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -14,6 +15,9 @@ export default function LoginPage() {
   const [activeTab, setActiveTab] = useState<'signin' | 'signup'>('signin')
   const [loadingGoogle, setLoadingGoogle] = useState(false)
   const [loadingPasskey, setLoadingPasskey] = useState(false)
+  const [loadingEmail, setLoadingEmail] = useState(false)
+  const [email, setEmail] = useState('')
+  const [emailSent, setEmailSent] = useState(false)
   const [errorMsg, setErrorMsg] = useState<unknown>(null)
 
   const handleGoogleLogin = async () => {
@@ -45,8 +49,6 @@ export default function LoginPage() {
       }
 
       // Supabase Passwordless Passkey Login
-      // Prompts the browser's credential manager (Bitwarden, 1Password, Touch ID, Face ID, YubiKey)
-      // to select the user's enrolled passkey and authenticate with zero passwords.
       const { data, error } = await supabase.auth.signInWithPasskey()
 
       if (error) {
@@ -64,15 +66,48 @@ export default function LoginPage() {
     }
   }
 
+  const handleEmailMagicLink = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const sanitizedEmail = email.trim().toLowerCase()
+
+    if (!sanitizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sanitizedEmail)) {
+      setErrorMsg(new Error('Please provide a valid email address.'))
+      return
+    }
+
+    setErrorMsg(null)
+    setLoadingEmail(true)
+
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email: sanitizedEmail,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      })
+
+      if (error) {
+        setErrorMsg(error)
+        return
+      }
+
+      setEmailSent(true)
+    } catch (err) {
+      setErrorMsg(err)
+    } finally {
+      setLoadingEmail(false)
+    }
+  }
+
   return (
-    <main className="min-h-screen bg-cotton flex flex-col justify-between items-center px-4 py-8 sm:py-12 relative overflow-hidden">
+    <main className="min-h-screen bg-cotton flex flex-col justify-between items-center px-4 py-8 sm:py-12 relative overflow-hidden transition-colors">
       {/* Subtle luxury ambient glow */}
       <div 
         aria-hidden="true" 
-        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[360px] bg-gradient-to-b from-blush/30 via-parchment/20 to-transparent blur-3xl opacity-70" 
+        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[360px] bg-gradient-to-b from-blush/30 dark:from-blush/10 via-parchment/20 to-transparent blur-3xl opacity-70" 
       />
 
-      {/* Top Header / Back Link */}
+      {/* Top Header / Back Link & Theme Toggle */}
       <header className="w-full max-w-md flex items-center justify-between z-10">
         <Link
           href="/"
@@ -81,14 +116,13 @@ export default function LoginPage() {
           <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
           <span>Return to Wishlink</span>
         </Link>
-        <span className="text-[11px] font-mono tracking-widest uppercase text-caramel font-semibold">
-          Studio Access
-        </span>
+        
+        <ThemeToggle />
       </header>
 
       {/* Main Auth Container */}
       <div className="w-full max-w-md my-auto py-6 z-10">
-        <div className="paper-tag rounded-3xl p-6 sm:p-9 space-y-7 relative border border-parchment md-elevation-2 bg-white">
+        <div className="paper-tag rounded-3xl p-6 sm:p-9 space-y-7 relative border border-parchment md-elevation-2">
           
           {/* Bespoke Crest & Emblem */}
           <div className="text-center space-y-3">
@@ -117,16 +151,16 @@ export default function LoginPage() {
           <div 
             role="tablist" 
             aria-label="Authentication Options"
-            className="grid grid-cols-2 p-1 rounded-2xl bg-parchment-light/70 border border-parchment text-xs font-semibold"
+            className="grid grid-cols-2 p-1 rounded-2xl bg-parchment-light/70 dark:bg-[#1E1B18] border border-parchment text-xs font-semibold"
           >
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === 'signin'}
-              onClick={() => { setActiveTab('signin'); setErrorMsg(null) }}
+              onClick={() => { setActiveTab('signin'); setErrorMsg(null); setEmailSent(false) }}
               className={`py-2 px-3 rounded-xl transition-all cursor-pointer text-center min-h-[40px] ${
                 activeTab === 'signin'
-                  ? 'bg-white text-ink shadow-xs font-bold border border-parchment/60'
+                  ? 'bg-white dark:bg-[#2C2621] text-ink shadow-xs font-bold border border-parchment/60'
                   : 'text-slate-muted hover:text-ink'
               }`}
             >
@@ -136,10 +170,10 @@ export default function LoginPage() {
               type="button"
               role="tab"
               aria-selected={activeTab === 'signup'}
-              onClick={() => { setActiveTab('signup'); setErrorMsg(null) }}
+              onClick={() => { setActiveTab('signup'); setErrorMsg(null); setEmailSent(false) }}
               className={`py-2 px-3 rounded-xl transition-all cursor-pointer text-center min-h-[40px] ${
                 activeTab === 'signup'
-                  ? 'bg-white text-ink shadow-xs font-bold border border-parchment/60'
+                  ? 'bg-white dark:bg-[#2C2621] text-ink shadow-xs font-bold border border-parchment/60'
                   : 'text-slate-muted hover:text-ink'
               }`}
             >
@@ -157,49 +191,104 @@ export default function LoginPage() {
             />
           )}
 
-          {/* Authentication Actions */}
-          <div className="space-y-3.5">
-            {/* 1. Primary Passkey / Passwordless Login Button */}
-            <button
-              onClick={handlePasskeyLogin}
-              disabled={loadingGoogle || loadingPasskey}
-              type="button"
-              className="posh-button-primary w-full flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl text-sm font-semibold active:scale-98 disabled:opacity-50 cursor-pointer border border-mocha/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel min-h-[48px] shadow-sm"
-            >
-              <Fingerprint className="w-5 h-5 text-blush stroke-[2.2]" />
-              <span>
-                {loadingPasskey ? 'Waiting for Authenticator / Password Manager...' : 'Sign in with Passkey / Bitwarden'}
-              </span>
-            </button>
-
-            {/* Elegant Divider */}
-            <div className="relative py-1.5 flex items-center justify-center">
-              <div className="w-full border-t border-parchment" />
-              <span className="bg-white px-3 text-[10px] font-semibold text-caramel uppercase tracking-widest font-mono">
-                or continue with
-              </span>
+          {/* Email Magic Link Sent Feedback */}
+          {emailSent ? (
+            <div className="p-5 rounded-2xl bg-spruce-light dark:bg-[#14261E] border border-spruce/30 text-center space-y-3 animate-in fade-in">
+              <div className="w-10 h-10 rounded-full bg-spruce text-white flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-sm font-serif font-bold text-ink">
+                  Secure sign-in link dispatched
+                </h3>
+                <p className="text-xs text-slate-muted leading-relaxed max-w-xs mx-auto">
+                  We sent an encrypted sign-in link to <strong className="text-ink">{email}</strong>. Check your inbox and click the link to continue.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEmailSent(false)}
+                className="text-xs font-semibold text-caramel hover:text-mocha underline pt-1 cursor-pointer"
+              >
+                Use another method or re-enter email
+              </button>
             </div>
+          ) : (
+            /* Authentication Actions */
+            <div className="space-y-3.5">
+              {/* 1. Primary Passkey / Passwordless Login Button */}
+              <button
+                onClick={handlePasskeyLogin}
+                disabled={loadingGoogle || loadingPasskey || loadingEmail}
+                type="button"
+                className="posh-button-primary w-full flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl text-sm font-semibold active:scale-98 disabled:opacity-50 cursor-pointer border border-mocha/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel min-h-[48px] shadow-sm"
+              >
+                <Fingerprint className="w-5 h-5 text-blush stroke-[2.2]" />
+                <span>
+                  {loadingPasskey ? 'Waiting for Authenticator...' : 'Sign in with Passkey / Biometrics'}
+                </span>
+              </button>
 
-            {/* Google OAuth Button */}
-            <button
-              onClick={handleGoogleLogin}
-              disabled={loadingGoogle || loadingPasskey}
-              type="button"
-              className="w-full flex items-center justify-center gap-3 bg-white border border-parchment hover:border-caramel/50 text-ink px-5 py-3.5 rounded-2xl text-sm font-semibold hover:bg-parchment-light/40 disabled:opacity-50 transition-all md-elevation-1 cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel min-h-[48px]"
-            >
-              <svg width="18" height="18" viewBox="0 0 48 48" className="shrink-0" aria-hidden="true">
-                <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.5 6.1 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z" />
-                <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 15.1 18.9 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
-                <path fill="#4CAF50" d="M24 44c5.4 0 10.3-2.1 14-5.5l-6.5-5.4C29.5 34.9 26.9 36 24 36c-5.3 0-9.7-3.4-11.3-8H6v6.1C9.7 39.7 16.3 44 24 44z" />
-                <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.3 5.7l6.5 5.4C40.9 36.6 44 30.9 44 24c0-1.3-.1-2.7-.4-3.5z" />
-              </svg>
-              <span>
-                {loadingGoogle 
-                  ? 'Connecting with Google...' 
-                  : activeTab === 'signin' ? 'Continue with Google' : 'Sign Up with Google'}
-              </span>
-            </button>
-          </div>
+              {/* Google OAuth Button */}
+              <button
+                onClick={handleGoogleLogin}
+                disabled={loadingGoogle || loadingPasskey || loadingEmail}
+                type="button"
+                className="w-full flex items-center justify-center gap-3 bg-white dark:bg-[#1E1B18] border border-parchment hover:border-caramel/50 text-ink px-5 py-3.5 rounded-2xl text-sm font-semibold hover:bg-parchment-light/40 dark:hover:bg-[#28221D] disabled:opacity-50 transition-all md-elevation-1 cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel min-h-[48px]"
+              >
+                <svg width="18" height="18" viewBox="0 0 48 48" className="shrink-0" aria-hidden="true">
+                  <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.5 6.1 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z" />
+                  <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 15.1 18.9 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+                  <path fill="#4CAF50" d="M24 44c5.4 0 10.3-2.1 14-5.5l-6.5-5.4C29.5 34.9 26.9 36 24 36c-5.3 0-9.7-3.4-11.3-8H6v6.1C9.7 39.7 16.3 44 24 44z" />
+                  <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.3 5.7l6.5 5.4C40.9 36.6 44 30.9 44 24c0-1.3-.1-2.7-.4-3.5z" />
+                </svg>
+                <span>
+                  {loadingGoogle 
+                    ? 'Connecting with Google...' 
+                    : activeTab === 'signin' ? 'Continue with Google' : 'Sign Up with Google'}
+                </span>
+              </button>
+
+              {/* Elegant Divider */}
+              <div className="relative py-1.5 flex items-center justify-center">
+                <div className="w-full border-t border-parchment" />
+                <span className="bg-white dark:bg-[#1A1714] px-3 text-[10px] font-semibold text-caramel uppercase tracking-widest font-mono">
+                  or sign in with email link
+                </span>
+              </div>
+
+              {/* Email Magic Link Form */}
+              <form onSubmit={handleEmailMagicLink} className="space-y-2.5">
+                <div className="relative">
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-caramel pointer-events-none" />
+                  <input
+                    type="email"
+                    required
+                    placeholder="Enter your personal email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    disabled={loadingEmail || loadingGoogle || loadingPasskey}
+                    className="w-full pl-10 pr-4 py-3 bg-white dark:bg-[#1E1B18] border border-parchment rounded-2xl text-xs sm:text-sm text-ink placeholder:text-slate-muted/60 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel min-h-[44px]"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loadingEmail || !email.trim()}
+                  className="w-full flex items-center justify-center gap-2 bg-parchment-light hover:bg-parchment dark:bg-[#25201C] dark:hover:bg-[#2C2621] text-ink border border-parchment px-4 py-2.5 rounded-2xl text-xs font-semibold transition-all disabled:opacity-50 cursor-pointer min-h-[42px]"
+                >
+                  {loadingEmail ? (
+                    <Loader2 className="w-4 h-4 animate-spin text-caramel" />
+                  ) : (
+                    <Mail className="w-3.5 h-3.5 text-caramel" />
+                  )}
+                  <span>
+                    {loadingEmail ? 'Sending Secure Link...' : activeTab === 'signin' ? 'Send Sign-In Link' : 'Send Registration Link'}
+                  </span>
+                </button>
+              </form>
+            </div>
+          )}
 
           {/* Privacy Guarantee Seal */}
           <div className="pt-2 border-t border-parchment/60 flex items-center justify-center gap-2 text-[11px] text-slate-muted">

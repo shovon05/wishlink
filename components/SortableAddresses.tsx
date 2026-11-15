@@ -1,11 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { GripVertical, Trash2, MapPin, Plus, Loader2, ShieldCheck, Lock } from 'lucide-react'
+import { createClient } from '@/lib/supabase/client'
+import { useRouter } from 'next/navigation'
+import { GripVertical, Trash2, MapPin, Plus, Loader2, Star, ShieldCheck, Lock } from 'lucide-react'
 import MaterialErrorBanner from '@/components/MaterialErrorBanner'
 
 export interface AddressItem {
@@ -13,56 +14,81 @@ export interface AddressItem {
   user_id: string
   label: string | null
   full_address: string
-  priority: number
-  is_default?: boolean
-  created_at?: string
+  is_default: boolean
+  sort_order: number
 }
 
-const LABELS = ['Primary Home', 'Current Residence', 'Work / Office', 'Family House', 'P.O. Box / Locker', 'Other']
+const LABELS = ['Primary Residence', 'Office / Studio', 'Family Home', 'PO Box', 'Other']
 
 export default function SortableAddresses({
+  addresses: propAddresses,
   initialAddresses,
-  userId,
 }: {
-  initialAddresses: AddressItem[]
-  userId: string
-  initialAutoShare?: boolean
+  addresses?: AddressItem[]
+  initialAddresses?: AddressItem[]
+  userId?: string
 }) {
-  const [addresses, setAddresses] = useState<AddressItem[]>(initialAddresses)
-  const [label, setLabel] = useState('Primary Home')
-  const [fullAddress, setFullAddress] = useState('')
+  const initial = initialAddresses || propAddresses || []
+  const [addresses, setAddresses] = useState<AddressItem[]>(initial)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<unknown | null>(null)
 
+  const [label, setLabel] = useState(LABELS[0])
+  const [fullAddress, setFullAddress] = useState('')
+
   const supabase = createClient()
+  const router = useRouter()
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  )
+
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event
+    if (!over || active.id === over.id) return
+
+    setError(null)
+    const oldIndex = addresses.findIndex(a => a.id === active.id)
+    const newIndex = addresses.findIndex(a => a.id === over.id)
+
+    if (oldIndex !== -1 && newIndex !== -1) {
+      const newAddresses = arrayMove(addresses, oldIndex, newIndex)
+      setAddresses(newAddresses)
+
+      try {
+        const updates = newAddresses.map((addr, index) =>
+          supabase.from('addresses').update({ sort_order: index }).eq('id', addr.id)
+        )
+        await Promise.all(updates)
+        router.refresh()
+      } catch (err) {
+        setError(err)
+      }
+    }
+  }
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault()
-
-    const sanitizedAddress = fullAddress.trim()
-    const sanitizedLabel = label.trim()
-
-    if (!sanitizedAddress) return
-    if (sanitizedAddress.length > 500) {
-      setError('Address is too long (maximum 500 characters).')
-      return
-    }
+    if (!fullAddress.trim()) return
 
     setLoading(true)
     setError(null)
 
-    const priority = addresses.length > 0 ? Math.max(...addresses.map(a => a.priority)) + 1 : 0
-    const isFirst = addresses.length === 0
-
     try {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
+      const isFirst = addresses.length === 0
+
       const { data, error: insertError } = await supabase
         .from('addresses')
         .insert({
-          user_id: userId,
-          label: sanitizedLabel,
-          full_address: sanitizedAddress,
-          priority,
+          user_id: user.id,
+          label,
+          full_address: fullAddress.trim(),
           is_default: isFirst,
+          sort_order: addresses.length,
         })
         .select()
         .single()
@@ -70,8 +96,9 @@ export default function SortableAddresses({
       if (insertError) throw insertError
 
       if (data) {
-        setAddresses(prev => [...prev, data as AddressItem])
+        setAddresses(prev => [...prev, data])
         setFullAddress('')
+        router.refresh()
       }
     } catch (err) {
       setError(err)
@@ -81,101 +108,55 @@ export default function SortableAddresses({
   }
 
   const handleDelete = async (id: string) => {
-    if (confirm('Delete this delivery address from your account?')) {
-      setError(null)
-      try {
-        const { error: deleteError } = await supabase.from('addresses').delete().eq('id', id)
-        if (deleteError) throw deleteError
-        setAddresses(prev => prev.filter(a => a.id !== id))
-      } catch (err) {
-        setError(err)
-      }
+    if (!window.confirm('Delete this saved delivery address?')) return
+    setError(null)
+
+    const prev = addresses
+    setAddresses(addresses.filter(a => a.id !== id))
+
+    try {
+      const { error: delError } = await supabase.from('addresses').delete().eq('id', id)
+      if (delError) throw delError
+      router.refresh()
+    } catch (err) {
+      setAddresses(prev)
+      setError(err)
     }
   }
 
   const handleSetDefault = async (id: string) => {
     setError(null)
     try {
-      const { error: resetError } = await supabase
-        .from('addresses')
-        .update({ is_default: false })
-        .eq('user_id', userId)
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
 
-      if (resetError) throw resetError
+      await supabase.from('addresses').update({ is_default: false }).eq('user_id', user.id)
+      await supabase.from('addresses').update({ is_default: true }).eq('id', id)
 
-      const { error: updateError } = await supabase
-        .from('addresses')
-        .update({ is_default: true })
-        .eq('id', id)
-
-      if (updateError) throw updateError
-
-      setAddresses(prev =>
-        prev.map(a => ({
-          ...a,
-          is_default: a.id === id,
-        }))
-      )
-    } catch (err) {
-      setError(err)
-    }
-  }
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 5,
-      },
-    }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
-  )
-
-  const handleDragEnd = async (event: DragEndEvent) => {
-    const { active, over } = event
-    if (!over || active.id === over.id) return
-
-    const oldIndex = addresses.findIndex(a => a.id === active.id)
-    const newIndex = addresses.findIndex(a => a.id === over.id)
-    const newItems = arrayMove(addresses, oldIndex, newIndex)
-
-    setAddresses(newItems)
-
-    try {
-      const updates = newItems.map((item, idx) => ({
-        id: item.id,
-        user_id: userId,
-        full_address: item.full_address,
-        label: item.label,
-        priority: idx,
-        is_default: item.is_default ?? false,
-      }))
-
-      const { error: upsertError } = await supabase.from('addresses').upsert(updates)
-      if (upsertError) throw upsertError
+      setAddresses(prev => prev.map(a => ({ ...a, is_default: a.id === id })))
+      router.refresh()
     } catch (err) {
       setError(err)
     }
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 transition-colors">
       {/* Explicit Consent Privacy Guarantee Notice */}
-      <div className="paper-tag rounded-3xl p-5 sm:p-6 bg-white border border-parchment space-y-3 md-elevation-1">
+      <div className="paper-tag rounded-3xl p-5 sm:p-6 border border-parchment dark:border-stone-800 bg-white dark:bg-stone-900 space-y-3 md-elevation-1">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-spruce" />
-              <h3 className="font-serif font-bold text-sm text-ink">Strict Consent Guarantee</h3>
+              <ShieldCheck className="w-4 h-4 text-spruce dark:text-[#8BBB93]" />
+              <h3 className="font-serif font-bold text-sm text-ink dark:text-stone-100">Strict Consent Guarantee</h3>
             </div>
-            <p className="text-xs text-slate-muted leading-relaxed">
+            <p className="text-xs text-slate-muted dark:text-stone-400 leading-relaxed">
               Your addresses are never disclosed automatically or displayed on your public wishlist.
               Each gifter must reserve an item, and you explicitly choose which destination to approve for every individual gift.
             </p>
           </div>
 
-          <div className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-spruce-light text-spruce border border-spruce/30 shrink-0">
+          <div className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-spruce-light dark:bg-[#14261E] text-spruce dark:text-[#8BBB93] border border-spruce/30 shrink-0">
             <Lock className="w-3.5 h-3.5" />
             <span>Per-Request Approval</span>
           </div>
@@ -183,12 +164,12 @@ export default function SortableAddresses({
       </div>
 
       {/* Add New Address Card */}
-      <form onSubmit={handleAdd} className="paper-tag rounded-3xl p-6 sm:p-7 space-y-4 bg-white border border-parchment md-elevation-1">
+      <form onSubmit={handleAdd} className="paper-tag rounded-3xl p-6 sm:p-7 space-y-4 border border-parchment dark:border-stone-800 bg-white dark:bg-stone-900 md-elevation-1">
         <div>
-          <h3 className="text-base font-serif font-bold text-ink">
+          <h3 className="text-base font-serif font-bold text-ink dark:text-stone-100">
             Add Delivery Address
           </h3>
-          <p className="text-xs text-slate-muted">
+          <p className="text-xs text-slate-muted dark:text-stone-400">
             Enter your destination. Disclosed only when you approve a gift request.
           </p>
         </div>
@@ -203,22 +184,22 @@ export default function SortableAddresses({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="sm:col-span-1">
-            <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+            <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
               Label
             </label>
             <select
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-white text-ink focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel cursor-pointer min-h-[44px]"
+              className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel cursor-pointer min-h-[44px]"
             >
               {LABELS.map(l => (
-                <option key={l} value={l}>{l}</option>
+                <option key={l} value={l} className="dark:bg-stone-900 dark:text-stone-100">{l}</option>
               ))}
             </select>
           </div>
 
           <div className="sm:col-span-2">
-            <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+            <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
               Street, Apt/Suite, City, State, ZIP, Country *
             </label>
             <input
@@ -228,7 +209,7 @@ export default function SortableAddresses({
               placeholder="e.g. 120 Banani 11, Dhaka 1213"
               value={fullAddress}
               onChange={(e) => setFullAddress(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-white text-ink focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel min-h-[44px]"
+              className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel min-h-[44px]"
             />
           </div>
         </div>
@@ -247,14 +228,14 @@ export default function SortableAddresses({
 
       {/* Saved Addresses List */}
       <div className="space-y-3">
-        <h3 className="text-sm font-serif font-bold text-ink px-1">
+        <h3 className="text-sm font-serif font-bold text-ink dark:text-stone-100 px-1">
           Saved Destinations ({addresses.length})
         </h3>
 
         {addresses.length === 0 ? (
-          <div className="p-8 text-center rounded-3xl bg-white border border-parchment space-y-2">
+          <div className="p-8 text-center rounded-3xl paper-tag border border-parchment dark:border-stone-800 bg-white dark:bg-stone-900 space-y-2">
             <MapPin className="w-8 h-8 text-caramel/40 mx-auto stroke-1" />
-            <p className="text-xs text-slate-muted">
+            <p className="text-xs text-slate-muted dark:text-stone-400">
               No addresses saved yet. Add a destination above so you can select it when approving gift requests.
             </p>
           </div>
@@ -303,14 +284,14 @@ function SortableAddressRow({
     <div
       ref={setNodeRef}
       style={style}
-      className="p-4 rounded-2xl bg-white border border-parchment flex items-center justify-between gap-3 group hover:border-caramel/40 transition-colors shadow-2xs"
+      className="p-4 rounded-2xl paper-tag border border-parchment dark:border-stone-800 bg-white dark:bg-stone-900 flex items-center justify-between gap-3 group hover:border-caramel/40 transition-colors shadow-2xs"
     >
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
           {...attributes}
           {...listeners}
-          className="cursor-grab active:cursor-grabbing p-1.5 text-slate-muted/50 hover:text-ink rounded-lg hover:bg-parchment-light transition-colors"
+          className="cursor-grab active:cursor-grabbing p-1.5 text-slate-muted/50 hover:text-ink dark:text-stone-500 dark:hover:text-stone-200 rounded-lg hover:bg-parchment-light dark:hover:bg-stone-800 transition-colors"
           title="Drag to reorder preference"
         >
           <GripVertical className="w-4 h-4" />
@@ -318,7 +299,7 @@ function SortableAddressRow({
 
         <div className="min-w-0 space-y-0.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-semibold text-ink font-serif">
+            <span className="text-xs font-semibold text-ink dark:text-stone-100 font-serif">
               {address.label || 'Destination'}
             </span>
             {address.is_default && (
@@ -327,7 +308,7 @@ function SortableAddressRow({
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-muted truncate font-sans">
+          <p className="text-xs text-slate-muted dark:text-stone-400 truncate font-sans">
             {address.full_address}
           </p>
         </div>
@@ -338,17 +319,17 @@ function SortableAddressRow({
           <button
             type="button"
             onClick={() => onSetDefault(address.id)}
-            className="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-slate-muted hover:text-ink hover:bg-parchment-light transition-colors cursor-pointer"
+            className="p-1.5 text-slate-muted hover:text-caramel hover:bg-parchment-light dark:hover:bg-stone-800 rounded-xl transition-colors cursor-pointer text-xs"
+            title="Make primary default"
           >
-            Set Default
+            <Star className="w-4 h-4 stroke-[1.8]" />
           </button>
         )}
-
         <button
           type="button"
           onClick={() => onDelete(address.id)}
-          className="p-2 text-slate-muted hover:text-error hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
-          title="Delete address"
+          className="p-1.5 text-slate-muted hover:text-ribbon hover:bg-ribbon-light dark:hover:bg-rose-950/30 rounded-xl transition-colors cursor-pointer"
+          title="Delete destination"
         >
           <Trash2 className="w-4 h-4" />
         </button>

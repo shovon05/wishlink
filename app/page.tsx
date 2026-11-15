@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import LandingHeroDemo from '@/components/LandingHeroDemo'
+import ThemeToggle from '@/components/ThemeToggle'
 import {
   Gift,
   ShieldCheck,
@@ -103,8 +104,10 @@ export default async function Home() {
               href="/demo"
               className="text-xs font-semibold text-slate-muted hover:text-ink hidden sm:inline-flex items-center gap-1.5 transition-colors px-3 py-1.5 rounded-xl hover:bg-parchment-light/80"
             >
-              <span>Explore Demo</span>
+              <span>Sandbox Preview</span>
             </Link>
+
+            <ThemeToggle />
 
             {user ? (
               <div className="flex items-center gap-3">
@@ -172,7 +175,7 @@ export default async function Home() {
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white border border-parchment hover:border-caramel/40 text-ink hover:bg-parchment-light/60 px-5 py-3.5 rounded-2xl text-sm font-semibold transition-all cursor-pointer min-h-[44px]"
           >
             <EyeOff className="w-4 h-4 text-caramel" />
-            <span>Interactive Demo</span>
+            <span>Interactive Sandbox</span>
           </Link>
         </div>
 
@@ -318,7 +321,7 @@ export default async function Home() {
               href="/demo"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white border border-parchment hover:border-caramel/40 text-ink hover:bg-parchment-light/60 px-5 py-3.5 rounded-2xl text-sm font-semibold transition-all cursor-pointer min-h-[44px]"
             >
-              <span>View Interactive Demo</span>
+              <span>View Sandbox Demo</span>
             </Link>
           </div>
         </div>
@@ -335,7 +338,7 @@ export default async function Home() {
 
           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
             <Link href="/about" className="hover:text-ink transition-colors">About</Link>
-            <Link href="/demo" className="hover:text-ink transition-colors">Sample Registry</Link>
+            <Link href="/demo" className="hover:text-ink transition-colors">Sandbox Preview</Link>
             <Link href="/privacy" className="hover:text-ink transition-colors">Privacy Policy</Link>
             <Link href="/terms" className="hover:text-ink transition-colors">Terms of Service</Link>
             <a href="mailto:support@wishlink.me" className="hover:text-ink transition-colors">Contact Support</a>

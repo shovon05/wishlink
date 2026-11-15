@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-@theme {
-  /* Posh Luxury Palette */
+:root {
+  /* Day Mode Foundations */
   --color-cotton: #FAF2E9;
   --color-parchment: #EAD9C4;
   --color-parchment-light: #F4E8D8;
@@ -28,6 +28,121 @@
   --color-spruce: #2D5A46;
   --color-spruce-light: #EDF5F0;
 
+  /* Category Palette 01: Coral / Sunset */
+  --color-cat-coral-primary: #FF9A86;
+  --color-cat-coral-secondary: #FFB399;
+  --color-cat-coral-supporting: #FFD7A6;
+  --color-cat-coral-bg: #FFF0BD;
+
+  /* Category Palette 02: Blush / Rose */
+  --color-cat-rose-primary: #E2B4BE;
+  --color-cat-rose-secondary: #F7D6CF;
+  --color-cat-rose-bg: #FFF5F4;
+  --color-cat-rose-contrast: #4A4A4A;
+
+  /* Category Palette 03: Forest / Earth */
+  --color-cat-earth-primary: #1D3B2F;
+  --color-cat-earth-secondary: #7E8C69;
+  --color-cat-earth-supporting: #C7B48A;
+  --color-cat-earth-bg: #F4F0E5;
+
+  /* Category Palette 04: Deep Teal / Emerald */
+  --color-cat-teal-primary: #0A2328;
+  --color-cat-teal-secondary: #125450;
+  --color-cat-teal-accent: #29835F;
+  --color-cat-teal-supporting: #8BBB93;
+
+  /* Surface & Elevation variables */
+  --surface-paper: #ffffff;
+  --shadow-ambient: rgba(44, 27, 16, 0.06);
+  --shadow-tint: rgba(138, 94, 59, 0.08);
+}
+
+.dark, [data-theme="dark"] {
+  /* Night Mode Foundations (Genuine deep obsidian / warm dark surfaces) */
+  --color-cotton: #12100E;
+  --color-parchment: #312A24;
+  --color-parchment-light: #1F1B17;
+
+  --color-ink: #F7EFE6;
+  --color-ink-muted: #D9C8B8;
+  --color-slate-muted: #A89587;
+
+  --color-ribbon: #E07D87;
+  --color-ribbon-hover: #EC8F98;
+  --color-ribbon-light: #2A1719;
+
+  --color-caramel: #D9A26A;
+  --color-caramel-hover: #E4B380;
+  --color-caramel-light: #261D15;
+
+  --color-mocha: #9E704C;
+  --color-mocha-hover: #AF805A;
+  --color-mocha-light: #201A15;
+
+  --color-blush: #E8A8A9;
+  --color-blush-light: #26181A;
+
+  --color-spruce: #448065;
+  --color-spruce-light: #13241C;
+
+  /* Category Palette 01: Coral / Sunset (Dark Mode) */
+  --color-cat-coral-primary: #FF9A86;
+  --color-cat-coral-secondary: #FFB399;
+  --color-cat-coral-supporting: #FFD7A6;
+  --color-cat-coral-bg: #382119;
+
+  /* Category Palette 02: Blush / Rose (Dark Mode) */
+  --color-cat-rose-primary: #E8BCC5;
+  --color-cat-rose-secondary: #F7D6CF;
+  --color-cat-rose-bg: #2E1A22;
+  --color-cat-rose-contrast: #EAEAEA;
+
+  /* Category Palette 03: Forest / Earth (Dark Mode) */
+  --color-cat-earth-primary: #8EA078;
+  --color-cat-earth-secondary: #A3B58C;
+  --color-cat-earth-supporting: #D5C5A0;
+  --color-cat-earth-bg: #15241D;
+
+  /* Category Palette 04: Deep Teal / Emerald (Dark Mode) */
+  --color-cat-teal-primary: #29835F;
+  --color-cat-teal-secondary: #36A378;
+  --color-cat-teal-accent: #3EC491;
+  --color-cat-teal-supporting: #8BBB93;
+
+  /* Surface & Elevation variables (Dark) */
+  --surface-paper: #1A1714;
+  --shadow-ambient: rgba(0, 0, 0, 0.45);
+  --shadow-tint: rgba(0, 0, 0, 0.35);
+}
+
+@theme {
+  --color-cotton: var(--color-cotton);
+  --color-parchment: var(--color-parchment);
+  --color-parchment-light: var(--color-parchment-light);
+
+  --color-ink: var(--color-ink);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-slate-muted: var(--color-slate-muted);
+
+  --color-ribbon: var(--color-ribbon);
+  --color-ribbon-hover: var(--color-ribbon-hover);
+  --color-ribbon-light: var(--color-ribbon-light);
+
+  --color-caramel: var(--color-caramel);
+  --color-caramel-hover: var(--color-caramel-hover);
+  --color-caramel-light: var(--color-caramel-light);
+
+  --color-mocha: var(--color-mocha);
+  --color-mocha-hover: var(--color-mocha-hover);
+  --color-mocha-light: var(--color-mocha-light);
+
+  --color-blush: var(--color-blush);
+  --color-blush-light: var(--color-blush-light);
+
+  --color-spruce: var(--color-spruce);
+  --color-spruce-light: var(--color-spruce-light);
+
   --font-serif: "Newsreader", "Playfair Display", "Iowan Old Style", "Apple Garamond", "Baskerville", "Times New Roman", serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
@@ -41,31 +156,33 @@
     background-color: var(--color-cotton);
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 }
 
 /* Material Design 3 Elevation Tiers (tinted with warm luxury undertones) */
 .md-elevation-1 {
-  box-shadow: 0 1px 3px rgba(44, 27, 16, 0.06), 0 2px 6px -1px rgba(138, 94, 59, 0.08);
+  box-shadow: 0 1px 3px var(--shadow-ambient), 0 2px 6px -1px var(--shadow-tint);
 }
 
 .md-elevation-2 {
-  box-shadow: 0 4px 14px -2px rgba(44, 27, 16, 0.08), 0 8px 24px -4px rgba(138, 94, 59, 0.12);
+  box-shadow: 0 4px 14px -2px var(--shadow-ambient), 0 8px 24px -4px var(--shadow-tint);
 }
 
 .md-elevation-3 {
-  box-shadow: 0 10px 30px -4px rgba(44, 27, 16, 0.12), 0 16px 40px -8px rgba(138, 94, 59, 0.16);
+  box-shadow: 0 10px 30px -4px var(--shadow-ambient), 0 16px 40px -8px var(--shadow-tint);
 }
 
 .md-elevation-4 {
-  box-shadow: 0 20px 48px -8px rgba(44, 27, 16, 0.16), 0 28px 64px -12px rgba(138, 94, 59, 0.2);
+  box-shadow: 0 20px 48px -8px var(--shadow-ambient), 0 28px 64px -12px var(--shadow-tint);
 }
 
 /* Tactile Luxury Stationery & Paper Utilities */
 .paper-tag {
-  background-color: #ffffff;
+  background-color: var(--surface-paper);
   border: 1px solid var(--color-parchment);
-  box-shadow: 0 1px 3px rgba(44, 27, 16, 0.04), 0 8px 24px -4px rgba(138, 94, 59, 0.07);
+  box-shadow: 0 1px 3px var(--shadow-ambient), 0 8px 24px -4px var(--shadow-tint);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .paper-perforation {
@@ -75,14 +192,14 @@
 
 .posh-gradient-border {
   border: 1px solid transparent;
-  background: linear-gradient(to bottom right, #ffffff, #faf2e9) padding-box,
+  background: linear-gradient(to bottom right, var(--surface-paper), var(--color-cotton)) padding-box,
               linear-gradient(to bottom right, #C48B54, #F4C2C3) border-box;
 }
 
 /* Material State Layers and Buttons */
 .posh-button-primary {
-  background: linear-gradient(135deg, #8A5E3B 0%, #6E4426 100%);
-  color: #FAF2E9;
+  background: linear-gradient(135deg, var(--color-mocha) 0%, #6E4426 100%);
+  color: var(--color-cotton);
   box-shadow: 0 2px 6px rgba(110, 68, 38, 0.25), 0 10px 20px -5px rgba(138, 94, 59, 0.2);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -98,7 +215,7 @@
 }
 
 .posh-button-rose {
-  background: linear-gradient(135deg, #D96F79 0%, #C45762 100%);
+  background: linear-gradient(135deg, var(--color-ribbon) 0%, #C45762 100%);
   color: #FFFFFF;
   box-shadow: 0 2px 6px rgba(217, 111, 121, 0.25), 0 10px 20px -5px rgba(217, 111, 121, 0.3);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -129,7 +246,7 @@
   font-size: 0.75rem;
   font-weight: 600;
   border: 1px solid var(--color-parchment);
-  background-color: #ffffff;
+  background-color: var(--surface-paper);
   transition: all 0.15s ease-in-out;
   cursor: pointer;
 }

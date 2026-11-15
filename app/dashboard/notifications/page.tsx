@@ -297,11 +297,11 @@ export default function NotificationsPage() {
       )}
 
       {loading ? (
-        <div className="paper-tag rounded-3xl p-12 text-center text-slate-muted text-xs bg-white border border-parchment md-elevation-1">
+        <div className="paper-tag rounded-3xl p-12 text-center text-slate-muted text-xs border border-parchment md-elevation-1">
           Loading requests...
         </div>
       ) : notifications.length === 0 ? (
-        <div className="paper-tag rounded-3xl p-12 text-center space-y-3 bg-white border border-parchment md-elevation-1">
+        <div className="paper-tag rounded-3xl p-12 text-center space-y-3 border border-parchment md-elevation-1">
           <div className="w-12 h-12 rounded-2xl bg-parchment-light border border-parchment flex items-center justify-center mx-auto text-caramel">
             <Bell className="w-6 h-6 stroke-1" />
           </div>
@@ -320,7 +320,7 @@ export default function NotificationsPage() {
             return (
               <div
                 key={n.id}
-                className={`paper-tag rounded-2xl p-4 sm:p-5 transition-all bg-white border border-parchment md-elevation-1 ${
+                className={`paper-tag rounded-2xl p-4 sm:p-5 transition-all border border-parchment md-elevation-1 ${
                   isUnread ? 'ring-1 ring-caramel/50 bg-parchment-light/20' : ''
                 }`}
               >
@@ -416,7 +416,7 @@ export default function NotificationsPage() {
                               <button
                                 onClick={() => handleRpcAction('complete_gift_reservation', res.id, 'completed')}
                                 type="button"
-                                className="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-parchment text-ink hover:bg-parchment-light transition-colors cursor-pointer min-h-[36px]"
+                                className="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#1E1B18] border border-parchment text-ink hover:bg-parchment-light transition-colors cursor-pointer min-h-[36px]"
                               >
                                 Mark received
                               </button>
@@ -455,7 +455,7 @@ export default function NotificationsPage() {
       {/* Share Address Modal with Plain-Language Consent (Section 4.5) */}
       {shareModalResId && (
         <div className="fixed inset-0 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="paper-tag rounded-3xl p-6 sm:p-7 max-w-md w-full md-elevation-4 space-y-4 bg-white border border-parchment">
+          <div className="paper-tag rounded-3xl p-6 sm:p-7 max-w-md w-full md-elevation-4 space-y-4 border border-parchment">
             <div>
               <h3 className="text-lg font-serif font-bold text-ink">
                 Approve and Share Delivery Address
@@ -484,7 +484,7 @@ export default function NotificationsPage() {
                 <select
                   value={selectedAddressId}
                   onChange={(e) => setSelectedAddressId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-sm bg-white text-ink focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel cursor-pointer min-h-[44px]"
+                  className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-sm bg-white dark:bg-[#1E1B18] text-ink focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel cursor-pointer min-h-[44px]"
                 >
                   {addresses.map((a) => (
                     <option key={a.id} value={a.id}>

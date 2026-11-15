@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import ThemeToggle from '@/components/ThemeToggle'
 import { ArrowLeft, CheckCircle2, FileText, AlertTriangle, Scale } from 'lucide-react'
 
 export const metadata = {
@@ -10,15 +11,9 @@ export default function TermsOfServicePage() {
   return (
     <main className="min-h-screen bg-cotton py-12 px-4 sm:px-6">
       <div className="max-w-3xl mx-auto space-y-8">
+        <div className="flex items-center justify-between pb-2"><Link href="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors"><ArrowLeft className="w-3.5 h-3.5" /><span>Back to Wishlink</span></Link><ThemeToggle /></div>
         
-        {/* Navigation */}
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Wishlink</span>
-        </Link>
+        
 
         {/* Header */}
         <div className="space-y-3">

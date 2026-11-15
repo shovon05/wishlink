@@ -6,8 +6,31 @@ import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { Plus, Link2, Sparkles, Loader2, PackageOpen, Info } from 'lucide-react'
 import MaterialErrorBanner from '@/components/MaterialErrorBanner'
+import { getCategoryTheme } from '@/lib/category-theme'
 
-const CATEGORIES = ['All Gifts', 'Kitchenware', 'Home & Bedding', 'Books', 'Audio & Tech', 'Style', 'Experiences', 'Other']
+export const CATEGORY_GROUPS = [
+  {
+    name: 'Palette 01: Coral / Sunset (Gifts & Lifestyle)',
+    items: ['All Gifts', 'Lifestyle & Food', 'Celebration & Gifts', 'Experiences', 'Seasonal Collection'],
+  },
+  {
+    name: 'Palette 02: Blush / Rose (Beauty & Wellness)',
+    items: ['Beauty & Skincare', 'Style & Fashion', 'Wellness & Self-Care', 'Jewelry & Fragrance'],
+  },
+  {
+    name: 'Palette 03: Forest / Earth (Home & Living)',
+    items: ['Home & Bedding', 'Kitchenware & Dining', 'Garden & Outdoor', 'Ceramics & Decor', 'Organic Goods'],
+  },
+  {
+    name: 'Palette 04: Deep Teal / Emerald (Tech & Equipment)',
+    items: ['Audio & Tech', 'Electronics & Gadgets', 'Sports & Fitness', 'Travel Equipment'],
+  },
+  {
+    name: 'General & Literary',
+    items: ['Books', 'Other'],
+  },
+]
+
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'BDT', 'INR', 'JPY']
 
 export default function AddWishlistItemForm({ userId }: { userId: string }) {
@@ -150,29 +173,24 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
               product_url: sanitizedUrl,
               title: sanitizedTitle,
               image_url: preview.image.trim() || null,
-              price: priceAmount,
-              currency: preview.currency || 'USD',
+              price: sanitizedPrice || null,
+              price_amount: priceAmount,
+              price_currency: preview.currency || 'USD',
               category: preview.category,
-              sort_order: nextSortOrder,
             }),
           })
-          const serverData = await serverRes.json().catch(() => null)
-          if (serverRes.ok && serverData && serverData.success) {
-            setUrl('')
-            setPreview(null)
-            router.refresh()
-            return
+
+          if (!serverRes.ok) {
+            const errJson = await serverRes.json().catch(() => ({}))
+            throw new Error(errJson.error || 'Server rejected item creation')
           }
         } catch {
-          // Fall through to display detailed database error banner
+          throw insertError
         }
-
-        setFormError(insertError)
-        return
       }
 
-      setUrl('')
       setPreview(null)
+      setUrl('')
       router.refresh()
     } catch (err: unknown) {
       setFormError(err)
@@ -181,14 +199,16 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
     }
   }
 
+  const activeCategoryTheme = preview ? getCategoryTheme(preview.category) : null
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 className="text-base sm:text-lg font-serif font-bold text-ink">
+          <h2 className="text-base sm:text-lg font-serif font-bold text-ink dark:text-stone-100">
             Add to Wishlist
           </h2>
-          <p className="text-xs text-slate-muted">
+          <p className="text-xs text-slate-muted dark:text-stone-400">
             Paste any link from an online store, or enter details manually.
           </p>
         </div>
@@ -197,7 +217,7 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
           <button
             type="button"
             onClick={handleManualOpen}
-            className="self-start sm:self-auto text-xs text-caramel hover:text-mocha font-semibold transition-colors cursor-pointer py-1"
+            className="self-start sm:self-auto text-xs text-caramel hover:text-mocha dark:text-caramel-light dark:hover:text-amber-200 font-semibold transition-colors cursor-pointer py-1"
           >
             + Enter manually
           </button>
@@ -214,7 +234,7 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
       )}
 
       {infoNotice && (
-        <div className="p-3.5 rounded-2xl bg-parchment-light border border-caramel/25 text-xs text-slate-muted flex items-center gap-2">
+        <div className="p-3.5 rounded-2xl bg-parchment-light dark:bg-stone-900/80 border border-caramel/25 text-xs text-slate-muted dark:text-stone-300 flex items-center gap-2">
           <Info className="w-4 h-4 text-caramel shrink-0" />
           <span>{infoNotice}</span>
         </div>
@@ -232,7 +252,7 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
               onChange={(e) => setUrl(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), fetchDetails())}
               disabled={loading}
-              className="w-full pl-10 pr-4 py-3 bg-white border border-parchment rounded-2xl text-xs sm:text-sm text-ink placeholder:text-slate-muted/60 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel transition-all shadow-2xs min-h-[44px]"
+              className="w-full pl-10 pr-4 py-3 bg-white dark:bg-stone-900 border border-parchment dark:border-stone-800 rounded-2xl text-xs sm:text-sm text-ink dark:text-stone-100 placeholder:text-slate-muted/60 dark:placeholder:text-stone-500 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel transition-all shadow-2xs min-h-[44px]"
             />
           </div>
           <button
@@ -252,10 +272,10 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
 
       {/* Edit / Confirmation Drawer */}
       {preview && (
-        <div className="paper-tag rounded-3xl p-5 sm:p-6 space-y-4 bg-white border border-parchment md-elevation-1 animate-in fade-in duration-200">
+        <div className="paper-tag rounded-3xl p-5 sm:p-6 space-y-4 bg-white dark:bg-stone-900 border border-parchment dark:border-stone-800 md-elevation-1 animate-in fade-in duration-200">
           <div className="flex items-start gap-4">
             {/* Image Preview Box */}
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-parchment-light relative shrink-0 border border-parchment">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-parchment-light dark:bg-stone-800/60 relative shrink-0 border border-parchment dark:border-stone-700/60">
               {preview.image ? (
                 <Image
                   src={preview.image}
@@ -265,7 +285,7 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
                   className="object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center text-slate-muted gap-1 text-[10px]">
+                <div className="w-full h-full flex flex-col items-center justify-center text-slate-muted dark:text-stone-400 gap-1 text-[10px]">
                   <PackageOpen className="w-6 h-6 stroke-1 text-caramel/60" />
                   <span>No image</span>
                 </div>
@@ -275,7 +295,7 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
             {/* Editable Fields */}
             <div className="flex-1 space-y-2.5 min-w-0">
               <div>
-                <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+                <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
                   Product Title *
                 </label>
                 <input
@@ -284,13 +304,13 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
                   placeholder="e.g. Linen Bedding Set"
                   value={preview.title}
                   onChange={(e) => setPreview({ ...preview, title: e.target.value })}
-                  className="w-full px-3.5 py-2 border border-parchment rounded-xl text-xs sm:text-sm bg-white text-ink focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel min-h-[40px]"
+                  className="w-full px-3.5 py-2 border border-parchment dark:border-stone-800 rounded-xl text-xs sm:text-sm bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel min-h-[40px]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+                  <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
                     Price / Value
                   </label>
                   <input
@@ -298,21 +318,21 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
                     placeholder="e.g. 120.00"
                     value={preview.price}
                     onChange={(e) => setPreview({ ...preview, price: e.target.value })}
-                    className="w-full px-3.5 py-2 border border-parchment rounded-xl text-xs sm:text-sm bg-white text-ink focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel min-h-[40px]"
+                    className="w-full px-3.5 py-2 border border-parchment dark:border-stone-800 rounded-xl text-xs sm:text-sm bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel min-h-[40px]"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+                  <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
                     Currency
                   </label>
                   <select
                     value={preview.currency}
                     onChange={(e) => setPreview({ ...preview, currency: e.target.value })}
-                    className="w-full px-3.5 py-2 border border-parchment rounded-xl text-xs sm:text-sm bg-white text-ink focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel cursor-pointer min-h-[40px]"
+                    className="w-full px-3.5 py-2 border border-parchment dark:border-stone-800 rounded-xl text-xs sm:text-sm bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel cursor-pointer min-h-[40px]"
                   >
                     {CURRENCIES.map((curr) => (
-                      <option key={curr} value={curr}>
+                      <option key={curr} value={curr} className="dark:bg-stone-900 dark:text-stone-100">
                         {curr}
                       </option>
                     ))}
@@ -324,24 +344,36 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div>
-              <label className="text-[11px] font-semibold text-slate-muted block mb-1">
-                Category
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400">
+                  Category & Theme
+                </label>
+                {activeCategoryTheme && (
+                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${activeCategoryTheme.badgeClass}`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${activeCategoryTheme.dotClass}`} />
+                    {activeCategoryTheme.name}
+                  </span>
+                )}
+              </div>
               <select
                 value={preview.category}
                 onChange={(e) => setPreview({ ...preview, category: e.target.value })}
-                className="w-full px-3.5 py-2 border border-parchment rounded-xl text-xs sm:text-sm bg-white text-ink focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel cursor-pointer min-h-[40px]"
+                className="w-full px-3.5 py-2 border border-parchment dark:border-stone-800 rounded-xl text-xs sm:text-sm bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel cursor-pointer min-h-[40px]"
               >
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
+                {CATEGORY_GROUPS.map((group) => (
+                  <optgroup key={group.name} label={group.name} className="dark:bg-stone-900 dark:text-stone-400 font-semibold">
+                    {group.items.map((cat) => (
+                      <option key={cat} value={cat} className="dark:bg-stone-900 dark:text-stone-100 font-normal">
+                        {cat}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+              <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
                 Image Link (optional)
               </label>
               <input
@@ -349,7 +381,7 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
                 placeholder="https://...image.jpg"
                 value={preview.image}
                 onChange={(e) => setPreview({ ...preview, image: e.target.value })}
-                className="w-full px-3.5 py-2 border border-parchment rounded-xl text-xs sm:text-sm bg-white text-ink focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel min-h-[40px]"
+                className="w-full px-3.5 py-2 border border-parchment dark:border-stone-800 rounded-xl text-xs sm:text-sm bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel min-h-[40px]"
               />
             </div>
           </div>
@@ -362,7 +394,7 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
                 setUrl('')
                 setFormError(null)
               }}
-              className="px-4 py-2 text-xs font-semibold text-slate-muted hover:text-ink transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-slate-muted dark:text-stone-400 hover:text-ink dark:hover:text-stone-200 transition-colors cursor-pointer"
             >
               Cancel
             </button>

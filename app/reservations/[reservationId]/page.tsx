@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { ShieldCheck, MapPin, Copy, Check, Clock, RefreshCw, Home, Lock } from 'lucide-react'
 import MaterialErrorBanner from '@/components/MaterialErrorBanner'
 import { resolveTokenFromUrl } from '@/lib/token-utils.mjs'
+import ThemeToggle from '@/components/ThemeToggle'
 
 type Props = {
   params: Promise<{ reservationId: string }>
@@ -125,7 +126,7 @@ export default function ReservationTrackerPage({ params }: Props) {
 
   return (
     <>
-      <main className="min-h-screen bg-cotton py-8 sm:py-12 px-4 flex justify-center items-start selection:bg-blush/50 selection:text-ink">
+      <main className="min-h-screen bg-cotton py-8 transition-colors sm:py-12 px-4 flex justify-center items-start selection:bg-blush/50 selection:text-ink">
         <div className="max-w-lg w-full space-y-6">
 
           {/* Top Bar */}
@@ -142,10 +143,11 @@ export default function ReservationTrackerPage({ params }: Props) {
               <ShieldCheck className="w-3.5 h-3.5 text-spruce" />
               Private Token Ticket
             </span>
+            <ThemeToggle />
           </div>
 
           {/* Delivery Card */}
-          <div className="paper-tag rounded-3xl p-6 sm:p-8 space-y-6 bg-white border border-parchment md-elevation-1">
+          <div className="paper-tag rounded-3xl p-6 sm:p-8 space-y-6 border border-parchment md-elevation-1">
 
             <div>
               <span className="text-[11px] font-mono text-caramel uppercase tracking-wider block mb-1">

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
@@ -15,9 +15,11 @@ import {
   CheckCircle2, 
   Eye, 
   EyeOff, 
-  Sparkles
+  Sparkles,
+  Layers
 } from 'lucide-react'
 import MaterialErrorBanner from '@/components/MaterialErrorBanner'
+import { getCategoryTheme } from '@/lib/category-theme'
 
 export interface WishlistItem {
   id: string
@@ -48,6 +50,7 @@ export default function SortableWishlist({
   }
 
   const [filterMode, setFilterMode] = useState<'all' | 'available' | 'gifted'>('all')
+  const [categoryFilter, setCategoryFilter] = useState<string>('all')
   const [dbError, setDbError] = useState<unknown | null>(null)
 
   const [hideGifted, setHideGifted] = useState<boolean>(() => {
@@ -59,45 +62,30 @@ export default function SortableWishlist({
     }
   })
 
-  const [hiddenItemIds, setHiddenItemIds] = useState<string[]>(() => {
-    if (typeof window === 'undefined') return []
-    try {
-      const saved = localStorage.getItem('wishlink_hidden_items')
-      return saved ? JSON.parse(saved) : []
-    } catch {
-      return []
-    }
-  })
-
-  const supabase = createClient()
-  const router = useRouter()
+  const [hiddenItemIds, setHiddenItemIds] = useState<string[]>([])
 
   const toggleHideGifted = () => {
-    const nextState = !hideGifted
-    setHideGifted(nextState)
+    const nextVal = !hideGifted
+    setHideGifted(nextVal)
     try {
-      localStorage.setItem('wishlink_hide_gifted_pref', String(nextState))
-    } catch {}
+      localStorage.setItem('wishlink_hide_gifted_pref', String(nextVal))
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   const toggleHideSpecificItem = (itemId: string) => {
-    setHiddenItemIds((prev) => {
-      const next = prev.includes(itemId) ? prev.filter((id) => id !== itemId) : [...prev, itemId]
-      try {
-        localStorage.setItem('wishlink_hidden_items', JSON.stringify(next))
-      } catch {}
-      return next
-    })
+    setHiddenItemIds((prev) =>
+      prev.includes(itemId) ? prev.filter((id) => id !== itemId) : [...prev, itemId]
+    )
   }
 
   const handleUnhideAll = () => {
     setHiddenItemIds([])
-    setHideGifted(false)
-    try {
-      localStorage.removeItem('wishlink_hidden_items')
-      localStorage.removeItem('wishlink_hide_gifted_pref')
-    } catch {}
   }
+
+  const supabase = createClient()
+  const router = useRouter()
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -124,7 +112,6 @@ export default function SortableWishlist({
       setItems(newItems)
 
       try {
-        // Single atomic batch RPC call
         const { error: rpcError } = await supabase.rpc('reorder_wishlist_items', {
           p_item_ids: newItems.map((i) => i.id)
         })
@@ -158,7 +145,6 @@ export default function SortableWishlist({
       try {
         const { error: delError } = await supabase.from('wishlist_items').delete().eq('id', itemId)
         if (delError) {
-          // Fallback to server route handler
           const serverRes = await fetch(`/api/wishlist/item?id=${itemId}`, { method: 'DELETE' }).catch(() => null)
           if (serverRes && serverRes.ok) {
             router.refresh()
@@ -176,7 +162,17 @@ export default function SortableWishlist({
     }
   }
 
-  // Filter items based on active tabs, hideGifted toggle, and individual hiddenItemIds
+  // Unique categories in current wishlist
+  const uniqueCategories = useMemo(() => {
+    const set = new Set<string>()
+    items.forEach((i) => {
+      if (i.category && i.category.trim() && i.category !== 'All Gifts') {
+        set.add(i.category.trim())
+      }
+    })
+    return Array.from(set)
+  }, [items])
+
   const giftedCount = items.filter((i) => i.status === 'gifted').length
   const reservedCount = items.filter((i) => i.status === 'reserved').length
   const availableCount = items.filter((i) => i.status === 'available').length
@@ -190,8 +186,12 @@ export default function SortableWishlist({
     if (hideGifted && item.status === 'gifted') return false
 
     // 3. Tab filter
-    if (filterMode === 'available') return item.status === 'available'
-    if (filterMode === 'gifted') return item.status === 'gifted' || item.status === 'reserved'
+    if (filterMode === 'available' && item.status !== 'available') return false
+    if (filterMode === 'gifted' && item.status !== 'gifted' && item.status !== 'reserved') return false
+
+    // 4. Category filter
+    if (categoryFilter !== 'all' && item.category !== categoryFilter) return false
+
     return true
   })
 
@@ -208,71 +208,115 @@ export default function SortableWishlist({
       )}
 
       {/* Editorial Filter & Visibility Controls */}
-      <div className="paper-tag rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white border border-parchment md-elevation-1">
-        {/* Filter Tabs */}
-        <div className="flex items-center gap-1 overflow-x-auto p-1 bg-parchment-light/60 rounded-xl border border-parchment/60 scrollbar-none">
-          <button
-            type="button"
-            onClick={() => setFilterMode('all')}
-            className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 min-h-[36px] ${
-              filterMode === 'all'
-                ? 'bg-white text-ink shadow-2xs border border-parchment/70'
-                : 'text-slate-muted hover:text-ink'
-            }`}
-          >
-            All Items ({items.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterMode('available')}
-            className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 min-h-[36px] ${
-              filterMode === 'available'
-                ? 'bg-white text-ink shadow-2xs border border-parchment/70'
-                : 'text-slate-muted hover:text-ink'
-            }`}
-          >
-            Available ({availableCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterMode('gifted')}
-            className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 min-h-[36px] ${
-              filterMode === 'gifted'
-                ? 'bg-white text-ink shadow-2xs border border-parchment/70'
-                : 'text-slate-muted hover:text-ink'
-            }`}
-          >
-            Gifted & Reserved ({giftedCount + reservedCount})
-          </button>
-        </div>
-
-        {/* Hide Gifted Toggle & Hidden Counter */}
-        <div className="flex items-center gap-2 justify-end flex-wrap">
-          {giftedCount > 0 && (
+      <div className="paper-tag rounded-2xl p-3 sm:p-4 flex flex-col gap-3 border border-parchment md-elevation-1">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          {/* Status Filter Tabs */}
+          <div className="flex items-center gap-1 overflow-x-auto p-1 bg-parchment-light/60 dark:bg-[#1E1B18] rounded-xl border border-parchment/60 scrollbar-none">
             <button
               type="button"
-              onClick={toggleHideGifted}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer min-h-[36px] ${
-                hideGifted
-                  ? 'bg-mocha text-cotton shadow-xs'
-                  : 'bg-white text-slate-muted hover:text-ink border border-parchment hover:bg-parchment-light'
+              onClick={() => setFilterMode('all')}
+              className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 min-h-[36px] ${
+                filterMode === 'all'
+                  ? 'bg-white dark:bg-[#2C2621] text-ink shadow-2xs border border-parchment/70'
+                  : 'text-slate-muted hover:text-ink'
               }`}
             >
-              {hideGifted ? <EyeOff className="w-3.5 h-3.5 text-blush" /> : <Eye className="w-3.5 h-3.5 text-caramel" />}
-              <span>{hideGifted ? 'Gifted: Hidden' : 'Hide Gifted'}</span>
+              All Items ({items.length})
             </button>
-          )}
-
-          {totalHiddenCount > 0 && (
             <button
               type="button"
-              onClick={handleUnhideAll}
-              className="text-[11px] font-semibold text-caramel hover:text-mocha underline px-1 py-1 cursor-pointer transition-colors"
+              onClick={() => setFilterMode('available')}
+              className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 min-h-[36px] ${
+                filterMode === 'available'
+                  ? 'bg-white dark:bg-[#2C2621] text-ink shadow-2xs border border-parchment/70'
+                  : 'text-slate-muted hover:text-ink'
+              }`}
             >
-              Unhide {totalHiddenCount} {totalHiddenCount === 1 ? 'item' : 'items'}
+              Available ({availableCount})
             </button>
-          )}
+            <button
+              type="button"
+              onClick={() => setFilterMode('gifted')}
+              className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 min-h-[36px] ${
+                filterMode === 'gifted'
+                  ? 'bg-white dark:bg-[#2C2621] text-ink shadow-2xs border border-parchment/70'
+                  : 'text-slate-muted hover:text-ink'
+              }`}
+            >
+              Gifted & Reserved ({giftedCount + reservedCount})
+            </button>
+          </div>
+
+          {/* Hide Gifted Toggle & Hidden Counter */}
+          <div className="flex items-center gap-2 justify-end flex-wrap">
+            {giftedCount > 0 && (
+              <button
+                type="button"
+                onClick={toggleHideGifted}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer min-h-[36px] ${
+                  hideGifted
+                    ? 'bg-mocha text-cotton shadow-xs'
+                    : 'bg-white dark:bg-[#1E1B18] text-slate-muted hover:text-ink border border-parchment hover:bg-parchment-light dark:hover:bg-[#28221D]'
+                }`}
+              >
+                {hideGifted ? <EyeOff className="w-3.5 h-3.5 text-blush" /> : <Eye className="w-3.5 h-3.5 text-caramel" />}
+                <span>{hideGifted ? 'Gifted: Hidden' : 'Hide Gifted'}</span>
+              </button>
+            )}
+
+            {totalHiddenCount > 0 && (
+              <button
+                type="button"
+                onClick={handleUnhideAll}
+                className="text-[11px] font-semibold text-caramel hover:text-mocha underline px-1 py-1 cursor-pointer transition-colors"
+              >
+                Unhide {totalHiddenCount} {totalHiddenCount === 1 ? 'item' : 'items'}
+              </button>
+            )}
+          </div>
         </div>
+
+        {/* Category Themed Filtering Strip (if multiple categories present) */}
+        {uniqueCategories.length > 0 && (
+          <div className="flex items-center gap-2 pt-2 border-t border-parchment/50 overflow-x-auto scrollbar-none">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-muted shrink-0 flex items-center gap-1">
+              <Layers className="w-3 h-3 text-caramel" />
+              <span>Theme:</span>
+            </span>
+
+            <button
+              type="button"
+              onClick={() => setCategoryFilter('all')}
+              className={`px-2.5 py-1 rounded-full text-xs font-medium transition-all shrink-0 cursor-pointer border ${
+                categoryFilter === 'all'
+                  ? 'bg-mocha text-cotton border-mocha font-semibold shadow-2xs'
+                  : 'bg-parchment-light/60 dark:bg-[#1E1B18] text-slate-muted hover:text-ink border-parchment'
+              }`}
+            >
+              All Categories
+            </button>
+
+            {uniqueCategories.map((cat) => {
+              const theme = getCategoryTheme(cat)
+              const isSelected = categoryFilter === cat
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategoryFilter(isSelected ? 'all' : cat)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs transition-all shrink-0 cursor-pointer border ${
+                    isSelected
+                      ? `${theme.badgeClass} ring-2 ring-caramel/40 font-semibold shadow-2xs`
+                      : 'bg-white dark:bg-[#1E1B18] text-slate-muted hover:text-ink border-parchment'
+                  }`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${theme.dotClass}`} />
+                  <span>{cat}</span>
+                </button>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       {/* Wishlist Items List */}
@@ -294,17 +338,19 @@ export default function SortableWishlist({
           </SortableContext>
         </DndContext>
       ) : (
-        <div className="paper-tag rounded-3xl p-10 text-center space-y-3 bg-white border border-parchment md-elevation-1">
-          <div className="w-12 h-12 rounded-2xl bg-parchment-light text-caramel flex items-center justify-center mx-auto border border-parchment">
+        <div className="paper-tag rounded-3xl p-10 text-center space-y-3 border border-parchment md-elevation-1">
+          <div className="w-12 h-12 rounded-2xl bg-parchment-light dark:bg-[#25201C] text-caramel flex items-center justify-center mx-auto border border-parchment">
             <PackageOpen className="w-6 h-6 stroke-1 text-slate-muted" />
           </div>
           <div className="space-y-1">
             <h3 className="font-serif font-bold text-ink text-sm sm:text-base">
-              {filterMode !== 'all' ? 'No items match this filter' : 'Your wishlist registry is empty'}
+              {filterMode !== 'all' || categoryFilter !== 'all'
+                ? 'No items match this filter'
+                : 'Your wishlist registry is empty'}
             </h3>
             <p className="text-xs text-slate-muted max-w-sm mx-auto">
-              {filterMode !== 'all' 
-                ? 'Try toggling filters or unhiding previously saved gifts.'
+              {filterMode !== 'all' || categoryFilter !== 'all'
+                ? 'Try resetting the category or status filter to see other gifts.'
                 : 'Paste a product link above or enter details manually to start curating.'}
             </p>
           </div>
@@ -336,16 +382,17 @@ function SortableItem({
 
   const isGifted = item.status === 'gifted'
   const isReserved = item.status === 'reserved'
+  const categoryTheme = getCategoryTheme(item.category)
 
   return (
     <div
       ref={setNodeRef}
       style={style}
-      className={`paper-tag rounded-2xl p-3 sm:p-4.5 flex items-center gap-3 sm:gap-4 transition-all bg-white border border-parchment md-elevation-1 ${
+      className={`paper-tag rounded-2xl p-3 sm:p-4.5 flex items-center gap-3 sm:gap-4 transition-all border border-parchment md-elevation-1 ${
         isDragging 
           ? 'shadow-xl ring-2 ring-caramel/40 opacity-95 scale-[1.01]' 
-          : 'hover:border-caramel/30 hover:md-elevation-2'
-      } ${isGifted ? 'bg-gradient-to-r from-white via-white to-parchment-light/25' : ''}`}
+          : `${categoryTheme.borderAccentClass} hover:md-elevation-2`
+      } ${isGifted ? 'opacity-85' : ''}`}
     >
       {/* Drag Handle with touch target */}
       <button
@@ -353,13 +400,13 @@ function SortableItem({
         {...listeners}
         type="button"
         aria-label="Drag to reorder"
-        className="cursor-grab active:cursor-grabbing text-slate-muted hover:text-ink focus:outline-none p-2 rounded-xl hover:bg-parchment-light transition-colors shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center"
+        className="cursor-grab active:cursor-grabbing text-slate-muted hover:text-ink focus:outline-none p-2 rounded-xl hover:bg-parchment-light dark:hover:bg-[#28221D] transition-colors shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center"
       >
         <GripVertical className="w-4 h-4 text-slate-muted/60" />
       </button>
 
       {/* Item Image with Fallback */}
-      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-parchment-light relative shrink-0 border border-parchment">
+      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-parchment-light dark:bg-[#1E1B18] relative shrink-0 border border-parchment">
         {item.image_url ? (
           <Image
             src={item.image_url}
@@ -391,13 +438,13 @@ function SortableItem({
           
           {/* Status Badges */}
           {isGifted && (
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-spruce bg-spruce-light px-2 py-0.5 rounded-full border border-spruce/30">
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-spruce bg-spruce-light dark:bg-[#15251E] px-2 py-0.5 rounded-full border border-spruce/30">
               <CheckCircle2 className="w-3 3-h text-spruce" />
               Gifted
             </span>
           )}
           {isReserved && !isGifted && (
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-ribbon bg-ribbon-light px-2 py-0.5 rounded-full border border-ribbon/30">
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-ribbon bg-ribbon-light dark:bg-[#2A1719] px-2 py-0.5 rounded-full border border-ribbon/30">
               <Sparkles className="w-3 h-3 text-ribbon" />
               Reserved
             </span>
@@ -405,15 +452,16 @@ function SortableItem({
         </div>
 
         {/* Price & Category */}
-        <div className="flex items-center gap-3 text-xs text-slate-muted">
+        <div className="flex items-center gap-2 sm:gap-3 text-xs text-slate-muted flex-wrap">
           {item.price && (
             <span className="font-semibold text-ink font-mono">
               {item.price}
             </span>
           )}
           {item.category && item.category !== 'All Gifts' && (
-            <span className="px-2 py-0.5 rounded-md bg-parchment-light text-[10px] font-medium text-slate-muted">
-              {item.category}
+            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${categoryTheme.badgeClass}`}>
+              <span className={`w-1.5 h-1.5 rounded-full ${categoryTheme.dotClass}`} />
+              <span>{item.category}</span>
             </span>
           )}
           {item.product_url && item.product_url !== 'https://wishlink.me' && (
@@ -436,7 +484,7 @@ function SortableItem({
           type="button"
           onClick={() => onToggleHide(item.id)}
           title={isIndividuallyHidden ? 'Unhide item' : 'Hide from view'}
-          className="p-2 text-slate-muted hover:text-ink hover:bg-parchment-light rounded-xl transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
+          className="p-2 text-slate-muted hover:text-ink hover:bg-parchment-light dark:hover:bg-[#28221D] rounded-xl transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
         >
           {isIndividuallyHidden ? (
             <Eye className="w-4 h-4 text-caramel" />
@@ -449,7 +497,7 @@ function SortableItem({
           type="button"
           onClick={() => onDelete(item.id, item.title)}
           title="Delete item"
-          className="p-2 text-slate-muted hover:text-error hover:bg-rose-50 rounded-xl transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
+          className="p-2 text-slate-muted hover:text-error hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
         >
           <Trash2 className="w-4 h-4" />
         </button>

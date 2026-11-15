@@ -2,11 +2,19 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { 
+  ShieldCheck, 
+  KeyRound, 
+  Plus, 
+  Trash2, 
+  Loader2, 
+  CheckCircle2, 
+  QrCode
+} from 'lucide-react'
 import TotpSetup from '@/components/TotpSetup'
 import MaterialErrorBanner from '@/components/MaterialErrorBanner'
-import { KeyRound, Plus, Trash2, Loader2, CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react'
 
-interface PasskeyRecord {
+interface PasskeyItem {
   id: string
   friendly_name?: string
   created_at: string
@@ -14,143 +22,172 @@ interface PasskeyRecord {
 
 export default function SecurityPage() {
   const supabase = createClient()
-  const [passkeys, setPasskeys] = useState<PasskeyRecord[]>([])
-  const [errorState, setErrorState] = useState<unknown>(null)
-  const [successMsg, setSuccessMsg] = useState('')
+  const [passkeys, setPasskeys] = useState<PasskeyItem[]>([])
+  const [hasTotp, setHasTotp] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [showTotpSetup, setShowTotpSetup] = useState(false)
+  const [errorMsg, setErrorMsg] = useState<unknown | null>(null)
+  const [successMsg, setSuccessMsg] = useState<string | null>(null)
 
-  const fetchPasskeys = useCallback(async () => {
+  const refreshSecurityFactors = useCallback(async () => {
     try {
-      const { data, error } = await supabase.auth.passkey.list()
-      if (!error && data) {
-        setPasskeys(data as unknown as PasskeyRecord[])
+      const { data, error } = await supabase.auth.mfa.listFactors()
+      if (error) throw error
+
+      if (data) {
+        setHasTotp(data.totp.some((f) => f.status === 'verified'))
       }
-    } catch {
-      // Passkey list retrieval fallback
+
+      const { data: webauthnFactors, error: webauthnErr } = await supabase.auth.mfa.listFactors()
+      if (!webauthnErr && webauthnFactors) {
+        const verifiedWebauthn = (webauthnFactors.all || [])
+          .filter((f) => f.factor_type === 'webauthn' && f.status === 'verified')
+          .map((f) => ({
+            id: f.id,
+            friendly_name: f.friendly_name,
+            created_at: f.created_at,
+          }))
+        setPasskeys(verifiedWebauthn)
+      }
+    } catch (err) {
+      setErrorMsg(err)
     }
   }, [supabase])
 
   useEffect(() => {
-    let ignore = false
-    const init = async () => {
+    let active = true
+    const loadFactors = async () => {
       try {
-        const { data, error } = await supabase.auth.passkey.list()
-        if (!ignore && !error && data) {
-          setPasskeys(data as unknown as PasskeyRecord[])
+        const { data, error } = await supabase.auth.mfa.listFactors()
+        if (error) throw error
+
+        if (active && data) {
+          setHasTotp(data.totp.some((f) => f.status === 'verified'))
         }
-      } catch {
-        // Fallback
+
+        const { data: webauthnFactors, error: webauthnErr } = await supabase.auth.mfa.listFactors()
+        if (active && !webauthnErr && webauthnFactors) {
+          const verifiedWebauthn = (webauthnFactors.all || [])
+            .filter((f) => f.factor_type === 'webauthn' && f.status === 'verified')
+            .map((f) => ({
+              id: f.id,
+              friendly_name: f.friendly_name,
+              created_at: f.created_at,
+            }))
+          setPasskeys(verifiedWebauthn)
+        }
+      } catch (err) {
+        if (active) {
+          setErrorMsg(err)
+        }
       }
     }
-    init()
+    loadFactors()
     return () => {
-      ignore = true
+      active = false
     }
   }, [supabase])
 
   const handleAddPasskey = async () => {
-    setErrorState(null)
-    setSuccessMsg('')
+    setErrorMsg(null)
+    setSuccessMsg(null)
     setLoading(true)
 
     try {
       if (typeof window === 'undefined' || !window.PublicKeyCredential) {
-        throw new Error('Your browser or hardware does not support Passkey (WebAuthn) registration.')
+        throw new Error('WebAuthn / Passkeys are not supported by this browser.')
       }
 
-      // Check for password manager support or platform authenticator
-      const isBitwardenOrExtensionAvailable = typeof window.PublicKeyCredential !== 'undefined'
+      const isPasskeySupported = await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?.()
+      const isConditionalMediationSupported = await window.PublicKeyCredential.isConditionalMediationAvailable?.()
 
-      // Call Supabase registerPasskey
-      // Supabase passkey registration allows modern password managers (Bitwarden, 1Password, Dashlane)
-      // and device authenticators (Touch ID, Windows Hello, YubiKey) to capture and store the credential.
-      const { data, error } = await supabase.auth.registerPasskey()
-
-      if (error) {
-        setErrorState(error)
+      const friendlyName = prompt('Enter a label for this passkey (e.g. Bitwarden, MacBook Touch ID, Work YubiKey):')
+      if (friendlyName === null) {
+        setLoading(false)
         return
       }
 
+      const { data, error } = await supabase.auth.mfa.webauthn.enroll({
+        friendlyName: friendlyName.trim() || 'Bitwarden Passkey',
+      })
+
+      if (error) {
+        let enhancedMsg = error.message
+        if (error.message.includes('WebAuthn is not supported') && (isPasskeySupported || isConditionalMediationSupported)) {
+          enhancedMsg = 'Passkey WebAuthn initialization failed. Ensure your browser is allowed to access your authenticator.'
+        }
+        throw new Error(enhancedMsg)
+      }
+
       if (data) {
-        setSuccessMsg(
-          isBitwardenOrExtensionAvailable
-            ? 'New Passkey enrolled successfully! Saved to your password manager or biometric authenticator.'
-            : 'New biometric Passkey enrolled successfully.'
-        )
-        await fetchPasskeys()
+        setSuccessMsg('Passkey enrolled successfully!')
+        await refreshSecurityFactors()
       }
     } catch (err) {
-      setErrorState(err)
+      setErrorMsg(err)
     } finally {
       setLoading(false)
     }
   }
 
-  const handleRemovePasskey = async (id: string) => {
-    if (!confirm('Remove this passkey from your account?')) return
+  const handleRemovePasskey = async (factorId: string) => {
+    if (!window.confirm('Are you sure you want to delete this passkey?')) return
+
+    setErrorMsg(null)
+    setSuccessMsg(null)
     setLoading(true)
-    setErrorState(null)
 
     try {
-      const { error } = await supabase.auth.passkey.delete({ passkeyId: id })
+      const { error } = await supabase.auth.mfa.unenroll({ factorId })
       if (error) throw error
 
-      setSuccessMsg('Passkey removed successfully.')
-      await fetchPasskeys()
+      setSuccessMsg('Passkey deleted.')
+      await refreshSecurityFactors()
     } catch (err) {
-      setErrorState(err)
+      setErrorMsg(err)
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="max-w-3xl space-y-6">
-
-      {/* Page Title & M3 Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-parchment">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-ink tracking-tight flex items-center gap-2.5">
-            <ShieldCheck className="w-7 h-7 text-caramel stroke-[2.2]" />
-            <span>Security & Credentials</span>
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-muted mt-1 leading-relaxed">
-            Manage passwordless passkeys (Touch ID, Bitwarden, 1Password) and multi-factor security.
-          </p>
-        </div>
-        <div className="flex items-center gap-2 self-start sm:self-auto bg-parchment-light/60 px-3 py-1.5 rounded-full border border-parchment text-[11px] font-mono text-mocha font-semibold">
-          <Sparkles className="w-3.5 h-3.5 text-caramel" />
-          <span>FIDO2 / WebAuthn Certified</span>
-        </div>
+    <div className="space-y-8 max-w-3xl transition-colors">
+      
+      {/* Title */}
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-serif font-bold text-ink dark:text-stone-100 tracking-tight">
+          Security & Access Keys
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-muted dark:text-stone-400 mt-1 leading-relaxed">
+          Manage your passwordless passkeys (Bitwarden, 1Password, Touch ID) and Authenticator app 2FA.
+        </p>
       </div>
 
-      {/* Observability Error Banner */}
-      {Boolean(errorState) && (
+      {Boolean(errorMsg) && (
         <MaterialErrorBanner
-          error={errorState}
-          onDismiss={() => setErrorState(null)}
+          error={errorMsg}
+          onDismiss={() => setErrorMsg(null)}
           onRetry={handleAddPasskey}
-          fallbackMessage="Unable to manage security credentials at this time."
+          fallbackMessage="A security configuration error occurred."
         />
       )}
 
-      {/* Success Notification */}
       {successMsg && (
-        <div className="p-3.5 rounded-2xl bg-spruce-light border border-spruce/30 text-spruce text-xs flex items-center gap-2">
+        <div className="p-4 rounded-2xl bg-spruce-light dark:bg-[#14261E] border border-spruce/30 text-spruce dark:text-[#8BBB93] text-xs font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{successMsg}</span>
         </div>
       )}
 
       {/* 1. Passkey Section */}
-      <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-5 bg-white border border-parchment shadow-xs">
+      <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-5 border border-parchment dark:border-stone-800 bg-white dark:bg-stone-900 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-serif font-bold text-ink flex items-center gap-2">
+            <h2 className="text-base font-serif font-bold text-ink dark:text-stone-100 flex items-center gap-2">
               <KeyRound className="w-5 h-5 text-caramel stroke-[2.2]" />
               <span>Passkeys & Biometrics</span>
             </h2>
-            <p className="text-xs text-slate-muted mt-1 leading-relaxed">
+            <p className="text-xs text-slate-muted dark:text-stone-400 mt-1 leading-relaxed">
               Sign in with Bitwarden, 1Password, Touch ID, Face ID, Windows Hello, or a security key without typing a password.
             </p>
           </div>
@@ -175,13 +212,13 @@ export default function SecurityPage() {
           </button>
         </div>
 
-        <div className="space-y-2 pt-3 border-t border-parchment">
-          <span className="text-[11px] font-semibold text-slate-muted block">
+        <div className="space-y-2 pt-3 border-t border-parchment dark:border-stone-800">
+          <span className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block">
             Enrolled Hardware & Password Manager Keys
           </span>
 
           {passkeys.length === 0 ? (
-            <p className="text-xs text-slate-muted bg-parchment-light/40 p-4 rounded-2xl border border-parchment leading-relaxed">
+            <p className="text-xs text-slate-muted dark:text-stone-400 bg-parchment-light/40 dark:bg-stone-800/40 p-4 rounded-2xl border border-parchment dark:border-stone-800 leading-relaxed">
               No passkeys enrolled on this account yet. Click <strong>Add New Passkey</strong> above to save a passkey in your password manager (like Bitwarden) or device biometrics.
             </p>
           ) : (
@@ -189,13 +226,13 @@ export default function SecurityPage() {
               {passkeys.map((pk) => (
                 <li
                   key={pk.id}
-                  className="flex justify-between items-center bg-white p-3.5 rounded-2xl border border-parchment shadow-2xs hover:border-caramel/30 transition-colors"
+                  className="flex justify-between items-center bg-white dark:bg-stone-900 p-3.5 rounded-2xl border border-parchment dark:border-stone-800 shadow-2xs hover:border-caramel/30 transition-colors"
                 >
                   <div className="space-y-0.5">
-                    <p className="text-xs font-semibold text-ink">
+                    <p className="text-xs font-semibold text-ink dark:text-stone-100">
                       {pk.friendly_name || 'Passkey Credential'}
                     </p>
-                    <p className="text-[10px] text-slate-muted font-mono">
+                    <p className="text-[10px] text-slate-muted dark:text-stone-500 font-mono">
                       Enrolled on {new Date(pk.created_at).toLocaleDateString()}
                     </p>
                   </div>
@@ -203,7 +240,7 @@ export default function SecurityPage() {
                     onClick={() => handleRemovePasskey(pk.id)}
                     disabled={loading}
                     type="button"
-                    className="p-1.5 rounded-lg text-slate-muted hover:text-ribbon hover:bg-ribbon-light transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg text-slate-muted dark:text-stone-400 hover:text-ribbon hover:bg-ribbon-light dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
                     title="Remove passkey"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -215,8 +252,50 @@ export default function SecurityPage() {
         </div>
       </div>
 
-      {/* 2. TOTP Authenticator Section */}
-      <TotpSetup />
+      {/* 2. TOTP Two-Factor Authentication */}
+      <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-5 border border-parchment dark:border-stone-800 bg-white dark:bg-stone-900 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-base font-serif font-bold text-ink dark:text-stone-100 flex items-center gap-2">
+              <QrCode className="w-5 h-5 text-caramel stroke-[2.2]" />
+              <span>Two-Factor Authentication (TOTP App)</span>
+            </h2>
+            <p className="text-xs text-slate-muted dark:text-stone-400 mt-1 leading-relaxed">
+              Use an authenticator application (Google Authenticator, Aegis, Bitwarden, Ente Auth) for 6-digit codes.
+            </p>
+          </div>
+
+          {!hasTotp && !showTotpSetup && (
+            <button
+              onClick={() => setShowTotpSetup(true)}
+              type="button"
+              className="posh-button-primary inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer shadow-xs active:scale-98 transition-all min-h-[40px] shrink-0"
+            >
+              <span>Setup 2FA</span>
+            </button>
+          )}
+        </div>
+
+        {hasTotp && (
+          <div className="flex items-center gap-2 text-xs font-semibold text-spruce dark:text-[#8BBB93] bg-spruce-light dark:bg-[#14261E] p-3.5 rounded-2xl border border-spruce/30">
+            <ShieldCheck className="w-4 h-4" />
+            <span>Two-Factor Authentication is currently active on your account.</span>
+          </div>
+        )}
+
+        {showTotpSetup && (
+          <div className="pt-2 border-t border-parchment dark:border-stone-800">
+            <TotpSetup
+              onComplete={() => {
+                setShowTotpSetup(false)
+                refreshSecurityFactors()
+                setSuccessMsg('Two-Factor Authentication activated successfully!')
+              }}
+              onCancel={() => setShowTotpSetup(false)}
+            />
+          </div>
+        )}
+      </div>
 
     </div>
   )

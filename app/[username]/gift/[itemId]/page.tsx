@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import Image from 'next/image'
 import GiftReservationForm from '@/components/GiftReservationForm'
+import ThemeToggle from '@/components/ThemeToggle'
+import { getCategoryTheme } from '@/lib/category-theme'
 import { ExternalLink, ShieldCheck, ArrowLeft, PackageOpen } from 'lucide-react'
 
 type Props = {
@@ -24,9 +26,9 @@ export default async function GiftPage({ params }: Props) {
   // Unavailable item state
   if (!item || item.status !== 'available') {
     return (
-      <main className="min-h-screen bg-cotton flex items-center justify-center p-4 selection:bg-blush/50 selection:text-ink">
-        <div className="max-w-md w-full paper-tag rounded-3xl p-8 text-center space-y-4 bg-white border border-parchment">
-          <div className="w-14 h-14 bg-parchment-light rounded-2xl flex items-center justify-center mx-auto text-caramel border border-parchment">
+      <main className="min-h-screen bg-cotton flex items-center justify-center p-4 selection:bg-blush/50 selection:text-ink transition-colors">
+        <div className="max-w-md w-full paper-tag rounded-3xl p-8 text-center space-y-4 border border-parchment">
+          <div className="w-14 h-14 bg-parchment-light dark:bg-[#1E1B18] rounded-2xl flex items-center justify-center mx-auto text-caramel border border-parchment">
             <PackageOpen className="w-7 h-7 stroke-1" />
           </div>
           <h1 className="text-xl font-serif font-bold text-ink">
@@ -49,29 +51,34 @@ export default async function GiftPage({ params }: Props) {
     )
   }
 
+  const categoryTheme = getCategoryTheme(item.category)
+
   return (
-    <main className="min-h-screen bg-cotton py-10 sm:py-16 px-4 selection:bg-blush/50 selection:text-ink">
+    <main className="min-h-screen bg-cotton py-8 sm:py-14 px-4 selection:bg-blush/50 selection:text-ink transition-colors">
       <div className="max-w-xl mx-auto w-full space-y-6">
 
-        {/* Back navigation */}
+        {/* Back navigation & Theme Toggle */}
         <div className="flex items-center justify-between">
           <Link
             href={`/${username}`}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-2.5 py-1.5 rounded-xl hover:bg-parchment-light/60"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-parchment-light/60 border border-transparent hover:border-parchment"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
             <span>Return to {petName}&apos;s registry</span>
           </Link>
 
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-spruce bg-spruce-light px-3 py-1 rounded-full border border-spruce/30">
-            <ShieldCheck className="w-3.5 h-3.5 text-spruce" />
-            Private & Encrypted
-          </span>
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-spruce bg-spruce-light dark:bg-[#14261E] dark:text-[#8BBB93] px-3 py-1 rounded-full border border-spruce/30">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Private & Encrypted</span>
+            </span>
+            <ThemeToggle />
+          </div>
         </div>
 
-        {/* Item Summary Card */}
-        <section className="paper-tag rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5 bg-white border border-parchment shadow-xs">
-          <div className="w-28 h-28 sm:w-32 sm:h-32 shrink-0 bg-parchment-light rounded-2xl overflow-hidden relative border border-parchment shadow-2xs">
+        {/* Item Summary Card with Category Accent */}
+        <section className={`paper-tag rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5 border border-parchment shadow-xs ${categoryTheme.borderAccentClass}`}>
+          <div className="w-28 h-28 sm:w-32 sm:h-32 shrink-0 bg-parchment-light dark:bg-[#1E1B18] rounded-2xl overflow-hidden relative border border-parchment shadow-2xs">
             {item.image_url ? (
               <Image
                 src={item.image_url}
@@ -88,14 +95,23 @@ export default async function GiftPage({ params }: Props) {
           </div>
 
           <div className="flex-1 text-center sm:text-left space-y-2">
-            <span className="text-[11px] font-mono font-bold text-caramel uppercase tracking-wider block">
-              Gifting to {petName}
-            </span>
+            <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+              <span className="text-[11px] font-mono font-bold text-caramel uppercase tracking-wider block">
+                Gifting to {petName}
+              </span>
+              {item.category && item.category !== 'All Gifts' && (
+                <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${categoryTheme.badgeClass}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${categoryTheme.dotClass}`} />
+                  <span>{item.category}</span>
+                </span>
+              )}
+            </div>
+
             <h2 className="font-serif font-bold text-lg text-ink leading-snug">
               {item.title || 'Untitled Wishlist Item'}
             </h2>
             {item.price && (
-              <p className="text-base font-semibold text-slate-muted tabular-nums">
+              <p className="text-base font-semibold text-caramel font-mono tabular-nums">
                 {item.price}
               </p>
             )}
@@ -112,7 +128,7 @@ export default async function GiftPage({ params }: Props) {
         </section>
 
         {/* Reservation Form */}
-        <section className="paper-tag rounded-3xl p-6 sm:p-8 bg-white border border-parchment shadow-xs">
+        <section className="paper-tag rounded-3xl p-6 sm:p-8 border border-parchment shadow-xs">
           <GiftReservationForm
             itemId={item.id}
             itemTitle={item.title || 'Gift Item'}
