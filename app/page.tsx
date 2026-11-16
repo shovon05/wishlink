@@ -131,7 +131,7 @@ export default async function Home() {
   return (
     <main className="min-h-screen bg-cotton flex flex-col justify-between selection:bg-blush/50 selection:text-ink">
       {/* Top Navbar */}
-      <header className="border-b border-parchment/80 bg-cotton/90 dark:bg-[#12100E]/90 backdrop-blur-md sticky top-0 z-30 shadow-2xs">
+      <header className="border-b border-parchment/80 bg-cotton/90 dark:bg-[#0E1A15]/90 backdrop-blur-md sticky top-0 z-30 shadow-2xs">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group">
             <div className="w-8 h-8 rounded-xl bg-mocha text-cotton flex items-center justify-center shadow-xs border border-caramel/25 group-hover:scale-105 transition-transform">
@@ -202,7 +202,7 @@ export default async function Home() {
           </Link>
           <Link
             href="/demo"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 paper-tag border border-parchment hover:border-caramel/50 text-ink hover:bg-parchment-light/60 dark:hover:bg-[#25201B] px-5 py-3.5 rounded-2xl text-sm font-semibold transition-all cursor-pointer min-h-[46px] shadow-2xs active:scale-98"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 paper-tag border border-parchment hover:border-caramel/50 text-ink hover:bg-parchment-light/60 dark:hover:bg-[#162920] px-5 py-3.5 rounded-2xl text-sm font-semibold transition-all cursor-pointer min-h-[46px] shadow-2xs active:scale-98"
           >
             <span>Explore Interactive Demo</span>
           </Link>
@@ -222,14 +222,14 @@ export default async function Home() {
         <div className="pt-6 sm:pt-10 max-w-4xl mx-auto text-left">
           <div className="paper-tag rounded-3xl border border-parchment shadow-md overflow-hidden transition-all">
             {/* Browser / Registry Header Chrome */}
-            <div className="border-b border-parchment px-4 sm:px-6 py-3.5 bg-parchment-light/60 dark:bg-[#1E1B18] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="border-b border-parchment px-4 sm:px-6 py-3.5 bg-parchment-light/60 dark:bg-[#14251D] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex items-center gap-1.5">
                   <div className="w-2.5 h-2.5 rounded-full bg-rose-400/80" />
                   <div className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
                   <div className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
                 </div>
-                <div className="px-3 py-1 rounded-full bg-white dark:bg-[#141210] border border-parchment text-[11px] font-mono text-slate-muted flex items-center gap-1.5">
+                <div className="px-3 py-1 rounded-full bg-white dark:bg-[#0E1A15] border border-parchment text-[11px] font-mono text-slate-muted flex items-center gap-1.5">
                   <Lock className="w-3 h-3 text-spruce dark:text-[#8BBB93]" />
                   <span className="text-ink font-semibold">wishlink.me/elena</span>
                 </div>
@@ -240,14 +240,14 @@ export default async function Home() {
                   <ShieldCheck className="w-3 h-3" />
                   <span>Zero-Address Leak Active</span>
                 </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-parchment-light dark:bg-[#25201B] text-mocha dark:text-[#EAD9C4] border border-parchment">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-parchment-light dark:bg-[#162920] text-mocha dark:text-[#EAD9C4] border border-parchment">
                   <span>3 of 6 Wishes Reserved</span>
                 </span>
               </div>
             </div>
 
             {/* Profile Intro Inside Preview */}
-            <div className="p-5 sm:p-7 border-b border-parchment bg-white dark:bg-[#1A1714] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-5 sm:p-7 border-b border-parchment bg-white dark:bg-[#14251D] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="w-12 h-12 rounded-2xl bg-mocha text-cotton flex items-center justify-center font-serif font-bold text-lg shadow-xs border border-caramel/30 shrink-0">
                   EV
@@ -267,7 +267,7 @@ export default async function Home() {
             </div>
 
             {/* 3 Real Curated Sample Cards (Exemplifying the Design System Palettes) */}
-            <div className="p-5 sm:p-7 bg-cotton dark:bg-[#161311] grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-5 sm:p-7 bg-cotton dark:bg-[#0E1A15] grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Item 1: Forest / Earth Palette 03 */}
               <div className="paper-tag rounded-2xl p-4 flex flex-col justify-between space-y-3 border border-parchment hover:border-[#7E8C69] transition-all shadow-2xs">
                 <div className="space-y-2.5">
@@ -337,7 +337,7 @@ export default async function Home() {
                 </div>
 
                 <div className="pt-1">
-                  <div className="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-parchment-light/80 dark:bg-[#25201B] text-slate-muted text-center cursor-default">
+                  <div className="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-parchment-light/80 dark:bg-[#162920] text-slate-muted text-center cursor-default">
                     Claimed by Sarah M.
                   </div>
                 </div>
@@ -380,7 +380,7 @@ export default async function Home() {
             </div>
 
             {/* Bottom Callout Explaining the Core Magic */}
-            <div className="p-4 px-5 bg-parchment-light/50 dark:bg-[#181512] border-t border-parchment flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-muted">
+            <div className="p-4 px-5 bg-parchment-light/50 dark:bg-[#162920] border-t border-parchment flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-muted">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-spruce dark:text-[#8BBB93] shrink-0" />
                 <span>
@@ -400,7 +400,7 @@ export default async function Home() {
       </section>
 
       {/* How it Works */}
-      <section id="how-it-works" className="py-16 sm:py-24 border-t border-parchment/60 bg-parchment-light/30 dark:bg-[#151210]/40 scroll-mt-12">
+      <section id="how-it-works" className="py-16 sm:py-24 border-t border-parchment/60 bg-parchment-light/30 dark:bg-[#14251D]/40 scroll-mt-12">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-12">
           <div className="text-center space-y-2 max-w-lg mx-auto">
             <h2 className="text-xs font-bold text-caramel uppercase tracking-widest font-mono">
@@ -422,7 +422,7 @@ export default async function Home() {
                     <span className="font-serif font-bold text-3xl text-caramel/40">
                       {item.step}
                     </span>
-                    <span className="text-[10px] font-semibold text-caramel bg-caramel-light dark:bg-[#261D15] px-2.5 py-1 rounded-full border border-caramel/30">
+                    <span className="text-[10px] font-semibold text-caramel bg-caramel-light dark:bg-[#192C21] px-2.5 py-1 rounded-full border border-caramel/30">
                       {item.highlight}
                     </span>
                   </div>
@@ -461,7 +461,7 @@ export default async function Home() {
       </section>
 
       {/* Product Comparison Section (Why Wishlink vs Old Registries) */}
-      <section className="py-16 sm:py-24 border-t border-parchment/60 bg-parchment-light/30 dark:bg-[#151210]/40">
+      <section className="py-16 sm:py-24 border-t border-parchment/60 bg-parchment-light/30 dark:bg-[#14251D]/40">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-10">
           <div className="text-center space-y-2 max-w-xl mx-auto">
             <h2 className="text-xs font-bold text-caramel uppercase tracking-widest font-mono">
@@ -473,7 +473,7 @@ export default async function Home() {
           </div>
 
           <div className="paper-tag rounded-3xl border border-parchment shadow-xs overflow-hidden">
-            <div className="grid grid-cols-1 md:grid-cols-3 border-b border-parchment bg-parchment-light/60 dark:bg-[#1E1B18] text-xs font-semibold text-slate-muted p-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 border-b border-parchment bg-parchment-light/60 dark:bg-[#14251D] text-xs font-semibold text-slate-muted p-4">
               <div>Feature</div>
               <div className="text-rose-600 dark:text-rose-400">Traditional Registries (Amazon, Zola)</div>
               <div className="text-spruce dark:text-[#8BBB93]">Wishlink Guarantee</div>
@@ -556,7 +556,7 @@ export default async function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-parchment py-10 text-xs text-slate-muted bg-cotton dark:bg-[#100E0C]">
+      <footer className="border-t border-parchment py-10 text-xs text-slate-muted bg-cotton dark:bg-[#0A1410]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2">
             <Gift className="w-4 h-4 text-ribbon" />

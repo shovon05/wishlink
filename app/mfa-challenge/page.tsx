@@ -106,7 +106,7 @@ export default function MfaChallengePage() {
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, ''))}
               placeholder="000000"
-              className="w-full text-center text-3xl font-mono tracking-[0.4em] py-3.5 border border-parchment rounded-2xl bg-white dark:bg-[#1E1B18] text-ink placeholder:text-slate-muted/30 focus:outline-none focus:border-ink shadow-2xs transition-colors"
+              className="w-full text-center text-3xl font-mono tracking-[0.4em] py-3.5 border border-parchment rounded-2xl bg-white dark:bg-[#14251D] text-ink placeholder:text-slate-muted/30 focus:outline-none focus:border-ink shadow-2xs transition-colors"
             />
           </div>
 

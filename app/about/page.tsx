@@ -11,7 +11,7 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-cotton flex flex-col selection:bg-blush/50 selection:text-ink">
       {/* Navigation Header */}
-      <header className="border-b border-parchment bg-white/95 dark:bg-[#1A1714]/95 backdrop-blur-md sticky top-0 z-30 shadow-2xs">
+      <header className="border-b border-parchment bg-white/95 dark:bg-[#14251D]/95 backdrop-blur-md sticky top-0 z-30 shadow-2xs">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group">
             <div className="w-8 h-8 rounded-xl bg-mocha text-cotton flex items-center justify-center shadow-xs border border-caramel/20 group-hover:scale-105 transition-transform">

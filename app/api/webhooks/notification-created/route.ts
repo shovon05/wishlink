@@ -76,7 +76,7 @@ export async function POST(req: Request) {
       subject: 'Someone reserved a gift on your Wishlink! 🎁',
       text: `Great news! ${gifterName} just reserved ${isSurprise ? 'a gift' : `"${rawTitle}"`} from your wishlist! Visit your dashboard to approve delivery directions: ${appUrl}/dashboard/notifications`,
       html: `
-        <div style="font-family: system-ui, -apple-system, sans-serif; max-width: 560px; margin: 0 auto; color: #1E1B18; padding: 24px; background: #FFFFFF; border-radius: 20px; border: 1px solid #E6E0D6;">
+        <div style="font-family: system-ui, -apple-system, sans-serif; max-width: 560px; margin: 0 auto; color: #14251D; padding: 24px; background: #FFFFFF; border-radius: 20px; border: 1px solid #E6E0D6;">
           <h2 style="font-family: Georgia, serif; font-size: 20px; margin-top: 0;">Great news! 🎉</h2>
           <p style="font-size: 14px; line-height: 1.6; color: #4B463E;">
             <strong>${gifterName}</strong> just reserved <strong>${isSurprise ? 'a mystery gift' : `"${itemTitle}"`}</strong> from your wishlist!
@@ -86,7 +86,7 @@ export async function POST(req: Request) {
           </p>
           <div style="margin-top: 24px;">
             <a href="${appUrl}/dashboard/notifications"
-               style="background-color: #1E1B18; color: #FFFFFF; padding: 12px 24px; text-decoration: none; border-radius: 12px; font-weight: 600; font-size: 13px; display: inline-block;">
+               style="background-color: #14251D; color: #FFFFFF; padding: 12px 24px; text-decoration: none; border-radius: 12px; font-weight: 600; font-size: 13px; display: inline-block;">
               View Request & Select Address
             </a>
           </div>

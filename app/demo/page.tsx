@@ -157,7 +157,7 @@ export default function DemoProfilePage() {
 
         {/* Profile Registry Header */}
         <header className="paper-tag rounded-3xl p-6 sm:p-8 mb-8 text-center sm:text-left flex flex-col sm:flex-row items-center sm:items-start gap-6 relative overflow-hidden border border-parchment shadow-xs">
-          <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-parchment-light dark:bg-[#1E1B18] border border-parchment shrink-0 shadow-xs">
+          <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-parchment-light dark:bg-[#14251D] border border-parchment shrink-0 shadow-xs">
             <Image
               src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400"
               alt="Maya Chen"
@@ -170,7 +170,7 @@ export default function DemoProfilePage() {
           <div className="flex-1 space-y-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-caramel-light dark:bg-[#2A221A] text-caramel border border-caramel/30 mb-1">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-caramel-light dark:bg-[#192C21] text-caramel border border-caramel/30 mb-1">
                   <Sparkles className="w-3 h-3 text-caramel" />
                   <span>Interactive Sample Profile</span>
                 </div>
@@ -190,7 +190,7 @@ export default function DemoProfilePage() {
             </div>
 
             <div className="pt-2 flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-xs text-slate-muted">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-parchment-light dark:bg-[#25201C] border border-parchment text-ink font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-parchment-light dark:bg-[#162920] border border-parchment text-ink font-semibold">
                 <Gift className="w-3.5 h-3.5 text-ribbon" />
                 {availableCount} {availableCount === 1 ? 'wish available' : 'wishes available'}
               </span>
@@ -222,7 +222,7 @@ export default function DemoProfilePage() {
               className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
                 selectedFilter === 'all'
                   ? 'bg-mocha text-cotton border-mocha shadow-2xs'
-                  : 'bg-white dark:bg-[#1E1B18] text-slate-muted hover:text-ink border-parchment'
+                  : 'bg-white dark:bg-[#14251D] text-slate-muted hover:text-ink border-parchment'
               }`}
             >
               All 4 Palettes ({items.length})
@@ -239,7 +239,7 @@ export default function DemoProfilePage() {
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer border shrink-0 ${
                     isSelected
                       ? `${theme.badgeClass} ring-2 ring-caramel/40 font-semibold shadow-2xs`
-                      : 'bg-white dark:bg-[#1E1B18] text-slate-muted hover:text-ink border-parchment'
+                      : 'bg-white dark:bg-[#14251D] text-slate-muted hover:text-ink border-parchment'
                   }`}
                 >
                   <span className={`w-2 h-2 rounded-full ${theme.dotClass}`} />
@@ -276,7 +276,7 @@ export default function DemoProfilePage() {
                   }`}
                 >
                   {/* Item Image */}
-                  <div className="relative aspect-video w-full bg-parchment-light dark:bg-[#1E1B18] overflow-hidden">
+                  <div className="relative aspect-video w-full bg-parchment-light dark:bg-[#14251D] overflow-hidden">
                     <Image
                       src={item.imageUrl}
                       alt={item.title}
@@ -292,7 +292,7 @@ export default function DemoProfilePage() {
                         <span>{item.category}</span>
                       </span>
 
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white/95 dark:bg-[#1A1714]/90 text-slate-muted border border-parchment shadow-xs">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white/95 dark:bg-[#14251D]/90 text-slate-muted border border-parchment shadow-xs">
                         {item.paletteName}
                       </span>
 
@@ -330,7 +330,7 @@ export default function DemoProfilePage() {
                         <button
                           disabled
                           type="button"
-                          className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-parchment-light dark:bg-[#25201C] text-slate-muted cursor-not-allowed text-center"
+                          className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-parchment-light dark:bg-[#162920] text-slate-muted cursor-not-allowed text-center"
                         >
                           Claimed in Sandbox
                         </button>
@@ -359,7 +359,7 @@ export default function DemoProfilePage() {
           <div className="paper-tag rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 border border-parchment shadow-xl relative animate-in fade-in zoom-in-95 duration-200">
             <button
               onClick={() => setActiveModalItem(null)}
-              className="absolute top-5 right-5 text-slate-muted hover:text-ink cursor-pointer p-1 rounded-lg hover:bg-parchment-light dark:hover:bg-[#28221D]"
+              className="absolute top-5 right-5 text-slate-muted hover:text-ink cursor-pointer p-1 rounded-lg hover:bg-parchment-light dark:hover:bg-[#1B3227]"
               aria-label="Close"
             >
               <X className="w-4 h-4" />
@@ -368,7 +368,7 @@ export default function DemoProfilePage() {
             {!reservedSuccess ? (
               <form onSubmit={handleConfirmReservation} className="space-y-4">
                 <div className="space-y-1">
-                  <span className="text-[11px] font-semibold text-caramel bg-caramel-light dark:bg-[#2A221A] border border-caramel/30 px-2.5 py-0.5 rounded-full uppercase tracking-wider inline-block">
+                  <span className="text-[11px] font-semibold text-caramel bg-caramel-light dark:bg-[#192C21] border border-caramel/30 px-2.5 py-0.5 rounded-full uppercase tracking-wider inline-block">
                     Sandbox Interactive Reservation
                   </span>
                   <h3 className="text-xl font-serif font-bold text-ink">
@@ -379,7 +379,7 @@ export default function DemoProfilePage() {
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-parchment-light/60 dark:bg-[#1E1B18] border border-parchment space-y-2">
+                <div className="p-3.5 rounded-2xl bg-parchment-light/60 dark:bg-[#14251D] border border-parchment space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-ink">Item Price:</span>
                     <span className="tabular-nums font-semibold text-ink">{activeModalItem.price}</span>
@@ -398,7 +398,7 @@ export default function DemoProfilePage() {
                         type="button"
                         onClick={() => setIsAnonymous(true)}
                         className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
-                          isAnonymous ? 'bg-mocha text-cotton' : 'bg-parchment dark:bg-[#2D2824] text-slate-muted'
+                          isAnonymous ? 'bg-mocha text-cotton' : 'bg-parchment dark:bg-[#162920] text-slate-muted'
                         }`}
                       >
                         Anonymous
@@ -407,7 +407,7 @@ export default function DemoProfilePage() {
                         type="button"
                         onClick={() => setIsAnonymous(false)}
                         className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
-                          !isAnonymous ? 'bg-mocha text-cotton' : 'bg-parchment dark:bg-[#2D2824] text-slate-muted'
+                          !isAnonymous ? 'bg-mocha text-cotton' : 'bg-parchment dark:bg-[#162920] text-slate-muted'
                         }`}
                       >
                         Include Name
@@ -421,7 +421,7 @@ export default function DemoProfilePage() {
                       placeholder="Your name or note (e.g., Alex & Sam)"
                       value={contactNote}
                       onChange={(e) => setContactNote(e.target.value)}
-                      className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-white dark:bg-[#1E1B18] text-ink focus:outline-none focus:border-caramel"
+                      className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink focus:outline-none focus:border-caramel"
                     />
                   )}
                 </div>
@@ -457,7 +457,7 @@ export default function DemoProfilePage() {
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-parchment-light/60 dark:bg-[#1E1B18] border border-parchment text-left space-y-2">
+                <div className="p-3.5 rounded-2xl bg-parchment-light/60 dark:bg-[#14251D] border border-parchment text-left space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-ink">Simulated Tracker URL:</span>
                     <button
@@ -472,7 +472,7 @@ export default function DemoProfilePage() {
                       <span>{copiedLink ? 'Copied' : 'Copy'}</span>
                     </button>
                   </div>
-                  <div className="font-mono text-[11px] text-slate-muted truncate bg-white dark:bg-[#161311] px-2.5 py-1.5 rounded-lg border border-parchment">
+                  <div className="font-mono text-[11px] text-slate-muted truncate bg-white dark:bg-[#0E1A15] px-2.5 py-1.5 rounded-lg border border-parchment">
                     https://wishlink.me/reservations/demo#token={simulatedToken}
                   </div>
                 </div>

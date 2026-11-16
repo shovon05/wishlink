@@ -410,7 +410,7 @@ export default function NotificationsPage() {
                               <button
                                 onClick={() => handleRpcAction('complete_gift_reservation', res.id, 'completed')}
                                 type="button"
-                                className="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#1E1B18] border border-parchment text-ink hover:bg-parchment-light transition-colors cursor-pointer min-h-[36px]"
+                                className="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#14251D] border border-parchment text-ink hover:bg-parchment-light transition-colors cursor-pointer min-h-[36px]"
                               >
                                 Mark received
                               </button>
@@ -478,7 +478,7 @@ export default function NotificationsPage() {
                 <select
                   value={selectedAddressId}
                   onChange={(e) => setSelectedAddressId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-sm bg-white dark:bg-[#1E1B18] text-ink focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel cursor-pointer min-h-[44px]"
+                  className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-sm bg-white dark:bg-[#14251D] text-ink focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel cursor-pointer min-h-[44px]"
                 >
                   {addresses.map((a) => (
                     <option key={a.id} value={a.id}>

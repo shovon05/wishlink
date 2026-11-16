@@ -3,32 +3,33 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *, .dark, .dark *));
 
 :root {
-  /* Day Mode Foundations */
-  --color-cotton: #FAF2E9;
-  --color-parchment: #EAD9C4;
-  --color-parchment-light: #F4E8D8;
+  /* Day Mode Foundations — Forest / Earth Theme */
+  /* Palette: #1D3B2F (Pine) | #7E8C69 (Sage) | #C7B48A (Sand) | #F4F0E5 (Linen) */
+  --color-cotton: #F4F0E5;           /* Stripe 4: Soft Cream / Warm Linen page background */
+  --color-parchment: #DFD7C2;        /* Subtle tactile divider & card border */
+  --color-parchment-light: #ECE5D6;  /* Soft elevated secondary surface */
 
-  --color-ink: #2C1B10;
-  --color-ink-muted: #5E4331;
-  --color-slate-muted: #7A5F4B;
+  --color-ink: #1D3B2F;              /* Stripe 1: Deep Forest Pine typography */
+  --color-ink-muted: #385547;        /* Medium Forest secondary text */
+  --color-slate-muted: #56685B;      /* Balanced neutral readable copy */
 
-  --color-ribbon: #D96F79;
-  --color-ribbon-hover: #C55762;
-  --color-ribbon-light: #FDF3F4;
+  --color-ribbon: #C76B66;           /* Subtle warm berry accent */
+  --color-ribbon-hover: #B55752;
+  --color-ribbon-light: #FBF2F1;
 
-  --color-caramel: #C48B54;
-  --color-caramel-hover: #B07843;
-  --color-caramel-light: #F8F1E7;
+  --color-caramel: #7E8C69;          /* Stripe 2: Earthy Sage / Moss accent */
+  --color-caramel-hover: #6B7957;
+  --color-caramel-light: #EFF2EA;
 
-  --color-mocha: #8A5E3B;
-  --color-mocha-hover: #754E2E;
-  --color-mocha-light: #F4EDE6;
+  --color-mocha: #1D3B2F;            /* Stripe 1: Deep Forest for primary badge & header elements */
+  --color-mocha-hover: #162E25;
+  --color-mocha-light: #E4ECE7;
 
-  --color-blush: #F4C2C3;
-  --color-blush-light: #FAF0F1;
+  --color-blush: #C7B48A;            /* Stripe 3: Warm Sand / Ochre supporting tone */
+  --color-blush-light: #F8F4EC;
 
-  --color-spruce: #2D5A46;
-  --color-spruce-light: #EDF5F0;
+  --color-spruce: #1D3B2F;           /* Primary Forest Green */
+  --color-spruce-light: #E7EFEA;
 
   /* Category Palette 01: Coral / Sunset */
   --color-cat-coral-primary: #FF9A86;
@@ -56,37 +57,37 @@
 
   /* Surface & Elevation variables */
   --surface-paper: #ffffff;
-  --shadow-ambient: rgba(44, 27, 16, 0.06);
-  --shadow-tint: rgba(138, 94, 59, 0.08);
+  --shadow-ambient: rgba(29, 59, 47, 0.06);
+  --shadow-tint: rgba(126, 140, 105, 0.09);
 }
 
 .dark, [data-theme="dark"] {
-  /* Night Mode Foundations (Deep obsidian & warm elevated dark surfaces) */
-  --color-cotton: #12100E;
-  --color-parchment: #3E342B;
-  --color-parchment-light: #25201B;
+  /* Night Mode Foundations (Deep Forest Pine Obsidian & Elevated Bio-surfaces) */
+  --color-cotton: #0E1A15;           /* Deep Forest canvas */
+  --color-parchment: #23392E;        /* Elevated card border */
+  --color-parchment-light: #162920;  /* Subtle dark surface */
 
-  --color-ink: #F7EFE6;
-  --color-ink-muted: #E2D4C5;
-  --color-slate-muted: #B8A79A;
+  --color-ink: #F4F0E5;              /* Stripe 4: Soft Cream / Warm Linen typography */
+  --color-ink-muted: #D6CFBF;        /* Crisp readable light muted */
+  --color-slate-muted: #9EAF9F;      /* Soft sage-tinted neutral */
 
   --color-ribbon: #E8838E;
   --color-ribbon-hover: #F2959E;
   --color-ribbon-light: #2A1719;
 
-  --color-caramel: #E2A76F;
-  --color-caramel-hover: #EDB985;
-  --color-caramel-light: #261D15;
+  --color-caramel: #A9BC95;          /* Luminous Sage accent */
+  --color-caramel-hover: #BCD0A8;
+  --color-caramel-light: #192C21;
 
-  --color-mocha: #A87650;
-  --color-mocha-hover: #BC8860;
-  --color-mocha-light: #201A15;
+  --color-mocha: #C7B48A;            /* Stripe 3: Sand highlight in dark mode */
+  --color-mocha-hover: #D8C7A0;
+  --color-mocha-light: #222E25;
 
-  --color-blush: #EFAEB0;
-  --color-blush-light: #26181A;
+  --color-blush: #C7B48A;
+  --color-blush-light: #28241D;
 
-  --color-spruce: #4CA37E;
-  --color-spruce-light: #13241C;
+  --color-spruce: #67B68A;           /* Elevated Forest emerald */
+  --color-spruce-light: #14281E;
 
   /* Category Palette 01: Coral / Sunset (Dark Mode) */
   --color-cat-coral-primary: #FFA896;
@@ -113,7 +114,7 @@
   --color-cat-teal-supporting: #96C89E;
 
   /* Surface & Elevation variables (Dark) */
-  --surface-paper: #1A1714;
+  --surface-paper: #14251D;          /* Rich elevated forest card */
   --shadow-ambient: rgba(0, 0, 0, 0.55);
   --shadow-tint: rgba(0, 0, 0, 0.45);
 }
@@ -122,6 +123,7 @@
   --color-cotton: var(--color-cotton);
   --color-parchment: var(--color-parchment);
   --color-parchment-light: var(--color-parchment-light);
+  --color-surface-paper: var(--surface-paper);
 
   --color-ink: var(--color-ink);
   --color-ink-muted: var(--color-ink-muted);
@@ -202,21 +204,22 @@
 .posh-gradient-border {
   border: 1px solid transparent;
   background: linear-gradient(to bottom right, var(--surface-paper), var(--color-cotton)) padding-box,
-              linear-gradient(to bottom right, #C48B54, #F4C2C3) border-box;
+              linear-gradient(to bottom right, #7E8C69, #C7B48A) border-box;
 }
 
 /* Material State Layers and Buttons */
 .posh-button-primary {
-  background: linear-gradient(135deg, var(--color-mocha) 0%, #6E4426 100%);
-  color: #FAF2E9;
-  box-shadow: 0 2px 6px rgba(110, 68, 38, 0.25), 0 10px 20px -5px rgba(138, 94, 59, 0.2);
+  background: linear-gradient(135deg, #1D3B2F 0%, #152C23 100%);
+  color: #F4F0E5;
+  border: 1px solid rgba(199, 180, 138, 0.35);
+  box-shadow: 0 2px 6px rgba(29, 59, 47, 0.25), 0 10px 20px -5px rgba(29, 59, 47, 0.2);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .posh-button-primary:hover {
-  background: linear-gradient(135deg, #7A5132 0%, #5F391E 100%);
+  background: linear-gradient(135deg, #264C3D 0%, #1D3B2F 100%);
   color: #FFFFFF;
-  box-shadow: 0 4px 14px rgba(110, 68, 38, 0.35);
+  box-shadow: 0 4px 14px rgba(29, 59, 47, 0.35);
   transform: translateY(-1px);
 }
 
@@ -224,32 +227,33 @@
   transform: translateY(0px) scale(0.99);
 }
 
-/* Night Mode Primary Button - High Contrast Warm Amber/Caramel with dark text */
+/* Night Mode Primary Button - High Contrast Earth/Sage with Dark Forest Text */
 .dark .posh-button-primary,
 [data-theme="dark"] .posh-button-primary {
-  background: linear-gradient(135deg, #D9A26A 0%, #BA7B42 100%);
-  color: #12100E !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(217, 162, 106, 0.3);
+  background: linear-gradient(135deg, #7E8C69 0%, #687754 100%);
+  color: #0E1A15 !important;
+  border: 1px solid rgba(199, 180, 138, 0.4);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(126, 140, 105, 0.4);
   font-weight: 600;
 }
 
 .dark .posh-button-primary:hover,
 [data-theme="dark"] .posh-button-primary:hover {
-  background: linear-gradient(135deg, #E6B27E 0%, #CA8A50 100%);
-  color: #0E0C0A !important;
-  box-shadow: 0 4px 14px rgba(217, 162, 106, 0.4);
+  background: linear-gradient(135deg, #91A07B 0%, #7E8C69 100%);
+  color: #08110D !important;
+  box-shadow: 0 4px 14px rgba(126, 140, 105, 0.4);
 }
 
 .posh-button-rose {
-  background: linear-gradient(135deg, var(--color-ribbon) 0%, #C45762 100%);
+  background: linear-gradient(135deg, var(--color-ribbon) 0%, #A85450 100%);
   color: #FFFFFF;
-  box-shadow: 0 2px 6px rgba(217, 111, 121, 0.25), 0 10px 20px -5px rgba(217, 111, 121, 0.3);
+  box-shadow: 0 2px 6px rgba(199, 107, 102, 0.25), 0 10px 20px -5px rgba(199, 107, 102, 0.3);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .posh-button-rose:hover {
-  background: linear-gradient(135deg, #C95E69 0%, #B44752 100%);
-  box-shadow: 0 4px 16px rgba(217, 111, 121, 0.4);
+  background: linear-gradient(135deg, #B55752 0%, #994844 100%);
+  box-shadow: 0 4px 16px rgba(199, 107, 102, 0.4);
   transform: translateY(-1px);
 }
 
@@ -284,14 +288,14 @@
 
 .md-chip-active {
   background-color: var(--color-mocha);
-  color: #FAF2E9;
+  color: #F4F0E5;
   border-color: var(--color-mocha);
 }
 
 .dark .md-chip-active,
 [data-theme="dark"] .md-chip-active {
   background-color: var(--color-caramel);
-  color: #12100E;
+  color: #0E1A15;
   border-color: var(--color-caramel);
 }
 

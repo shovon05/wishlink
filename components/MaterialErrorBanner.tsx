@@ -142,7 +142,7 @@ export default function MaterialErrorBanner({
             <button
               type="button"
               onClick={() => setShowDetails(!showDetails)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/70 dark:bg-[#1E1B18] hover:bg-white dark:hover:bg-[#2C2621] text-slate-muted hover:text-ink text-xs font-semibold border border-ribbon/20 transition-all cursor-pointer min-h-[36px]"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/70 dark:bg-[#14251D] hover:bg-white dark:hover:bg-[#1B3227] text-slate-muted hover:text-ink text-xs font-semibold border border-ribbon/20 transition-all cursor-pointer min-h-[36px]"
             >
               <Terminal className="w-3 h-3 text-caramel" />
               <span>{showDetails ? 'Hide Diagnostics' : 'View Diagnostics'}</span>
@@ -152,7 +152,7 @@ export default function MaterialErrorBanner({
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/70 dark:bg-[#1E1B18] hover:bg-white dark:hover:bg-[#2C2621] text-slate-muted hover:text-ink text-xs font-semibold border border-ribbon/20 transition-all cursor-pointer min-h-[36px]"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/70 dark:bg-[#14251D] hover:bg-white dark:hover:bg-[#1B3227] text-slate-muted hover:text-ink text-xs font-semibold border border-ribbon/20 transition-all cursor-pointer min-h-[36px]"
               title="Copy full technical details for debugging"
             >
               {copied ? (
@@ -173,13 +173,13 @@ export default function MaterialErrorBanner({
 
       {/* Collapsible Diagnostics Drawer */}
       {showDetails && (
-        <div className="border-t border-ribbon/20 bg-white/90 dark:bg-[#1A1714] p-3.5 sm:p-4 text-xs font-mono space-y-2">
+        <div className="border-t border-ribbon/20 bg-white/90 dark:bg-[#14251D] p-3.5 sm:p-4 text-xs font-mono space-y-2">
           <div className="flex items-center justify-between text-[11px] text-slate-muted font-sans border-b border-parchment pb-1.5">
             <span className="font-semibold">Technical Error Stack & Diagnostics</span>
             <span>UTF-8 Diagnostics</span>
           </div>
 
-          <div className="space-y-1 text-[11px] leading-relaxed text-ink/80 overflow-x-auto max-h-48 p-2.5 rounded-lg bg-cotton/70 dark:bg-[#12100E] border border-parchment/60 whitespace-pre-wrap">
+          <div className="space-y-1 text-[11px] leading-relaxed text-ink/80 overflow-x-auto max-h-48 p-2.5 rounded-lg bg-cotton/70 dark:bg-[#0E1A15] border border-parchment/60 whitespace-pre-wrap">
             {errorInfo.code && <div><strong className="text-ribbon">code:</strong> {errorInfo.code}</div>}
             {errorInfo.hint && <div><strong className="text-caramel">hint:</strong> {errorInfo.hint}</div>}
             {errorInfo.details && <div><strong className="text-mocha">details:</strong> {errorInfo.details}</div>}

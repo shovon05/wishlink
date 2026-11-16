@@ -121,7 +121,7 @@ export default function GiftReservationForm({ itemId, itemTitle, username, petNa
         </div>
 
         {/* Private Tracker Ticket Card */}
-        <div className="paper-tag rounded-2xl p-4 sm:p-5 border border-parchment bg-parchment-light/40 dark:bg-[#1E1B18]/60 space-y-3.5 text-left md-elevation-1">
+        <div className="paper-tag rounded-2xl p-4 sm:p-5 border border-parchment bg-parchment-light/40 dark:bg-[#14251D]/60 space-y-3.5 text-left md-elevation-1">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-muted">
               Private Tracking Link
@@ -187,13 +187,13 @@ export default function GiftReservationForm({ itemId, itemTitle, username, petNa
           onClick={() => setIsAnonymous(true)}
           className={`flex items-start gap-3.5 p-4 rounded-2xl border transition-all cursor-pointer min-h-[48px] ${
             isAnonymous
-              ? 'border-caramel bg-caramel-light/40 dark:bg-[#2A221A]/60 md-elevation-1'
-              : 'border-parchment bg-white dark:bg-[#1E1B18] hover:bg-parchment-light/40 dark:hover:bg-[#25201C] text-slate-muted'
+              ? 'border-caramel bg-caramel-light/40 dark:bg-[#192C21]/60 md-elevation-1'
+              : 'border-parchment bg-white dark:bg-[#14251D] hover:bg-parchment-light/40 dark:hover:bg-[#162920] text-slate-muted'
           }`}
         >
           <div className="pt-0.5">
             <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-              isAnonymous ? 'border-mocha bg-mocha' : 'border-slate-muted/50 bg-white dark:bg-[#1E1B18]'
+              isAnonymous ? 'border-mocha bg-mocha' : 'border-slate-muted/50 bg-white dark:bg-[#14251D]'
             }`}>
               {isAnonymous && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
             </div>
@@ -214,13 +214,13 @@ export default function GiftReservationForm({ itemId, itemTitle, username, petNa
           onClick={() => setIsAnonymous(false)}
           className={`flex items-start gap-3.5 p-4 rounded-2xl border transition-all cursor-pointer min-h-[48px] ${
             !isAnonymous
-              ? 'border-caramel bg-caramel-light/40 dark:bg-[#2A221A]/60 md-elevation-1'
-              : 'border-parchment bg-white dark:bg-[#1E1B18] hover:bg-parchment-light/40 dark:hover:bg-[#25201C] text-slate-muted'
+              ? 'border-caramel bg-caramel-light/40 dark:bg-[#192C21]/60 md-elevation-1'
+              : 'border-parchment bg-white dark:bg-[#14251D] hover:bg-parchment-light/40 dark:hover:bg-[#162920] text-slate-muted'
           }`}
         >
           <div className="pt-0.5">
             <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-              !isAnonymous ? 'border-mocha bg-mocha' : 'border-slate-muted/50 bg-white dark:bg-[#1E1B18]'
+              !isAnonymous ? 'border-mocha bg-mocha' : 'border-slate-muted/50 bg-white dark:bg-[#14251D]'
             }`}>
               {!isAnonymous && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
             </div>
@@ -245,7 +245,7 @@ export default function GiftReservationForm({ itemId, itemTitle, username, petNa
                   value={contactInfo}
                   onChange={(e) => setContactInfo(e.target.value)}
                   placeholder="Your name or friendly note (e.g. Alex & Sam)"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-parchment text-sm bg-white dark:bg-[#1A1714] text-ink placeholder:text-slate-muted/60 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel transition-colors min-h-[44px]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-parchment text-sm bg-white dark:bg-[#14251D] text-ink placeholder:text-slate-muted/60 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel transition-colors min-h-[44px]"
                   onClick={(e) => e.stopPropagation()}
                 />
               </div>

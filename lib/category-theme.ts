@@ -82,21 +82,21 @@ export const CATEGORY_PALETTES: Record<CategoryPaletteId, CategoryThemeConfig> =
     dotClass: 'bg-[#29835F]',
   },
 
-  // Fallback: Warm Luxury Neutral (All Gifts, Uncategorized, Other)
+  // Fallback: Primary Brand Luxury Neutral (All Gifts, Uncategorized, Other)
   neutral: {
     id: 'neutral',
     name: 'Classic Luxury Neutral',
     label: 'General Registry',
-    primary: '#8A5E3B',
-    secondary: '#C48B54',
-    supporting: '#EAD9C4',
-    bgAccent: '#FAF2E9',
+    primary: '#1D3B2F',
+    secondary: '#7E8C69',
+    supporting: '#C7B48A',
+    bgAccent: '#F4F0E5',
     badgeClass:
-      'bg-[#FAF2E9] dark:bg-[#25201C] text-[#6E4426] dark:text-[#E2C9B2] border-[#EAD9C4] dark:border-[#3E352F]',
-    borderAccentClass: 'hover:border-[#C48B54] dark:hover:border-[#C48B54]/70',
+      'bg-[#F4F0E5] dark:bg-[#162920] text-[#1D3B2F] dark:text-[#F4F0E5] border-[#DFD7C2] dark:border-[#23392E]',
+    borderAccentClass: 'hover:border-[#7E8C69] dark:hover:border-[#7E8C69]/70',
     headerPillClass:
-      'bg-[#FAF2E9] dark:bg-[#1F1B18] text-[#6E4426] dark:text-[#D9BFA7] border-[#EAD9C4]/70 dark:border-[#3E352F]',
-    dotClass: 'bg-[#C48B54]',
+      'bg-[#F4F0E5] dark:bg-[#14251D] text-[#1D3B2F] dark:text-[#C7B48A] border-[#DFD7C2]/70 dark:border-[#23392E]',
+    dotClass: 'bg-[#7E8C69]',
   },
 }
 

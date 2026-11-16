@@ -103,7 +103,7 @@ export default function ErrorPage({
 
           <Link
             href="/dashboard"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs font-semibold bg-white dark:bg-[#1E1B18] border border-parchment text-ink hover:bg-parchment-light/50 dark:hover:bg-[#28221D] transition-colors min-h-[44px] shadow-2xs"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs font-semibold bg-white dark:bg-[#14251D] border border-parchment text-ink hover:bg-parchment-light/50 dark:hover:bg-[#1B3227] transition-colors min-h-[44px] shadow-2xs"
           >
             <Home className="w-4 h-4 text-caramel" />
             <span>Return to Studio</span>

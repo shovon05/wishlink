@@ -163,7 +163,7 @@ export default function LoginPage() {
           <div 
             role="tablist" 
             aria-label="Authentication Options"
-            className="grid grid-cols-2 p-1 rounded-2xl bg-parchment-light/70 dark:bg-[#1E1B18] border border-parchment text-xs font-semibold"
+            className="grid grid-cols-2 p-1 rounded-2xl bg-parchment-light/70 dark:bg-[#14251D] border border-parchment text-xs font-semibold"
           >
             <button
               type="button"
@@ -172,7 +172,7 @@ export default function LoginPage() {
               onClick={() => { setActiveTab('signin'); setErrorMsg(null); setEmailSent(false) }}
               className={`py-2 px-3 rounded-xl transition-all cursor-pointer text-center min-h-[40px] ${
                 activeTab === 'signin'
-                  ? 'bg-white dark:bg-[#2C2621] text-ink shadow-xs font-bold border border-parchment/60'
+                  ? 'bg-white dark:bg-[#1B3227] text-ink shadow-xs font-bold border border-parchment/60'
                   : 'text-slate-muted hover:text-ink'
               }`}
             >
@@ -185,7 +185,7 @@ export default function LoginPage() {
               onClick={() => { setActiveTab('signup'); setErrorMsg(null); setEmailSent(false) }}
               className={`py-2 px-3 rounded-xl transition-all cursor-pointer text-center min-h-[40px] ${
                 activeTab === 'signup'
-                  ? 'bg-white dark:bg-[#2C2621] text-ink shadow-xs font-bold border border-parchment/60'
+                  ? 'bg-white dark:bg-[#1B3227] text-ink shadow-xs font-bold border border-parchment/60'
                   : 'text-slate-muted hover:text-ink'
               }`}
             >
@@ -246,7 +246,7 @@ export default function LoginPage() {
                 onClick={handleGoogleLogin}
                 disabled={loadingGoogle || loadingPasskey || loadingEmail}
                 type="button"
-                className="w-full flex items-center justify-center gap-3 bg-white dark:bg-[#1E1B18] border border-parchment hover:border-caramel/50 text-ink px-5 py-3.5 rounded-2xl text-sm font-semibold hover:bg-parchment-light/40 dark:hover:bg-[#28221D] disabled:opacity-50 transition-all md-elevation-1 cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel min-h-[48px]"
+                className="w-full flex items-center justify-center gap-3 bg-white dark:bg-[#14251D] border border-parchment hover:border-caramel/50 text-ink px-5 py-3.5 rounded-2xl text-sm font-semibold hover:bg-parchment-light/40 dark:hover:bg-[#1B3227] disabled:opacity-50 transition-all md-elevation-1 cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel min-h-[48px]"
               >
                 <svg width="18" height="18" viewBox="0 0 48 48" className="shrink-0" aria-hidden="true">
                   <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.5 6.1 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z" />
@@ -264,7 +264,7 @@ export default function LoginPage() {
               {/* Elegant Divider */}
               <div className="relative py-1.5 flex items-center justify-center">
                 <div className="w-full border-t border-parchment" />
-                <span className="bg-white dark:bg-[#1A1714] px-3 text-[10px] font-semibold text-caramel uppercase tracking-widest font-mono">
+                <span className="bg-white dark:bg-[#14251D] px-3 text-[10px] font-semibold text-caramel uppercase tracking-widest font-mono">
                   or sign in with email link
                 </span>
               </div>
@@ -280,14 +280,14 @@ export default function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     disabled={loadingEmail || loadingGoogle || loadingPasskey}
-                    className="w-full pl-10 pr-4 py-3 bg-white dark:bg-[#1E1B18] border border-parchment rounded-2xl text-xs sm:text-sm text-ink placeholder:text-slate-muted/60 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel min-h-[44px]"
+                    className="w-full pl-10 pr-4 py-3 bg-white dark:bg-[#14251D] border border-parchment rounded-2xl text-xs sm:text-sm text-ink placeholder:text-slate-muted/60 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel min-h-[44px]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={loadingEmail || !email.trim()}
-                  className="w-full flex items-center justify-center gap-2 bg-parchment-light hover:bg-parchment dark:bg-[#25201C] dark:hover:bg-[#2C2621] text-ink border border-parchment px-4 py-2.5 rounded-2xl text-xs font-semibold transition-all disabled:opacity-50 cursor-pointer min-h-[42px]"
+                  className="w-full flex items-center justify-center gap-2 bg-parchment-light hover:bg-parchment dark:bg-[#162920] dark:hover:bg-[#1B3227] text-ink border border-parchment px-4 py-2.5 rounded-2xl text-xs font-semibold transition-all disabled:opacity-50 cursor-pointer min-h-[42px]"
                 >
                   {loadingEmail ? (
                     <Loader2 className="w-4 h-4 animate-spin text-caramel" />

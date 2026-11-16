@@ -28,7 +28,7 @@ export default async function GiftPage({ params }: Props) {
     return (
       <main className="min-h-screen bg-cotton flex items-center justify-center p-4 selection:bg-blush/50 selection:text-ink transition-colors">
         <div className="max-w-md w-full paper-tag rounded-3xl p-8 text-center space-y-4 border border-parchment">
-          <div className="w-14 h-14 bg-parchment-light dark:bg-[#1E1B18] rounded-2xl flex items-center justify-center mx-auto text-caramel border border-parchment">
+          <div className="w-14 h-14 bg-parchment-light dark:bg-[#14251D] rounded-2xl flex items-center justify-center mx-auto text-caramel border border-parchment">
             <PackageOpen className="w-7 h-7 stroke-1" />
           </div>
           <h1 className="text-xl font-serif font-bold text-ink">
@@ -78,7 +78,7 @@ export default async function GiftPage({ params }: Props) {
 
         {/* Item Summary Card with Category Accent */}
         <section className={`paper-tag rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5 border border-parchment shadow-xs ${categoryTheme.borderAccentClass}`}>
-          <div className="w-28 h-28 sm:w-32 sm:h-32 shrink-0 bg-parchment-light dark:bg-[#1E1B18] rounded-2xl overflow-hidden relative border border-parchment shadow-2xs">
+          <div className="w-28 h-28 sm:w-32 sm:h-32 shrink-0 bg-parchment-light dark:bg-[#14251D] rounded-2xl overflow-hidden relative border border-parchment shadow-2xs">
             {item.image_url ? (
               <Image
                 src={item.image_url}

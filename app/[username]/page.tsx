@@ -93,7 +93,7 @@ export default async function PublicProfilePage({ params }: Props) {
 
         {/* Profile Registry Header */}
         <header className="paper-tag rounded-3xl p-6 sm:p-8 mb-8 text-center sm:text-left flex flex-col sm:flex-row items-center sm:items-start gap-6 relative overflow-hidden border border-parchment md-elevation-1">
-          <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-parchment-light dark:bg-[#1E1B18] border border-parchment shrink-0 shadow-xs flex items-center justify-center">
+          <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-parchment-light dark:bg-[#14251D] border border-parchment shrink-0 shadow-xs flex items-center justify-center">
             {avatarUrl ? (
               <Image
                 src={avatarUrl}
@@ -105,7 +105,7 @@ export default async function PublicProfilePage({ params }: Props) {
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-parchment-light to-parchment dark:from-[#25201C] dark:to-[#1A1714] text-mocha/60 dark:text-[#EAD9C4]/60">
+              <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-parchment-light to-parchment dark:from-[#162920] dark:to-[#14251D] text-mocha/60 dark:text-[#EAD9C4]/60">
                 <User className="w-10 h-10 stroke-[1.8]" />
               </div>
             )}
@@ -126,7 +126,7 @@ export default async function PublicProfilePage({ params }: Props) {
             </div>
 
             <div className="flex items-center justify-center sm:justify-start gap-3 pt-1 text-xs text-slate-muted flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-parchment-light/80 dark:bg-[#25201C] text-mocha dark:text-[#EAD9C4] font-semibold border border-parchment">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-parchment-light/80 dark:bg-[#162920] text-mocha dark:text-[#EAD9C4] font-semibold border border-parchment">
                 <Gift className="w-3.5 h-3.5 text-caramel stroke-[2]" />
                 <span>{availableCount} {availableCount === 1 ? 'wish' : 'wishes'} available</span>
               </span>
@@ -144,7 +144,7 @@ export default async function PublicProfilePage({ params }: Props) {
           <div className="flex items-center justify-between">
             <h2 className="text-lg sm:text-xl font-serif font-bold text-ink flex items-center gap-2">
               <span>Wishlist Catalog</span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-sans font-semibold bg-parchment-light dark:bg-[#25201C] text-mocha dark:text-[#EAD9C4] border border-parchment">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-sans font-semibold bg-parchment-light dark:bg-[#162920] text-mocha dark:text-[#EAD9C4] border border-parchment">
                 <Sparkles className="w-3 h-3 inline mr-1 text-caramel" />
                 Curated
               </span>
@@ -187,7 +187,7 @@ export default async function PublicProfilePage({ params }: Props) {
                     }`}
                   >
                     {/* Item Image */}
-                    <div className="relative aspect-square w-full bg-parchment-light dark:bg-[#1E1B18] overflow-hidden">
+                    <div className="relative aspect-square w-full bg-parchment-light dark:bg-[#14251D] overflow-hidden">
                       {displayImage ? (
                         <Image
                           src={displayImage}
@@ -244,7 +244,7 @@ export default async function PublicProfilePage({ params }: Props) {
                           <button
                             disabled
                             type="button"
-                            className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-parchment-light dark:bg-[#25201C] text-slate-muted cursor-not-allowed text-center"
+                            className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-parchment-light dark:bg-[#162920] text-slate-muted cursor-not-allowed text-center"
                           >
                             Claimed by another gifter
                           </button>

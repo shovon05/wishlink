@@ -117,7 +117,7 @@ export default function OnboardingForm({ userId, petName }: { userId: string, pe
         <label htmlFor="username" className="block text-xs font-serif font-bold text-ink mb-1.5">
           Your Wishlink URL
         </label>
-        <div className="relative flex items-center rounded-2xl border border-parchment bg-white dark:bg-[#1E1B18] overflow-hidden shadow-2xs focus-within:border-caramel focus-within:ring-1 focus-within:ring-caramel transition-colors">
+        <div className="relative flex items-center rounded-2xl border border-parchment bg-white dark:bg-[#14251D] overflow-hidden shadow-2xs focus-within:border-caramel focus-within:ring-1 focus-within:ring-caramel transition-colors">
           <span className="pl-3.5 pr-1 text-xs font-semibold text-slate-muted select-none">
             wishlink.me/
           </span>

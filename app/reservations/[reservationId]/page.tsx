@@ -215,7 +215,7 @@ export default function ReservationTrackerPage({ params }: Props) {
               </div>
             ) : (
               <div className="text-center py-6 space-y-4">
-                <div className="w-14 h-14 bg-parchment-light dark:bg-[#25201C] rounded-2xl flex items-center justify-center mx-auto text-caramel border border-parchment">
+                <div className="w-14 h-14 bg-parchment-light dark:bg-[#162920] rounded-2xl flex items-center justify-center mx-auto text-caramel border border-parchment">
                   <Clock className="w-7 h-7 stroke-1" />
                 </div>
 

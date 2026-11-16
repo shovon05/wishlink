@@ -208,13 +208,13 @@ export default function SortableWishlist({
       <div className="paper-tag rounded-2xl p-3 sm:p-4 flex flex-col gap-3 border border-parchment md-elevation-1">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Status Filter Tabs */}
-          <div className="flex items-center gap-1 overflow-x-auto p-1 bg-parchment-light/60 dark:bg-[#1E1B18] rounded-xl border border-parchment/60 scrollbar-none">
+          <div className="flex items-center gap-1 overflow-x-auto p-1 bg-parchment-light/60 dark:bg-[#14251D] rounded-xl border border-parchment/60 scrollbar-none">
             <button
               type="button"
               onClick={() => setFilterMode('all')}
               className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 min-h-[36px] ${
                 filterMode === 'all'
-                  ? 'bg-white dark:bg-[#2C2621] text-ink shadow-2xs border border-parchment/70'
+                  ? 'bg-white dark:bg-[#1B3227] text-ink shadow-2xs border border-parchment/70'
                   : 'text-slate-muted hover:text-ink'
               }`}
             >
@@ -225,7 +225,7 @@ export default function SortableWishlist({
               onClick={() => setFilterMode('available')}
               className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 min-h-[36px] ${
                 filterMode === 'available'
-                  ? 'bg-white dark:bg-[#2C2621] text-ink shadow-2xs border border-parchment/70'
+                  ? 'bg-white dark:bg-[#1B3227] text-ink shadow-2xs border border-parchment/70'
                   : 'text-slate-muted hover:text-ink'
               }`}
             >
@@ -236,7 +236,7 @@ export default function SortableWishlist({
               onClick={() => setFilterMode('gifted')}
               className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 min-h-[36px] ${
                 filterMode === 'gifted'
-                  ? 'bg-white dark:bg-[#2C2621] text-ink shadow-2xs border border-parchment/70'
+                  ? 'bg-white dark:bg-[#1B3227] text-ink shadow-2xs border border-parchment/70'
                   : 'text-slate-muted hover:text-ink'
               }`}
             >
@@ -253,7 +253,7 @@ export default function SortableWishlist({
                 className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer min-h-[36px] ${
                   hideGifted
                     ? 'bg-mocha text-cotton shadow-xs'
-                    : 'bg-white dark:bg-[#1E1B18] text-slate-muted hover:text-ink border border-parchment hover:bg-parchment-light dark:hover:bg-[#28221D]'
+                    : 'bg-white dark:bg-[#14251D] text-slate-muted hover:text-ink border border-parchment hover:bg-parchment-light dark:hover:bg-[#1B3227]'
                 }`}
               >
                 {hideGifted ? <EyeOff className="w-3.5 h-3.5 text-blush" /> : <Eye className="w-3.5 h-3.5 text-caramel" />}
@@ -287,7 +287,7 @@ export default function SortableWishlist({
               className={`px-2.5 py-1 rounded-full text-xs font-medium transition-all shrink-0 cursor-pointer border ${
                 categoryFilter === 'all'
                   ? 'bg-mocha text-cotton border-mocha font-semibold shadow-2xs'
-                  : 'bg-parchment-light/60 dark:bg-[#1E1B18] text-slate-muted hover:text-ink border-parchment'
+                  : 'bg-parchment-light/60 dark:bg-[#14251D] text-slate-muted hover:text-ink border-parchment'
               }`}
             >
               All Categories
@@ -304,7 +304,7 @@ export default function SortableWishlist({
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs transition-all shrink-0 cursor-pointer border ${
                     isSelected
                       ? `${theme.badgeClass} ring-2 ring-caramel/40 font-semibold shadow-2xs`
-                      : 'bg-white dark:bg-[#1E1B18] text-slate-muted hover:text-ink border-parchment'
+                      : 'bg-white dark:bg-[#14251D] text-slate-muted hover:text-ink border-parchment'
                   }`}
                 >
                   <span className={`w-1.5 h-1.5 rounded-full ${theme.dotClass}`} />
@@ -338,7 +338,7 @@ export default function SortableWishlist({
         </DndContext>
       ) : (
         <div className="paper-tag rounded-3xl p-10 text-center space-y-3 border border-parchment md-elevation-1">
-          <div className="w-12 h-12 rounded-2xl bg-parchment-light dark:bg-[#25201C] text-caramel flex items-center justify-center mx-auto border border-parchment">
+          <div className="w-12 h-12 rounded-2xl bg-parchment-light dark:bg-[#162920] text-caramel flex items-center justify-center mx-auto border border-parchment">
             <PackageOpen className="w-6 h-6 stroke-1 text-slate-muted" />
           </div>
           <div className="space-y-1">
@@ -406,13 +406,13 @@ function SortableItem({
         {...listeners}
         type="button"
         aria-label="Drag to reorder"
-        className="cursor-grab active:cursor-grabbing text-slate-muted hover:text-ink focus:outline-none p-2 rounded-xl hover:bg-parchment-light dark:hover:bg-[#28221D] transition-colors shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center"
+        className="cursor-grab active:cursor-grabbing text-slate-muted hover:text-ink focus:outline-none p-2 rounded-xl hover:bg-parchment-light dark:hover:bg-[#1B3227] transition-colors shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center"
       >
         <GripVertical className="w-4 h-4 text-slate-muted/60" />
       </button>
 
       {/* Item Image with Fallback */}
-      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-parchment-light dark:bg-[#1E1B18] relative shrink-0 border border-parchment">
+      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-parchment-light dark:bg-[#14251D] relative shrink-0 border border-parchment">
         {item.image_url ? (
           <Image
             src={item.image_url}
@@ -490,7 +490,7 @@ function SortableItem({
           type="button"
           onClick={() => onToggleHide(item.id)}
           title={isIndividuallyHidden ? 'Unhide item' : 'Hide from view'}
-          className="p-2 text-slate-muted hover:text-ink hover:bg-parchment-light dark:hover:bg-[#28221D] rounded-xl transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
+          className="p-2 text-slate-muted hover:text-ink hover:bg-parchment-light dark:hover:bg-[#1B3227] rounded-xl transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
         >
           {isIndividuallyHidden ? (
             <Eye className="w-4 h-4 text-caramel" />

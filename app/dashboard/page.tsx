@@ -44,7 +44,7 @@ export default async function DashboardPage() {
             <h1 className="text-2xl sm:text-3xl font-serif font-bold text-ink tracking-tight">
               My Wishlist
             </h1>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-caramel-light dark:bg-[#2A221A] text-caramel border border-caramel/30">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-caramel-light dark:bg-[#192C21] text-caramel border border-caramel/30">
               <Sparkles className="w-3 h-3 text-caramel" />
               <span>Bespoke Studio</span>
             </span>
@@ -67,7 +67,7 @@ export default async function DashboardPage() {
               href={`/${profile.username}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#1E1B18] border border-parchment hover:border-caramel/50 text-ink hover:bg-parchment-light/60 dark:hover:bg-[#28221D] transition-all shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#14251D] border border-parchment hover:border-caramel/50 text-ink hover:bg-parchment-light/60 dark:hover:bg-[#1B3227] transition-all shadow-2xs cursor-pointer"
             >
               <span>Preview Public Registry</span>
               <ExternalLink className="w-3.5 h-3.5 text-caramel" />
@@ -98,7 +98,7 @@ export default async function DashboardPage() {
           <SortableWishlist items={items} surpriseMode={isSurprise} />
         ) : (
           <div className="paper-tag rounded-3xl p-10 sm:p-14 text-center space-y-3 border border-parchment">
-            <div className="w-12 h-12 rounded-2xl bg-parchment-light dark:bg-[#25201C] border border-parchment flex items-center justify-center mx-auto text-slate-muted">
+            <div className="w-12 h-12 rounded-2xl bg-parchment-light dark:bg-[#162920] border border-parchment flex items-center justify-center mx-auto text-slate-muted">
               <PackageOpen className="w-6 h-6 stroke-1 text-caramel" />
             </div>
             <h3 className="text-base font-serif font-bold text-ink">Your registry is waiting for its first item</h3>
