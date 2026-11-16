@@ -52,12 +52,22 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // লগইন করা ইউজার যদি ভুলে আবার login পেজে চলে আসে এবং তার 2FA বাকি থাকে, তবে তাকে mfa-challenge এ পাঠাবে
-  if (user && request.nextUrl.pathname.startsWith('/login')) {
+  // ৩. ইউজার যদি অলরেডি লগইন করা থাকে:
+  if (user) {
+    // লগইন করা ইউজার যদি 2FA বাকি থাকে, তবে mfa-challenge এ পাঠাবে
     if (mfaData?.nextLevel === 'aal2' && mfaData?.currentLevel !== 'aal2') {
-      const url = request.nextUrl.clone()
-      url.pathname = '/mfa-challenge'
-      return NextResponse.redirect(url)
+      if (request.nextUrl.pathname.startsWith('/login') || request.nextUrl.pathname === '/') {
+        const url = request.nextUrl.clone()
+        url.pathname = '/mfa-challenge'
+        return NextResponse.redirect(url)
+      }
+    } else {
+      // লগইন করা ইউজার /login অথবা রুট landing পেজ (/) এ আসলে তাকে সরাসরি /dashboard এ পাঠাবে
+      if (request.nextUrl.pathname.startsWith('/login') || request.nextUrl.pathname === '/') {
+        const url = request.nextUrl.clone()
+        url.pathname = '/dashboard'
+        return NextResponse.redirect(url)
+      }
     }
   }
 

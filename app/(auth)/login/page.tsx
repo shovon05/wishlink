@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
@@ -19,6 +19,18 @@ export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [emailSent, setEmailSent] = useState(false)
   const [errorMsg, setErrorMsg] = useState<unknown>(null)
+
+  useEffect(() => {
+    let ignore = false
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (!ignore && user) {
+        router.replace('/dashboard')
+      }
+    })
+    return () => {
+      ignore = true
+    }
+  }, [router, supabase])
 
   const handleGoogleLogin = async () => {
     setErrorMsg(null)

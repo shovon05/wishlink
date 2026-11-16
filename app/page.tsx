@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import LandingHeroDemo from '@/components/LandingHeroDemo'
 import ThemeToggle from '@/components/ThemeToggle'
@@ -16,14 +17,18 @@ export default async function Home() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  let userProfile = null
   if (user) {
     const { data: profile } = await supabase
       .from('profiles')
       .select('username')
       .eq('id', user.id)
       .maybeSingle()
-    userProfile = profile
+
+    if (!profile || profile.username?.startsWith('user_')) {
+      redirect('/onboarding')
+    } else {
+      redirect('/dashboard')
+    }
   }
 
   const supportedStores = [
@@ -109,39 +114,20 @@ export default async function Home() {
 
             <ThemeToggle />
 
-            {user ? (
-              <div className="flex items-center gap-3">
-                {userProfile?.username && !userProfile.username.startsWith('user_') && (
-                  <Link
-                    href={`/${userProfile.username}`}
-                    className="text-xs font-semibold text-slate-muted hover:text-ink hidden md:inline-block px-2.5 py-1.5"
-                  >
-                    View my link
-                  </Link>
-                )}
-                <Link
-                  href="/dashboard"
-                  className="posh-button-primary px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
-                >
-                  My Dashboard
-                </Link>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 sm:gap-3">
-                <Link
-                  href="/login"
-                  className="px-3 py-2 text-xs font-semibold text-slate-muted hover:text-ink transition-colors"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  href="/login"
-                  className="posh-button-primary px-4 py-2 rounded-xl text-xs font-semibold active:scale-98 cursor-pointer"
-                >
-                  Get Started
-                </Link>
-              </div>
-            )}
+            <div className="flex items-center gap-2 sm:gap-3">
+              <Link
+                href="/login"
+                className="px-3 py-2 text-xs font-semibold text-slate-muted hover:text-ink transition-colors"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/login"
+                className="posh-button-primary px-4 py-2 rounded-xl text-xs font-semibold active:scale-98 cursor-pointer"
+              >
+                Get Started
+              </Link>
+            </div>
           </nav>
         </div>
       </header>

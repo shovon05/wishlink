@@ -50,7 +50,7 @@ export default async function DashboardLayout({
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3 sm:gap-4">
             {/* Logo routes to product Home */}
-            <Link href="/" className="flex items-center gap-2.5 group" title="Wishlink Home">
+            <Link href="/dashboard" className="flex items-center gap-2.5 group" title="Wishlink Dashboard">
               <div className="w-8 h-8 rounded-xl bg-mocha text-cotton flex items-center justify-center shadow-xs border border-caramel/20 group-hover:scale-105 transition-transform">
                 <Gift className="w-4 h-4 text-blush stroke-[2.2]" />
               </div>
