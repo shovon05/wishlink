@@ -59,7 +59,7 @@ export default function AboutPage() {
 
         {/* 3 Core Architecture Pillars */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="paper-tag rounded-3xl p-6 bg-white border border-parchment space-y-3 md-elevation-1">
+          <div className="paper-tag rounded-3xl p-6 border border-parchment space-y-3 md-elevation-1">
             <div className="w-10 h-10 rounded-xl bg-parchment-light border border-parchment flex items-center justify-center text-caramel">
               <Lock className="w-5 h-5" />
             </div>
@@ -69,7 +69,7 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="paper-tag rounded-3xl p-6 bg-white border border-parchment space-y-3 md-elevation-1">
+          <div className="paper-tag rounded-3xl p-6 border border-parchment space-y-3 md-elevation-1">
             <div className="w-10 h-10 rounded-xl bg-parchment-light border border-parchment flex items-center justify-center text-caramel">
               <Gift className="w-5 h-5" />
             </div>
@@ -79,7 +79,7 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="paper-tag rounded-3xl p-6 bg-white border border-parchment space-y-3 md-elevation-1">
+          <div className="paper-tag rounded-3xl p-6 border border-parchment space-y-3 md-elevation-1">
             <div className="w-10 h-10 rounded-xl bg-parchment-light border border-parchment flex items-center justify-center text-caramel">
               <EyeOff className="w-5 h-5" />
             </div>
@@ -91,7 +91,7 @@ export default function AboutPage() {
         </div>
 
         {/* How It Works Section */}
-        <div className="paper-tag rounded-3xl p-8 sm:p-10 bg-white border border-parchment space-y-8 md-elevation-1">
+        <div className="paper-tag rounded-3xl p-8 sm:p-10 border border-parchment space-y-8 md-elevation-1">
           <div className="space-y-1">
             <h2 className="text-2xl font-serif font-bold text-ink tracking-tight">
               How WishLink Works

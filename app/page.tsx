@@ -158,7 +158,7 @@ export default async function Home() {
           </Link>
           <Link
             href="/demo"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white border border-parchment hover:border-caramel/40 text-ink hover:bg-parchment-light/60 px-5 py-3.5 rounded-2xl text-sm font-semibold transition-all cursor-pointer min-h-[44px]"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white dark:bg-[#1E1B18] border border-parchment hover:border-caramel/40 text-ink hover:bg-parchment-light/60 dark:hover:bg-[#28221D] px-5 py-3.5 rounded-2xl text-sm font-semibold transition-all cursor-pointer min-h-[44px]"
           >
             <EyeOff className="w-4 h-4 text-caramel" />
             <span>Interactive Sandbox</span>
@@ -172,7 +172,7 @@ export default async function Home() {
       </section>
 
       {/* How it Works */}
-      <section className="py-16 sm:py-24 border-t border-parchment/60 bg-white/50">
+      <section className="py-16 sm:py-24 border-t border-parchment/60 bg-white/50 dark:bg-[#151210]/60">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-12">
           <div className="text-center space-y-2 max-w-lg mx-auto">
             <h2 className="text-xs font-bold text-caramel uppercase tracking-widest font-mono">
@@ -187,7 +187,7 @@ export default async function Home() {
             {howItWorks.map((item) => (
               <div
                 key={item.step}
-                className="paper-tag rounded-3xl p-6 sm:p-7 space-y-4 bg-white border border-parchment transition-all hover:border-caramel/40 hover:-translate-y-0.5 md-elevation-1"
+                className="paper-tag rounded-3xl p-6 sm:p-7 space-y-4 border border-parchment transition-all hover:border-caramel/40 hover:-translate-y-0.5 md-elevation-1"
               >
                 <span className="font-serif font-bold text-3xl text-caramel/30 block">
                   {item.step}
@@ -214,7 +214,7 @@ export default async function Home() {
             {supportedStores.map((store) => (
               <div
                 key={store.name}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-parchment shadow-2xs text-xs font-medium text-ink"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#1E1B18] border border-parchment shadow-2xs text-xs font-medium text-ink"
               >
                 <ShoppingBag className="w-3 h-3 text-caramel" />
                 <span>{store.name}</span>
@@ -226,10 +226,10 @@ export default async function Home() {
       </section>
 
       {/* Privacy Callout */}
-      <section className="py-16 sm:py-20 border-t border-parchment/60 bg-white/70">
+      <section className="py-16 sm:py-20 border-t border-parchment/60 bg-white/70 dark:bg-[#171411]/70">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
-          <div className="paper-tag rounded-3xl p-8 sm:p-12 border border-parchment bg-white md-elevation-2 flex flex-col md:flex-row items-center gap-8">
-            <div className="w-16 h-16 rounded-2xl bg-spruce-light border border-spruce/30 flex items-center justify-center shrink-0 text-spruce">
+          <div className="paper-tag rounded-3xl p-8 sm:p-12 border border-parchment md-elevation-2 flex flex-col md:flex-row items-center gap-8">
+            <div className="w-16 h-16 rounded-2xl bg-spruce-light dark:bg-[#14261E] border border-spruce/30 flex items-center justify-center shrink-0 text-spruce dark:text-[#8BBB93]">
               <ShieldCheck className="w-8 h-8 stroke-[1.8]" />
             </div>
             <div className="space-y-2 text-center md:text-left flex-1">
@@ -268,7 +268,7 @@ export default async function Home() {
             {faqs.map((faq, idx) => (
               <div
                 key={idx}
-                className="paper-tag rounded-2xl p-5 sm:p-6 bg-white border border-parchment space-y-2 md-elevation-1"
+                className="paper-tag rounded-2xl p-5 sm:p-6 border border-parchment space-y-2 md-elevation-1"
               >
                 <h3 className="font-serif font-bold text-base text-ink leading-snug">
                   {faq.question}
@@ -284,7 +284,7 @@ export default async function Home() {
 
       {/* Final Callout Banner */}
       <section className="py-16 px-4">
-        <div className="max-w-3xl mx-auto paper-tag rounded-3xl p-8 sm:p-12 text-center space-y-6 relative overflow-hidden bg-white border border-parchment shadow-sm">
+        <div className="max-w-3xl mx-auto paper-tag rounded-3xl p-8 sm:p-12 text-center space-y-6 relative overflow-hidden border border-parchment shadow-sm">
           <div className="space-y-2 relative z-10">
             <h2 className="text-3xl sm:text-4xl font-serif font-bold text-ink">
               Ready to start your private wishlist?
@@ -305,7 +305,7 @@ export default async function Home() {
 
             <Link
               href="/demo"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white border border-parchment hover:border-caramel/40 text-ink hover:bg-parchment-light/60 px-5 py-3.5 rounded-2xl text-sm font-semibold transition-all cursor-pointer min-h-[44px]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white dark:bg-[#1E1B18] border border-parchment hover:border-caramel/40 text-ink hover:bg-parchment-light/60 dark:hover:bg-[#28221D] px-5 py-3.5 rounded-2xl text-sm font-semibold transition-all cursor-pointer min-h-[44px]"
             >
               <span>View Sandbox Demo</span>
             </Link>
@@ -314,7 +314,7 @@ export default async function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-parchment py-10 text-xs text-slate-muted bg-white/40">
+      <footer className="border-t border-parchment py-10 text-xs text-slate-muted bg-white/40 dark:bg-[#141210]/40">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2">
             <Gift className="w-4 h-4 text-ribbon" />

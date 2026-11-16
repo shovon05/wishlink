@@ -46,8 +46,8 @@ export default function ShareProfileButton({ username, petName }: ShareProfileBu
       aria-label="Share this registry"
       className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer shadow-2xs ${
         copied
-          ? 'bg-spruce-light text-spruce border border-spruce/30'
-          : 'bg-white text-ink border border-parchment hover:border-caramel/40 hover:bg-parchment-light/60 active:scale-98'
+          ? 'bg-spruce-light dark:bg-[#14261E] text-spruce dark:text-[#8BBB93] border border-spruce/30'
+          : 'bg-white dark:bg-[#1E1B18] text-ink border border-parchment hover:border-caramel/40 hover:bg-parchment-light/60 dark:hover:bg-[#28221D] active:scale-98'
       }`}
     >
       {copied ? (

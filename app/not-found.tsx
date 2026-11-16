@@ -22,7 +22,7 @@ export default function NotFound() {
         <div className="pt-2">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 bg-ink text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-ink/90 transition-all cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-2 posh-button-primary px-5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shadow-xs"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Return to Wishlink</span>

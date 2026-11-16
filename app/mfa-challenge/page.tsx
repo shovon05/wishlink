@@ -77,7 +77,7 @@ export default function MfaChallengePage() {
     <main className="min-h-screen flex items-center justify-center bg-cotton px-4 py-12">
       <div className="w-full max-w-sm paper-tag rounded-3xl p-6 sm:p-8 space-y-6">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-spruce-light border border-spruce/30 flex items-center justify-center mx-auto text-spruce shadow-2xs">
+          <div className="w-12 h-12 rounded-2xl bg-spruce-light dark:bg-[#14261E] border border-spruce/30 flex items-center justify-center mx-auto text-spruce dark:text-[#8BBB93] shadow-2xs">
             <ShieldCheck className="w-6 h-6 stroke-[2.2]" />
           </div>
           <h1 className="text-2xl font-serif font-bold text-ink">
@@ -106,14 +106,14 @@ export default function MfaChallengePage() {
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, ''))}
               placeholder="000000"
-              className="w-full text-center text-3xl font-mono tracking-[0.4em] py-3.5 border border-parchment rounded-2xl bg-white text-ink placeholder:text-slate-muted/30 focus:outline-none focus:border-ink shadow-2xs transition-colors"
+              className="w-full text-center text-3xl font-mono tracking-[0.4em] py-3.5 border border-parchment rounded-2xl bg-white dark:bg-[#1E1B18] text-ink placeholder:text-slate-muted/30 focus:outline-none focus:border-ink shadow-2xs transition-colors"
             />
           </div>
 
           <button
             type="submit"
             disabled={code.length !== 6 || loading}
-            className="w-full inline-flex items-center justify-center gap-2 bg-ink text-white hover:bg-ink/90 active:scale-98 disabled:opacity-50 py-3.5 rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 posh-button-primary active:scale-98 disabled:opacity-50 py-3.5 rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer"
           >
             {loading ? (
               <>

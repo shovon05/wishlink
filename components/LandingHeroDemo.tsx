@@ -75,7 +75,7 @@ export default function LandingHeroDemo() {
   return (
     <div className="w-full max-w-3xl mx-auto space-y-4">
       {/* Container */}
-      <div className="paper-tag rounded-3xl p-5 sm:p-7 space-y-6 text-left shadow-xs border border-parchment bg-white">
+      <div className="paper-tag rounded-3xl p-5 sm:p-7 space-y-6 text-left shadow-xs border border-parchment">
         
         {/* Top Header Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-parchment pb-4">
@@ -297,7 +297,7 @@ export default function LandingHeroDemo() {
 
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-ink block">Which address should we share?</label>
-                <div className="p-3 rounded-xl border border-caramel bg-caramel-light/40 flex items-center justify-between text-xs">
+                <div className="p-3 rounded-xl border border-caramel bg-caramel-light/40 dark:bg-[#261D15]/60 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
                     <MapPin className="w-4 h-4 text-caramel shrink-0" />
                     <div>
@@ -335,7 +335,7 @@ export default function LandingHeroDemo() {
                 <span className="text-[10px] font-mono text-slate-muted">#token=a8f4c9...</span>
               </div>
 
-              <div className="p-4 rounded-xl bg-parchment-light/40 border border-parchment space-y-2">
+              <div className="p-4 rounded-xl bg-parchment-light/40 dark:bg-[#221D18] border border-parchment space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-ink">Recipient Shipping Address:</span>
                   <button

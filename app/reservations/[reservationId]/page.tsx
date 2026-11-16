@@ -173,7 +173,7 @@ export default function ReservationTrackerPage({ params }: Props) {
             ) : address ? (
               <div className="space-y-5 animate-in fade-in duration-200">
                 {/* Address Unlocked Banner */}
-                <div className="p-4 rounded-2xl bg-spruce-light border border-spruce/30 text-spruce space-y-1">
+                <div className="p-4 rounded-2xl bg-spruce-light dark:bg-[#14261E] border border-spruce/30 text-spruce dark:text-[#8BBB93] space-y-1">
                   <div className="flex items-center gap-2 font-semibold text-sm">
                     <Check className="w-4 h-4 stroke-[2.5]" />
                     <span>Shipping Address Approved</span>
@@ -215,7 +215,7 @@ export default function ReservationTrackerPage({ params }: Props) {
               </div>
             ) : (
               <div className="text-center py-6 space-y-4">
-                <div className="w-14 h-14 bg-parchment-light rounded-2xl flex items-center justify-center mx-auto text-caramel border border-parchment">
+                <div className="w-14 h-14 bg-parchment-light dark:bg-[#25201C] rounded-2xl flex items-center justify-center mx-auto text-caramel border border-parchment">
                   <Clock className="w-7 h-7 stroke-1" />
                 </div>
 

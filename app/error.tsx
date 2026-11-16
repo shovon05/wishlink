@@ -103,7 +103,7 @@ export default function ErrorPage({
 
           <Link
             href="/dashboard"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs font-semibold bg-white border border-parchment text-ink hover:bg-parchment-light/50 transition-colors min-h-[44px] shadow-2xs"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs font-semibold bg-white dark:bg-[#1E1B18] border border-parchment text-ink hover:bg-parchment-light/50 dark:hover:bg-[#28221D] transition-colors min-h-[44px] shadow-2xs"
           >
             <Home className="w-4 h-4 text-caramel" />
             <span>Return to Studio</span>
@@ -142,7 +142,7 @@ export default function ErrorPage({
           </div>
 
           {showTechnical && (
-            <div className="rounded-2xl bg-white p-4 border border-parchment font-mono text-[11px] space-y-2 text-ink/80 overflow-x-auto max-h-56">
+            <div className="rounded-2xl bg-white dark:bg-[#151311] p-4 border border-parchment font-mono text-[11px] space-y-2 text-ink/80 overflow-x-auto max-h-56">
               {error.digest && (
                 <div>
                   <strong className="text-ribbon">Digest:</strong> {error.digest}

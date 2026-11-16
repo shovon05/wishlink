@@ -59,61 +59,61 @@
 }
 
 .dark, [data-theme="dark"] {
-  /* Night Mode Foundations (Genuine deep obsidian / warm dark surfaces) */
+  /* Night Mode Foundations (Deep obsidian & warm elevated dark surfaces) */
   --color-cotton: #12100E;
-  --color-parchment: #312A24;
-  --color-parchment-light: #1F1B17;
+  --color-parchment: #3E342B;
+  --color-parchment-light: #25201B;
 
   --color-ink: #F7EFE6;
-  --color-ink-muted: #D9C8B8;
-  --color-slate-muted: #A89587;
+  --color-ink-muted: #E2D4C5;
+  --color-slate-muted: #B8A79A;
 
-  --color-ribbon: #E07D87;
-  --color-ribbon-hover: #EC8F98;
+  --color-ribbon: #E8838E;
+  --color-ribbon-hover: #F2959E;
   --color-ribbon-light: #2A1719;
 
-  --color-caramel: #D9A26A;
-  --color-caramel-hover: #E4B380;
+  --color-caramel: #E2A76F;
+  --color-caramel-hover: #EDB985;
   --color-caramel-light: #261D15;
 
-  --color-mocha: #9E704C;
-  --color-mocha-hover: #AF805A;
+  --color-mocha: #A87650;
+  --color-mocha-hover: #BC8860;
   --color-mocha-light: #201A15;
 
-  --color-blush: #E8A8A9;
+  --color-blush: #EFAEB0;
   --color-blush-light: #26181A;
 
-  --color-spruce: #448065;
+  --color-spruce: #4CA37E;
   --color-spruce-light: #13241C;
 
   /* Category Palette 01: Coral / Sunset (Dark Mode) */
-  --color-cat-coral-primary: #FF9A86;
-  --color-cat-coral-secondary: #FFB399;
-  --color-cat-coral-supporting: #FFD7A6;
-  --color-cat-coral-bg: #382119;
+  --color-cat-coral-primary: #FFA896;
+  --color-cat-coral-secondary: #FFBEA8;
+  --color-cat-coral-supporting: #FFE0B5;
+  --color-cat-coral-bg: #3D221A;
 
   /* Category Palette 02: Blush / Rose (Dark Mode) */
-  --color-cat-rose-primary: #E8BCC5;
-  --color-cat-rose-secondary: #F7D6CF;
-  --color-cat-rose-bg: #2E1A22;
-  --color-cat-rose-contrast: #EAEAEA;
+  --color-cat-rose-primary: #EEC4CD;
+  --color-cat-rose-secondary: #F9DDD6;
+  --color-cat-rose-bg: #2C1920;
+  --color-cat-rose-contrast: #F0F0F0;
 
   /* Category Palette 03: Forest / Earth (Dark Mode) */
-  --color-cat-earth-primary: #8EA078;
-  --color-cat-earth-secondary: #A3B58C;
-  --color-cat-earth-supporting: #D5C5A0;
-  --color-cat-earth-bg: #15241D;
+  --color-cat-earth-primary: #9BB085;
+  --color-cat-earth-secondary: #B1C49A;
+  --color-cat-earth-supporting: #DFD0AC;
+  --color-cat-earth-bg: #162720;
 
   /* Category Palette 04: Deep Teal / Emerald (Dark Mode) */
-  --color-cat-teal-primary: #29835F;
-  --color-cat-teal-secondary: #36A378;
-  --color-cat-teal-accent: #3EC491;
-  --color-cat-teal-supporting: #8BBB93;
+  --color-cat-teal-primary: #34A076;
+  --color-cat-teal-secondary: #44B98B;
+  --color-cat-teal-accent: #4EDAA5;
+  --color-cat-teal-supporting: #96C89E;
 
   /* Surface & Elevation variables (Dark) */
   --surface-paper: #1A1714;
-  --shadow-ambient: rgba(0, 0, 0, 0.45);
-  --shadow-tint: rgba(0, 0, 0, 0.35);
+  --shadow-ambient: rgba(0, 0, 0, 0.55);
+  --shadow-tint: rgba(0, 0, 0, 0.45);
 }
 
 @theme {
@@ -160,7 +160,22 @@
   }
 }
 
-/* Material Design 3 Elevation Tiers (tinted with warm luxury undertones) */
+/* Tactile Luxury Stationery & Paper Utilities */
+.paper-tag {
+  background-color: var(--surface-paper);
+  border: 1px solid var(--color-parchment);
+  box-shadow: 0 1px 3px var(--shadow-ambient), 0 8px 24px -4px var(--shadow-tint);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Guarantee dark mode surface isolation for stationery cards */
+.dark .paper-tag,
+[data-theme="dark"] .paper-tag {
+  background-color: var(--surface-paper) !important;
+  border-color: var(--color-parchment);
+}
+
+/* Material Design 3 Elevation Tiers */
 .md-elevation-1 {
   box-shadow: 0 1px 3px var(--shadow-ambient), 0 2px 6px -1px var(--shadow-tint);
 }
@@ -177,14 +192,6 @@
   box-shadow: 0 20px 48px -8px var(--shadow-ambient), 0 28px 64px -12px var(--shadow-tint);
 }
 
-/* Tactile Luxury Stationery & Paper Utilities */
-.paper-tag {
-  background-color: var(--surface-paper);
-  border: 1px solid var(--color-parchment);
-  box-shadow: 0 1px 3px var(--shadow-ambient), 0 8px 24px -4px var(--shadow-tint);
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
 .paper-perforation {
   background-image: radial-gradient(circle at center, var(--color-parchment) 1.5px, transparent 1.5px);
   background-size: 8px 8px;
@@ -199,19 +206,36 @@
 /* Material State Layers and Buttons */
 .posh-button-primary {
   background: linear-gradient(135deg, var(--color-mocha) 0%, #6E4426 100%);
-  color: var(--color-cotton);
+  color: #FAF2E9;
   box-shadow: 0 2px 6px rgba(110, 68, 38, 0.25), 0 10px 20px -5px rgba(138, 94, 59, 0.2);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .posh-button-primary:hover {
   background: linear-gradient(135deg, #7A5132 0%, #5F391E 100%);
+  color: #FFFFFF;
   box-shadow: 0 4px 14px rgba(110, 68, 38, 0.35);
   transform: translateY(-1px);
 }
 
 .posh-button-primary:active {
   transform: translateY(0px) scale(0.99);
+}
+
+/* Night Mode Primary Button - High Contrast Warm Amber/Caramel with dark text */
+.dark .posh-button-primary,
+[data-theme="dark"] .posh-button-primary {
+  background: linear-gradient(135deg, #D9A26A 0%, #BA7B42 100%);
+  color: #12100E !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(217, 162, 106, 0.3);
+  font-weight: 600;
+}
+
+.dark .posh-button-primary:hover,
+[data-theme="dark"] .posh-button-primary:hover {
+  background: linear-gradient(135deg, #E6B27E 0%, #CA8A50 100%);
+  color: #0E0C0A !important;
+  box-shadow: 0 4px 14px rgba(217, 162, 106, 0.4);
 }
 
 .posh-button-rose {
@@ -258,6 +282,33 @@
 
 .md-chip-active {
   background-color: var(--color-mocha);
-  color: var(--color-cotton);
+  color: #FAF2E9;
   border-color: var(--color-mocha);
+}
+
+.dark .md-chip-active,
+[data-theme="dark"] .md-chip-active {
+  background-color: var(--color-caramel);
+  color: #12100E;
+  border-color: var(--color-caramel);
+}
+
+/* Universal Dark Form Inputs & Textareas */
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+.dark select,
+.dark textarea,
+[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background-color: var(--surface-paper);
+  color: var(--color-ink);
+  border-color: var(--color-parchment);
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder,
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: var(--color-slate-muted);
+  opacity: 0.75;
 }

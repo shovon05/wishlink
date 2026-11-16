@@ -54,8 +54,8 @@ export default function SurpriseModeToggle({ userId, initialSurpriseMode }: Prop
           aria-label="Toggle surprise mode"
           className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all border cursor-pointer min-h-[38px] ${
             surpriseMode
-              ? 'bg-caramel-light text-caramel border-caramel/40 shadow-2xs'
-              : 'bg-white text-slate-muted border-parchment hover:border-caramel/40 hover:text-ink shadow-2xs'
+              ? 'bg-caramel-light dark:bg-[#261D15] text-caramel border-caramel/40 shadow-2xs'
+              : 'bg-white dark:bg-[#1E1B18] text-slate-muted hover:text-ink border-parchment hover:border-caramel/40 shadow-2xs'
           }`}
         >
           {loading ? (
