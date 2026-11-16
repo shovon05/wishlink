@@ -20,6 +20,7 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
   const [errorState, setErrorState] = useState<unknown>(null)
   const [successMsg, setSuccessMsg] = useState('')
   const [actionLoading, setActionLoading] = useState(false)
+  const [confirmDisable, setConfirmDisable] = useState(false)
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
@@ -105,7 +106,7 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
   }
 
   const handleDisable = async () => {
-    if (!window.confirm('Are you sure you want to disable Two-Factor Authentication?')) return
+    setConfirmDisable(false)
     setActionLoading(true)
     setErrorState(null)
 
@@ -179,14 +180,35 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
               <p className="text-[11px] text-slate-muted dark:text-stone-400">Your account is secured with 6-digit codes.</p>
             </div>
           </div>
-          <button
-            onClick={handleDisable}
-            disabled={actionLoading}
-            type="button"
-            className="text-xs font-semibold text-ribbon hover:text-red-700 dark:hover:text-rose-400 transition-colors cursor-pointer self-start sm:self-auto"
-          >
-            {actionLoading ? 'Removing...' : 'Disable 2FA'}
-          </button>
+          {confirmDisable ? (
+            <div className="flex items-center gap-1.5 bg-rose-50 dark:bg-rose-950/40 p-1.5 rounded-xl border border-rose-200 dark:border-rose-900/50">
+              <span className="text-[11px] text-rose-700 dark:text-rose-300 font-semibold px-1">Disable 2FA?</span>
+              <button
+                type="button"
+                onClick={handleDisable}
+                disabled={actionLoading}
+                className="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold hover:bg-rose-700 cursor-pointer"
+              >
+                {actionLoading ? 'Removing...' : 'Yes, Disable'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDisable(false)}
+                className="px-2 py-1 rounded-lg bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-200 text-[11px] font-semibold border border-stone-300 dark:border-stone-700 cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => setConfirmDisable(true)}
+              disabled={actionLoading}
+              type="button"
+              className="text-xs font-semibold text-ribbon hover:text-red-700 dark:hover:text-rose-400 transition-colors cursor-pointer self-start sm:self-auto"
+            >
+              Disable 2FA
+            </button>
+          )}
         </div>
       ) : qrCode ? (
         <div className="space-y-4 max-w-sm mx-auto p-5 rounded-2xl bg-parchment-light/60 dark:bg-stone-800/60 border border-parchment dark:border-stone-700/60 flex flex-col items-center">

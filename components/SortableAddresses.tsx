@@ -1,12 +1,37 @@
 'use client'
 
 import { useState } from 'react'
-import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core'
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable'
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core'
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+  useSortable,
+} from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
-import { GripVertical, Trash2, MapPin, Plus, Loader2, Star, ShieldCheck, Lock } from 'lucide-react'
+import {
+  GripVertical,
+  Trash2,
+  MapPin,
+  Plus,
+  Loader2,
+  Star,
+  ShieldCheck,
+  Lock,
+  Globe2,
+  AlertTriangle,
+} from 'lucide-react'
 import MaterialErrorBanner from '@/components/MaterialErrorBanner'
 
 export interface AddressItem {
@@ -15,7 +40,7 @@ export interface AddressItem {
   label: string | null
   full_address: string
   is_default: boolean
-  sort_order: number
+  priority: number
 }
 
 const LABELS = ['Primary Residence', 'Office / Studio', 'Family Home', 'PO Box', 'Other']
@@ -28,13 +53,25 @@ export default function SortableAddresses({
   initialAddresses?: AddressItem[]
   userId?: string
 }) {
-  const initial = initialAddresses || propAddresses || []
+  const initial = (initialAddresses || propAddresses || []).map((addr) => ({
+    ...addr,
+    priority: typeof addr.priority === 'number' ? addr.priority : 0,
+  }))
   const [addresses, setAddresses] = useState<AddressItem[]>(initial)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<unknown | null>(null)
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
 
+  // Address entry state
   const [label, setLabel] = useState(LABELS[0])
-  const [fullAddress, setFullAddress] = useState('')
+  const [recipientName, setRecipientName] = useState('')
+  const [street1, setStreet1] = useState('')
+  const [street2, setStreet2] = useState('')
+  const [city, setCity] = useState('')
+  const [region, setRegion] = useState('')
+  const [postalCode, setPostalCode] = useState('')
+  const [country, setCountry] = useState('United States')
+  const [phone, setPhone] = useState('')
 
   const supabase = createClient()
   const router = useRouter()
@@ -49,20 +86,29 @@ export default function SortableAddresses({
     if (!over || active.id === over.id) return
 
     setError(null)
-    const oldIndex = addresses.findIndex(a => a.id === active.id)
-    const newIndex = addresses.findIndex(a => a.id === over.id)
+    const oldIndex = addresses.findIndex((a) => a.id === active.id)
+    const newIndex = addresses.findIndex((a) => a.id === over.id)
 
     if (oldIndex !== -1 && newIndex !== -1) {
-      const newAddresses = arrayMove(addresses, oldIndex, newIndex)
+      const previousAddresses = [...addresses]
+      const newAddresses = arrayMove(addresses, oldIndex, newIndex).map((addr, idx) => ({
+        ...addr,
+        priority: idx,
+      }))
       setAddresses(newAddresses)
 
       try {
-        const updates = newAddresses.map((addr, index) =>
-          supabase.from('addresses').update({ sort_order: index }).eq('id', addr.id)
-        )
-        await Promise.all(updates)
+        const { error: rpcError } = await supabase.rpc('reorder_addresses', {
+          p_address_ids: newAddresses.map((a) => a.id),
+        })
+
+        if (rpcError) {
+          throw rpcError
+        }
+
         router.refresh()
       } catch (err) {
+        setAddresses(previousAddresses)
         setError(err)
       }
     }
@@ -70,14 +116,34 @@ export default function SortableAddresses({
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!fullAddress.trim()) return
+    if (!street1.trim() || !city.trim() || !country.trim()) {
+      setError('Please fill in at least the street address, city, and country.')
+      return
+    }
+
+    // Assemble formatted international address string
+    const lines: string[] = []
+    if (recipientName.trim()) lines.push(`Attn: ${recipientName.trim()}`)
+    lines.push(street1.trim())
+    if (street2.trim()) lines.push(street2.trim())
+
+    const cityRegionPostal = [city.trim(), region.trim(), postalCode.trim()]
+      .filter(Boolean)
+      .join(', ')
+    if (cityRegionPostal) lines.push(cityRegionPostal)
+    lines.push(country.trim())
+    if (phone.trim()) lines.push(`Tel: ${phone.trim()}`)
+
+    const compiledAddress = lines.join('\n')
 
     setLoading(true)
     setError(null)
 
     try {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) throw new Error('Not authenticated')
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+      if (!user) throw new Error('Authentication required.')
 
       const isFirst = addresses.length === 0
 
@@ -86,9 +152,9 @@ export default function SortableAddresses({
         .insert({
           user_id: user.id,
           label,
-          full_address: fullAddress.trim(),
+          full_address: compiledAddress,
           is_default: isFirst,
-          sort_order: addresses.length,
+          priority: addresses.length,
         })
         .select()
         .single()
@@ -96,8 +162,13 @@ export default function SortableAddresses({
       if (insertError) throw insertError
 
       if (data) {
-        setAddresses(prev => [...prev, data])
-        setFullAddress('')
+        setAddresses((prev) => [...prev, data])
+        setStreet1('')
+        setStreet2('')
+        setCity('')
+        setRegion('')
+        setPostalCode('')
+        setPhone('')
         router.refresh()
       }
     } catch (err) {
@@ -108,15 +179,16 @@ export default function SortableAddresses({
   }
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Delete this saved delivery address?')) return
     setError(null)
-
-    const prev = addresses
-    setAddresses(addresses.filter(a => a.id !== id))
+    const prev = [...addresses]
+    const remaining = addresses.filter((a) => a.id !== id)
+    setAddresses(remaining)
+    setConfirmDeleteId(null)
 
     try {
       const { error: delError } = await supabase.from('addresses').delete().eq('id', id)
       if (delError) throw delError
+
       router.refresh()
     } catch (err) {
       setAddresses(prev)
@@ -126,16 +198,19 @@ export default function SortableAddresses({
 
   const handleSetDefault = async (id: string) => {
     setError(null)
+    const prev = [...addresses]
+    setAddresses((current) => current.map((a) => ({ ...a, is_default: a.id === id })))
+
     try {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
+      const { error: rpcError } = await supabase.rpc('set_default_address', {
+        p_address_id: id,
+      })
 
-      await supabase.from('addresses').update({ is_default: false }).eq('user_id', user.id)
-      await supabase.from('addresses').update({ is_default: true }).eq('id', id)
+      if (rpcError) throw rpcError
 
-      setAddresses(prev => prev.map(a => ({ ...a, is_default: a.id === id })))
       router.refresh()
     } catch (err) {
+      setAddresses(prev)
       setError(err)
     }
   }
@@ -148,11 +223,14 @@ export default function SortableAddresses({
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-spruce dark:text-[#8BBB93]" />
-              <h3 className="font-serif font-bold text-sm text-ink dark:text-stone-100">Strict Consent Guarantee</h3>
+              <h3 className="font-serif font-bold text-sm text-ink dark:text-stone-100">
+                Strict Consent Guarantee
+              </h3>
             </div>
             <p className="text-xs text-slate-muted dark:text-stone-400 leading-relaxed">
               Your addresses are never disclosed automatically or displayed on your public wishlist.
-              Each gifter must reserve an item, and you explicitly choose which destination to approve for every individual gift.
+              Each gifter must reserve an item, and you explicitly choose which destination to
+              approve for every individual gift.
             </p>
           </div>
 
@@ -164,14 +242,20 @@ export default function SortableAddresses({
       </div>
 
       {/* Add New Address Card */}
-      <form onSubmit={handleAdd} className="paper-tag rounded-3xl p-6 sm:p-7 space-y-4 border border-parchment dark:border-stone-800 bg-white dark:bg-stone-900 md-elevation-1">
-        <div>
-          <h3 className="text-base font-serif font-bold text-ink dark:text-stone-100">
-            Add Delivery Address
-          </h3>
-          <p className="text-xs text-slate-muted dark:text-stone-400">
-            Enter your destination. Disclosed only when you approve a gift request.
-          </p>
+      <form
+        onSubmit={handleAdd}
+        className="paper-tag rounded-3xl p-6 sm:p-7 space-y-5 border border-parchment dark:border-stone-800 bg-white dark:bg-stone-900 md-elevation-1"
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-base font-serif font-bold text-ink dark:text-stone-100">
+              Add Delivery Address
+            </h3>
+            <p className="text-xs text-slate-muted dark:text-stone-400">
+              International destinations supported. Disclosed strictly upon your per-gift approval.
+            </p>
+          </div>
+          <Globe2 className="w-4 h-4 text-caramel/70" />
         </div>
 
         {Boolean(error) && (
@@ -183,45 +267,157 @@ export default function SortableAddresses({
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="sm:col-span-1">
+          <div>
             <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
-              Label
+              Address Label
             </label>
             <select
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel cursor-pointer min-h-[44px]"
+              className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel min-h-[44px]"
             >
-              {LABELS.map(l => (
-                <option key={l} value={l} className="dark:bg-stone-900 dark:text-stone-100">{l}</option>
+              {LABELS.map((l) => (
+                <option key={l} value={l} className="dark:bg-stone-900 dark:text-stone-100">
+                  {l}
+                </option>
               ))}
             </select>
           </div>
 
           <div className="sm:col-span-2">
             <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
-              Street, Apt/Suite, City, State, ZIP, Country *
+              Recipient Name (Optional)
+            </label>
+            <input
+              type="text"
+              maxLength={100}
+              placeholder="e.g. Elena Vance"
+              value={recipientName}
+              onChange={(e) => setRecipientName(e.target.value)}
+              className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel min-h-[44px]"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          <div>
+            <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
+              Street Address Line 1 *
             </label>
             <input
               type="text"
               required
-              maxLength={500}
-              placeholder="e.g. 120 Banani 11, Dhaka 1213"
-              value={fullAddress}
-              onChange={(e) => setFullAddress(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel min-h-[44px]"
+              maxLength={150}
+              placeholder="e.g. 742 Evergreen Terrace or House 12, Road 5"
+              value={street1}
+              onChange={(e) => setStreet1(e.target.value)}
+              className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel min-h-[44px]"
             />
+          </div>
+
+          <div>
+            <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
+              Apartment, Suite, Unit, Building (Optional)
+            </label>
+            <input
+              type="text"
+              maxLength={100}
+              placeholder="e.g. Apt 4B or Block C"
+              value={street2}
+              onChange={(e) => setStreet2(e.target.value)}
+              className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel min-h-[44px]"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
+                City / Locality *
+              </label>
+              <input
+                type="text"
+                required
+                maxLength={80}
+                placeholder="e.g. Springfield or Dhaka"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel min-h-[44px]"
+              />
+            </div>
+
+            <div>
+              <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
+                State / Province / Region
+              </label>
+              <input
+                type="text"
+                maxLength={80}
+                placeholder="e.g. OR or Dhaka Division"
+                value={region}
+                onChange={(e) => setRegion(e.target.value)}
+                className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel min-h-[44px]"
+              />
+            </div>
+
+            <div>
+              <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
+                Postal / ZIP Code
+              </label>
+              <input
+                type="text"
+                maxLength={20}
+                placeholder="e.g. 97477 or 1212"
+                value={postalCode}
+                onChange={(e) => setPostalCode(e.target.value)}
+                className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel min-h-[44px]"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
+                Country *
+              </label>
+              <input
+                type="text"
+                required
+                maxLength={80}
+                placeholder="e.g. United States, Bangladesh, Germany, Japan"
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel min-h-[44px]"
+              />
+            </div>
+
+            <div>
+              <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
+                Phone Number (Courier only, optional)
+              </label>
+              <input
+                type="tel"
+                maxLength={30}
+                placeholder="e.g. +1 555-0199 or +880 1711-000000"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel min-h-[44px]"
+              />
+            </div>
           </div>
         </div>
 
         <div className="flex justify-end pt-1">
           <button
             type="submit"
-            disabled={loading || !fullAddress.trim()}
-            className="posh-button-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold cursor-pointer min-h-[44px]"
+            disabled={loading || !street1.trim() || !city.trim() || !country.trim()}
+            className="posh-button-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold cursor-pointer min-h-[44px] disabled:opacity-50"
           >
-            {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
-            <span>Save Address</span>
+            {loading ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Plus className="w-3.5 h-3.5" />
+            )}
+            <span>Save Delivery Destination</span>
           </button>
         </div>
       </form>
@@ -236,17 +432,27 @@ export default function SortableAddresses({
           <div className="p-8 text-center rounded-3xl paper-tag border border-parchment dark:border-stone-800 bg-white dark:bg-stone-900 space-y-2">
             <MapPin className="w-8 h-8 text-caramel/40 mx-auto stroke-1" />
             <p className="text-xs text-slate-muted dark:text-stone-400">
-              No addresses saved yet. Add a destination above so you can select it when approving gift requests.
+              No addresses saved yet. Add a destination above so you can select it when approving
+              gift requests.
             </p>
           </div>
         ) : (
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-            <SortableContext items={addresses.map(a => a.id)} strategy={verticalListSortingStrategy}>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={addresses.map((a) => a.id)}
+              strategy={verticalListSortingStrategy}
+            >
               <div className="space-y-2.5">
                 {addresses.map((addr) => (
                   <SortableAddressRow
                     key={addr.id}
                     address={addr}
+                    confirmDeleteId={confirmDeleteId}
+                    setConfirmDeleteId={setConfirmDeleteId}
                     onDelete={handleDelete}
                     onSetDefault={handleSetDefault}
                   />
@@ -262,10 +468,14 @@ export default function SortableAddresses({
 
 function SortableAddressRow({
   address,
+  confirmDeleteId,
+  setConfirmDeleteId,
   onDelete,
   onSetDefault,
 }: {
   address: AddressItem
+  confirmDeleteId: string | null
+  setConfirmDeleteId: (id: string | null) => void
   onDelete: (id: string) => void
   onSetDefault: (id: string) => void
 }) {
@@ -280,18 +490,20 @@ function SortableAddressRow({
     opacity: isDragging ? 0.7 : 1,
   }
 
+  const isConfirming = confirmDeleteId === address.id
+
   return (
     <div
       ref={setNodeRef}
       style={style}
-      className="p-4 rounded-2xl paper-tag border border-parchment dark:border-stone-800 bg-white dark:bg-stone-900 flex items-center justify-between gap-3 group hover:border-caramel/40 transition-colors shadow-2xs"
+      className="p-4 rounded-2xl paper-tag border border-parchment dark:border-stone-800 bg-white dark:bg-stone-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 group hover:border-caramel/40 transition-colors shadow-2xs"
     >
-      <div className="flex items-center gap-3 min-w-0">
+      <div className="flex items-start sm:items-center gap-3 min-w-0">
         <button
           type="button"
           {...attributes}
           {...listeners}
-          className="cursor-grab active:cursor-grabbing p-1.5 text-slate-muted/50 hover:text-ink dark:text-stone-500 dark:hover:text-stone-200 rounded-lg hover:bg-parchment-light dark:hover:bg-stone-800 transition-colors"
+          className="cursor-grab active:cursor-grabbing p-1.5 text-slate-muted/50 hover:text-ink dark:text-stone-500 dark:hover:text-stone-200 rounded-lg hover:bg-parchment-light dark:hover:bg-stone-800 transition-colors mt-0.5 sm:mt-0"
           title="Drag to reorder preference"
         >
           <GripVertical className="w-4 h-4" />
@@ -304,35 +516,60 @@ function SortableAddressRow({
             </span>
             {address.is_default && (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-caramel/15 text-caramel border border-caramel/30">
-                Default
+                Primary Default
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-muted dark:text-stone-400 truncate font-sans">
+          <p className="text-xs text-slate-muted dark:text-stone-400 whitespace-pre-line font-sans">
             {address.full_address}
           </p>
         </div>
       </div>
 
-      <div className="flex items-center gap-1 shrink-0">
+      <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
         {!address.is_default && (
           <button
             type="button"
             onClick={() => onSetDefault(address.id)}
-            className="p-1.5 text-slate-muted hover:text-caramel hover:bg-parchment-light dark:hover:bg-stone-800 rounded-xl transition-colors cursor-pointer text-xs"
+            className="p-2 text-slate-muted hover:text-caramel hover:bg-parchment-light dark:hover:bg-stone-800 rounded-xl transition-colors cursor-pointer text-xs flex items-center gap-1"
             title="Make primary default"
           >
             <Star className="w-4 h-4 stroke-[1.8]" />
+            <span className="text-[11px] sm:hidden font-medium">Make Default</span>
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => onDelete(address.id)}
-          className="p-1.5 text-slate-muted hover:text-ribbon hover:bg-ribbon-light dark:hover:bg-rose-950/30 rounded-xl transition-colors cursor-pointer"
-          title="Delete destination"
-        >
-          <Trash2 className="w-4 h-4" />
-        </button>
+
+        {isConfirming ? (
+          <div className="flex items-center gap-1.5 bg-rose-50 dark:bg-rose-950/40 p-1 rounded-xl border border-rose-200 dark:border-rose-900/60">
+            <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+            <span className="text-[11px] text-rose-700 dark:text-rose-300 font-semibold">
+              Delete?
+            </span>
+            <button
+              type="button"
+              onClick={() => onDelete(address.id)}
+              className="px-2 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold hover:bg-rose-700 cursor-pointer"
+            >
+              Yes
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteId(null)}
+              className="px-2 py-1 rounded-lg bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-200 text-[10px] font-semibold border border-stone-300 dark:border-stone-700 cursor-pointer"
+            >
+              Cancel
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirmDeleteId(address.id)}
+            className="p-2 text-slate-muted hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl transition-colors cursor-pointer"
+            title="Delete destination"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        )}
       </div>
     </div>
   )

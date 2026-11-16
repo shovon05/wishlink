@@ -33,11 +33,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: 'Ignored non-gift notification' }, { status: 200 })
     }
 
-    // ২. Service Role Client দিয়ে Owner-এর ইমেইল বের করা (auth.users থেকে)
+    // ২. Service Role Client দিয়ে Owner-এর ইমেইল বের করা (auth.users থেকে) ও Surprise Mode যাচাই
     const { data: userData, error: userError } = await supabaseAdmin.auth.admin.getUserById(user_id)
     if (userError || !userData?.user?.email) {
       throw new Error('User email not found')
     }
+
+    const { data: userProfile } = await supabaseAdmin
+      .from('profiles')
+      .select('surprise_mode')
+      .eq('id', user_id)
+      .maybeSingle()
 
     // ৩. Reservation এবং Wishlist Item-এর তথ্য বের করা
     const { data: reservation, error: resError } = await supabaseAdmin
@@ -56,29 +62,38 @@ export async function POST(req: Request) {
       wishlist_items: { title: string | null } | null
     }
 
-    const itemTitle = escapeHtml(String(reservationData.wishlist_items?.title || 'an item'))
+    const isSurprise = Boolean(userProfile?.surprise_mode)
+    const rawTitle = reservationData.wishlist_items?.title || 'an item'
+    const itemTitle = isSurprise ? 'a mystery gift' : escapeHtml(String(rawTitle))
     const gifterName = reservationData.is_anonymous ? 'Someone' : escapeHtml(String(reservationData.gifter_contact || 'Someone'))
 
-    // ৪. Resend দিয়ে ইমেইল পাঠানো
-    // বিঃদ্রঃ নিজের ভেরিফায়েড ডোমেইন যোগ করলে 'onboarding@resend.dev' পরিবর্তন করে নিজের ইমেইল (যেমন hello@yourdomain.com) দিতে হবে।
-    // বর্তমানে 'onboarding@resend.dev' ব্যবহার করলে শুধুমাত্র Resend-এ আপনার রেজিস্টার করা ইমেইলেই মেইল যাবে।
-    const appUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+    const appUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://wishlink.me'
+    const fromEmail = process.env.RESEND_FROM_EMAIL || 'Wishlink <notifications@wishlink.me>'
     const resend = new Resend(process.env.RESEND_API_KEY)
     const { error: emailError } = await resend.emails.send({
-      from: 'onboarding@resend.dev',
+      from: fromEmail,
       to: userData.user.email,
-      subject: 'Someone wants to gift you something! 🎁',
+      subject: 'Someone reserved a gift on your Wishlink! 🎁',
+      text: `Great news! ${gifterName} just reserved ${isSurprise ? 'a gift' : `"${rawTitle}"`} from your wishlist! Visit your dashboard to approve delivery directions: ${appUrl}/dashboard/notifications`,
       html: `
-        <div style="font-family: sans-serif; max-w: 600px; margin: 0 auto; color: #333;">
-          <h2>Great news! 🎉</h2>
-          <p><strong>${gifterName}</strong> just reserved <strong>"${itemTitle}"</strong> from your wishlist!</p>
-          <p>They are waiting for you to share a delivery address so they can send the gift.</p>
+        <div style="font-family: system-ui, -apple-system, sans-serif; max-width: 560px; margin: 0 auto; color: #1E1B18; padding: 24px; background: #FFFFFF; border-radius: 20px; border: 1px solid #E6E0D6;">
+          <h2 style="font-family: Georgia, serif; font-size: 20px; margin-top: 0;">Great news! 🎉</h2>
+          <p style="font-size: 14px; line-height: 1.6; color: #4B463E;">
+            <strong>${gifterName}</strong> just reserved <strong>${isSurprise ? 'a mystery gift' : `"${itemTitle}"`}</strong> from your wishlist!
+          </p>
+          <p style="font-size: 13px; color: #6E675F; line-height: 1.5;">
+            ${isSurprise ? 'Surprise Mode is active on your registry, so the item name stays secret until unboxing.' : 'They are requesting delivery directions so they can ship the gift.'}
+          </p>
           <div style="margin-top: 24px;">
             <a href="${appUrl}/dashboard/notifications"
-               style="background-color: #000; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold;">
-              View Notification & Share Address
+               style="background-color: #1E1B18; color: #FFFFFF; padding: 12px 24px; text-decoration: none; border-radius: 12px; font-weight: 600; font-size: 13px; display: inline-block;">
+              View Request & Select Address
             </a>
           </div>
+          <hr style="border: none; border-top: 1px solid #E6E0D6; margin: 24px 0;">
+          <p style="font-size: 11px; color: #8C8273; margin: 0;">
+            © Wishlink · Zero-address leak privacy guarantee
+          </p>
         </div>
       `,
     })

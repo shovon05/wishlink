@@ -7,8 +7,8 @@ import { Check, X, Loader2, ArrowRight } from 'lucide-react'
 
 const RESERVED_WORDS = [
   'api', 'auth', 'login', 'logout', 'signup', 'register',
-  'settings', 'admin', 'dashboard', 'onboarding',
-  'wishlist', 'help', 'support', 'about', 'privacy',
+  'settings', 'admin', 'administrator', 'root', 'security', 'system', 'demo',
+  'dashboard', 'onboarding', 'wishlist', 'help', 'support', 'about', 'privacy',
   'terms', 'contact', 'notifications', 'reservations', 'mfa-challenge'
 ]
 
@@ -94,7 +94,7 @@ export default function OnboardingForm({ userId, petName }: { userId: string, pe
     setIsSubmitting(true)
     const { error: updateError } = await supabase
       .from('profiles')
-      .update({ username: username.toLowerCase().trim() })
+      .update({ username: username.toLowerCase().trim(), onboarding_completed: true })
       .eq('id', userId)
 
     if (updateError) {

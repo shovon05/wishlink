@@ -116,7 +116,7 @@ export default function MaterialErrorBanner({
             )}
           </div>
 
-          <p className="text-xs text-ink-muted leading-relaxed">
+          <p className="text-xs text-slate-muted leading-relaxed">
             {errorInfo.message}
           </p>
 

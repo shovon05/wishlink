@@ -145,7 +145,7 @@ export default function GiftReservationForm({ itemId, itemTitle, username, petNa
             </button>
           </div>
 
-          <p className="text-xs text-ink-muted leading-relaxed">
+          <p className="text-xs text-slate-muted leading-relaxed">
             Save this link or bookmark this page to view shipping updates and delivery addresses when shared.
           </p>
 

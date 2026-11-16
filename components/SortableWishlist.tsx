@@ -135,30 +135,27 @@ export default function SortableWishlist({
     }
   }
 
-  const handleDeleteItem = async (itemId: string, itemTitle: string | null) => {
-    if (window.confirm(`Permanently remove "${itemTitle || 'this item'}" from your wishlist?`)) {
-      setDbError(null)
-      const previousItems = items
-      setItems((prev) => prev.filter((i) => i.id !== itemId))
-      setHiddenItemIds((prev) => prev.filter((id) => id !== itemId))
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
 
-      try {
-        const { error: delError } = await supabase.from('wishlist_items').delete().eq('id', itemId)
-        if (delError) {
-          const serverRes = await fetch(`/api/wishlist/item?id=${itemId}`, { method: 'DELETE' }).catch(() => null)
-          if (serverRes && serverRes.ok) {
-            router.refresh()
-            return
-          }
-          setItems(previousItems)
-          setDbError(delError)
-          return
-        }
-        router.refresh()
-      } catch (err) {
+  const handleDeleteItem = async (itemId: string) => {
+    setDbError(null)
+    setConfirmDeleteId(null)
+    const previousItems = items
+    setItems((prev) => prev.filter((i) => i.id !== itemId))
+    setHiddenItemIds((prev) => prev.filter((id) => id !== itemId))
+    try {
+      const { error: delError } = await supabase.from('wishlist_items').delete().eq('id', itemId)
+      if (delError) {
+        const serverRes = await fetch(`/api/wishlist/item?id=${itemId}`, { method: 'DELETE' }).catch(() => null)
+        if (serverRes && serverRes.ok) { router.refresh(); return; }
         setItems(previousItems)
-        setDbError(err)
+        setDbError(delError)
+        return
       }
+      router.refresh()
+    } catch (err) {
+      setItems(previousItems)
+      setDbError(err)
     }
   }
 
@@ -329,6 +326,8 @@ export default function SortableWishlist({
                   key={item.id} 
                   item={item} 
                   surpriseMode={surpriseMode} 
+                  confirmDeleteId={confirmDeleteId}
+                  setConfirmDeleteId={setConfirmDeleteId}
                   onDelete={handleDeleteItem}
                   onToggleHide={toggleHideSpecificItem}
                   isIndividuallyHidden={hiddenItemIds.includes(item.id)}
@@ -362,17 +361,24 @@ export default function SortableWishlist({
 
 function SortableItem({
   item,
+  surpriseMode,
+  confirmDeleteId,
+  setConfirmDeleteId,
   onDelete,
   onToggleHide,
   isIndividuallyHidden,
 }: {
   item: WishlistItem
   surpriseMode?: boolean
-  onDelete: (id: string, title: string | null) => void
+  confirmDeleteId: string | null
+  setConfirmDeleteId: (id: string | null) => void
+  onDelete: (id: string) => void
   onToggleHide: (id: string) => void
   isIndividuallyHidden: boolean
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id })
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: item.id,
+  })
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -388,7 +394,7 @@ function SortableItem({
     <div
       ref={setNodeRef}
       style={style}
-      className={`paper-tag rounded-2xl p-3 sm:p-4.5 flex items-center gap-3 sm:gap-4 transition-all border border-parchment md-elevation-1 ${
+      className={`paper-tag rounded-2xl p-3 sm:p-4 flex items-center gap-3 sm:gap-4 transition-all border border-parchment md-elevation-1 ${
         isDragging 
           ? 'shadow-xl ring-2 ring-caramel/40 opacity-95 scale-[1.01]' 
           : `${categoryTheme.borderAccentClass} hover:md-elevation-2`
@@ -439,14 +445,14 @@ function SortableItem({
           {/* Status Badges */}
           {isGifted && (
             <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-spruce bg-spruce-light dark:bg-[#15251E] px-2 py-0.5 rounded-full border border-spruce/30">
-              <CheckCircle2 className="w-3 3-h text-spruce" />
+              <CheckCircle2 className="w-3 h-3 text-spruce" />
               Gifted
             </span>
           )}
           {isReserved && !isGifted && (
             <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-ribbon bg-ribbon-light dark:bg-[#2A1719] px-2 py-0.5 rounded-full border border-ribbon/30">
               <Sparkles className="w-3 h-3 text-ribbon" />
-              Reserved
+              <span>{surpriseMode ? 'Surprise Reserved' : 'Reserved'}</span>
             </span>
           )}
         </div>
@@ -493,14 +499,34 @@ function SortableItem({
           )}
         </button>
 
-        <button
-          type="button"
-          onClick={() => onDelete(item.id, item.title)}
-          title="Delete item"
-          className="p-2 text-slate-muted hover:text-error hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
-        >
-          <Trash2 className="w-4 h-4" />
-        </button>
+        {confirmDeleteId === item.id ? (
+          <div className="flex items-center gap-1 bg-rose-50 dark:bg-rose-950/40 p-1 rounded-xl border border-rose-200 dark:border-rose-900/50">
+            <span className="text-[10px] text-rose-700 dark:text-rose-300 font-semibold px-1">Delete?</span>
+            <button
+              type="button"
+              onClick={() => onDelete(item.id)}
+              className="px-2 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold hover:bg-rose-700 cursor-pointer"
+            >
+              Yes
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteId(null)}
+              className="px-2 py-1 rounded-lg bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-200 text-[10px] font-semibold border border-stone-300 dark:border-stone-700 cursor-pointer"
+            >
+              No
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirmDeleteId(item.id)}
+            title="Delete item"
+            className="p-2 text-slate-muted hover:text-error hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        )}
       </div>
     </div>
   )

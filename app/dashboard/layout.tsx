@@ -71,7 +71,7 @@ export default async function DashboardLayout({
             </Link>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-43">
+          <div className="flex items-center gap-2 sm:gap-4">
             {/* Mobile quick link to public profile */}
             <Link
               href={`/${username}`}

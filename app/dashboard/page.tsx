@@ -16,9 +16,13 @@ export default async function DashboardPage() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('username, pet_name, surprise_mode')
+    .select('username, pet_name, surprise_mode, onboarding_completed')
     .eq('id', user.id)
     .maybeSingle()
+
+  if (profile && profile.onboarding_completed === false) {
+    redirect('/onboarding')
+  }
 
   const { data: items } = await supabase
     .from('wishlist_items')

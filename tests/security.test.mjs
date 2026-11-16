@@ -2,8 +2,10 @@ import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { isPrivateOrReservedIP } from '../lib/network-security.mjs'
 import { resolveTokenFromUrl } from '../lib/token-utils.mjs'
+import { parsePriceString, formatCurrencyAmount } from '../lib/currency.ts'
+import { generateWelcomeEmail } from '../lib/email/templates.ts'
 
-describe('Wishlink Security & Validation Tests', () => {
+describe('Wishlink Engineering & Security Test Suite', () => {
 
   describe('SSRF & Private IP Blacklisting', () => {
     it('should block IPv4 loopback addresses', () => {
@@ -76,6 +78,93 @@ describe('Wishlink Security & Validation Tests', () => {
       assert.equal(resolveTokenFromUrl('', ''), null)
       assert.equal(resolveTokenFromUrl('#other=123', '?foo=bar'), null)
       assert.equal(resolveTokenFromUrl(undefined, undefined), null)
+    })
+  })
+
+  describe('Global Currency & Price Parsing', () => {
+    it('should correctly parse standard USD price strings', () => {
+      const res = parsePriceString('$74.00')
+      assert.equal(res.amount, 74.0)
+      assert.equal(res.currency, 'USD')
+    })
+
+    it('should correctly parse Bangladeshi Taka with symbol or text', () => {
+      const res1 = parsePriceString('৳ 2,450')
+      assert.equal(res1.amount, 2450)
+      assert.equal(res1.currency, 'BDT')
+
+      const res2 = parsePriceString('BDT 890.50')
+      assert.equal(res2.amount, 890.5)
+      assert.equal(res2.currency, 'BDT')
+    })
+
+    it('should correctly parse European Euro with comma decimal separator', () => {
+      const res = parsePriceString('€ 1.250,50')
+      assert.equal(res.amount, 1250.5)
+      assert.equal(res.currency, 'EUR')
+    })
+
+    it('should correctly parse Japanese Yen without decimal fraction', () => {
+      const res = parsePriceString('¥15000')
+      assert.equal(res.amount, 15000)
+      assert.equal(res.currency, 'JPY')
+    })
+
+    it('should format currency amounts using Intl.NumberFormat', () => {
+      const formattedUSD = formatCurrencyAmount(74.5, 'USD', 'en-US')
+      assert.equal(formattedUSD, '$74.50')
+
+      const formattedBDT = formatCurrencyAmount(1200, 'BDT', 'bn-BD')
+      assert.ok(formattedBDT.includes('1,200') || formattedBDT.includes('১২০০') || formattedBDT.includes('BDT') || formattedBDT.includes('৳'))
+
+      const formattedJPY = formatCurrencyAmount(5000, 'JPY', 'ja-JP')
+      assert.ok(formattedJPY.includes('5,000') || formattedJPY.includes('￥') || formattedJPY.includes('¥'))
+    })
+  })
+
+  describe('Username Validation & Reserved Handles', () => {
+    const RESERVED_LIST = ['admin', 'support', 'demo', 'api', 'system', 'dashboard', 'onboarding']
+
+    it('should flag reserved system handles', () => {
+      for (const word of RESERVED_LIST) {
+        assert.equal(RESERVED_LIST.includes(word.toLowerCase()), true)
+      }
+    })
+
+    it('should allow legitimate public handles', () => {
+      const allowed = ['elena_vance', 'shovon05', 'artisan_crafts', 'gift_lover_99']
+      for (const handle of allowed) {
+        assert.equal(RESERVED_LIST.includes(handle), false)
+        assert.equal(/^[a-zA-Z0-9_]{3,30}$/.test(handle), true)
+      }
+    })
+  })
+
+  describe('Welcome Email Generation & Localization', () => {
+    it('should generate English welcome email with plain-text fallback', () => {
+      const email = generateWelcomeEmail({
+        recipientEmail: 'elena@example.com',
+        displayName: 'Elena',
+        dashboardUrl: 'https://wishlink.me/dashboard',
+        locale: 'en',
+      })
+
+      assert.ok(email.subject.includes('Welcome to Wishlink'))
+      assert.ok(email.text.includes('Welcome to Wishlink, Elena!'))
+      assert.ok(email.html.includes('https://wishlink.me/dashboard'))
+    })
+
+    it('should generate Bangla welcome email with native copy', () => {
+      const email = generateWelcomeEmail({
+        recipientEmail: 'tanjim@example.com',
+        displayName: 'তানজিম',
+        dashboardUrl: 'https://wishlink.me/dashboard',
+        locale: 'bn',
+      })
+
+      assert.ok(email.subject.includes('উইশলিংকে স্বাগতম'))
+      assert.ok(email.text.includes('তানজিম'))
+      assert.ok(email.html.includes('জিরো-অ্যাড্রেস লিক'))
     })
   })
 

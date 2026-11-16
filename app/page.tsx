@@ -200,11 +200,17 @@ export default async function Home() {
             <span>Create Your Free Wishlink</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
-          <a
-            href="#how-it-works"
+          <Link
+            href="/demo"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 paper-tag border border-parchment hover:border-caramel/50 text-ink hover:bg-parchment-light/60 dark:hover:bg-[#25201B] px-5 py-3.5 rounded-2xl text-sm font-semibold transition-all cursor-pointer min-h-[46px] shadow-2xs active:scale-98"
           >
-            <span>See How It Works</span>
+            <span>Explore Interactive Demo</span>
+          </Link>
+          <a
+            href="#how-it-works"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 text-slate-muted hover:text-ink px-4 py-3.5 text-xs font-semibold transition-colors"
+          >
+            <span>How It Works ↓</span>
           </a>
         </div>
 
@@ -560,6 +566,7 @@ export default async function Home() {
 
           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
             <Link href="/about" className="hover:text-ink transition-colors">About</Link>
+            <Link href="/demo" className="hover:text-ink transition-colors">Sandbox Demo</Link>
             <Link href="/privacy" className="hover:text-ink transition-colors">Privacy Policy</Link>
             <Link href="/terms" className="hover:text-ink transition-colors">Terms of Service</Link>
             <a href="mailto:support@wishlink.me" className="hover:text-ink transition-colors">Contact Support</a>

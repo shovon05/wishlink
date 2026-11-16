@@ -5,7 +5,9 @@ import { Sparkles } from 'lucide-react'
 
 export default async function OnboardingPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
   if (!user) {
     redirect('/login')
@@ -14,12 +16,12 @@ export default async function OnboardingPage() {
   // Fetch current profile
   const { data: profile } = await supabase
     .from('profiles')
-    .select('username, pet_name')
+    .select('username, pet_name, onboarding_completed')
     .eq('id', user.id)
     .single()
 
-  // If user already claimed a non-temporary username, redirect to dashboard
-  if (!profile || !profile.username?.startsWith('user_')) {
+  // If user already finished onboarding and claimed their handle, redirect to dashboard
+  if (profile?.onboarding_completed) {
     redirect('/dashboard')
   }
 
@@ -38,7 +40,7 @@ export default async function OnboardingPage() {
           </p>
         </div>
 
-        <OnboardingForm userId={user.id} petName={profile.pet_name} />
+        <OnboardingForm userId={user.id} petName={profile?.pet_name ?? null} />
       </div>
     </main>
   )

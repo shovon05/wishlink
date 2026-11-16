@@ -6,6 +6,7 @@ import Link from 'next/link'
 import ShareProfileButton from '@/components/ShareProfileButton'
 import ThemeToggle from '@/components/ThemeToggle'
 import { getCategoryTheme } from '@/lib/category-theme'
+import { formatCurrencyAmount } from '@/lib/currency'
 import { cache } from 'react'
 import { ShieldCheck, Gift, CheckCircle2, PackageOpen, Sparkles, User, ArrowLeft } from 'lucide-react'
 
@@ -41,6 +42,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${petName}'s Wishlist — Wishlink`,
     description: `Browse ${petName}'s private registry and reserve a gift safely without awkward address questions.`,
+    robots: {
+      index: false,
+      follow: false,
+    },
     openGraph: {
       title: `${petName}'s Wishlist on Wishlink`,
       description: `Browse ${petName}'s registry and reserve a gift safely.`,
@@ -163,6 +168,13 @@ export default async function PublicProfilePage({ params }: Props) {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {items.map((item) => {
                 const isReserved = item.status === 'reserved'
+                const isSurpriseMode = Boolean(profile.surprise_mode)
+                // When surprise mode is active, conceal reserved items to preserve unboxing secrecy
+                const displayTitle = (isSurpriseMode && isReserved) ? 'Surprise Gift (Reserved)' : (item.title || 'Gift Item')
+                const displayImage = (isSurpriseMode && isReserved) ? null : item.image_url
+                const displayPrice = (isSurpriseMode && isReserved) 
+                  ? 'Mystery Price' 
+                  : (item.price_amount ? formatCurrencyAmount(item.price_amount, item.price_currency) : item.price)
                 const categoryTheme = getCategoryTheme(item.category)
 
                 return (
@@ -176,10 +188,10 @@ export default async function PublicProfilePage({ params }: Props) {
                   >
                     {/* Item Image */}
                     <div className="relative aspect-square w-full bg-parchment-light dark:bg-[#1E1B18] overflow-hidden">
-                      {item.image_url ? (
+                      {displayImage ? (
                         <Image
-                          src={item.image_url}
-                          alt={item.title || 'Gift item'}
+                          src={displayImage}
+                          alt={displayTitle}
                           fill
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                           className="object-cover transition-transform duration-500 hover:scale-105"
@@ -212,12 +224,12 @@ export default async function PublicProfilePage({ params }: Props) {
                     <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                       <div className="space-y-1.5">
                         <h3 className="font-serif font-bold text-sm text-ink line-clamp-2 leading-snug">
-                          {item.title}
+                          {displayTitle}
                         </h3>
 
-                        {item.price ? (
+                        {displayPrice ? (
                           <p className="text-xs font-mono font-semibold text-caramel">
-                            {item.price}
+                            {displayPrice}
                           </p>
                         ) : (
                           <p className="text-[11px] text-slate-muted italic">

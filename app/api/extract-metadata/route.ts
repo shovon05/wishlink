@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
 import * as cheerio from 'cheerio'
 import dns from 'dns/promises'
 import { isRestrictedIP } from '@/lib/network-security.mjs'
@@ -163,7 +164,21 @@ async function fetchSafeHtml(initialUrl: string): Promise<{ html: string; status
  * Store-specific JSON (Daraz, Lazada, Amazon, Shopify), and URL slug fallbacks.
  */
 export async function POST(req: Request) {
-  // 1. IP Rate Limiting
+  // 0. Enforce authenticated session to protect against anonymous SSRF abuse
+  const supabase = await createClient()
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser()
+
+  if (authError || !user) {
+    return NextResponse.json(
+      { error: 'Authentication required to extract product links.' },
+      { status: 401 }
+    )
+  }
+
+  // 1. User & IP Rate Limiting
   const ip =
     req.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
     req.headers.get('x-real-ip') ||

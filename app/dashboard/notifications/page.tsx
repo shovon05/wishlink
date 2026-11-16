@@ -183,9 +183,8 @@ export default function NotificationsPage() {
 
   // Revoke Address Disclosure (WL-PRIV-002)
   const handleRevokeDisclosure = async (reservationId: string) => {
-    if (confirm('Revoke access to your delivery address? The gifter will no longer be able to view your destination.')) {
-      setActionError(null)
-      try {
+    setActionError(null)
+    try {
         const { error: revokeError } = await supabase.rpc('revoke_gift_disclosure', {
           p_reservation_id: reservationId,
         })
@@ -210,14 +209,12 @@ export default function NotificationsPage() {
       } catch (err) {
         setActionError(err)
       }
-    }
   }
 
   // Decline Request (WL-PRIV-002)
   const handleDeclineRequest = async (reservationId: string) => {
-    if (confirm('Decline this gift request? The item will be made available again on your public wishlist.')) {
-      setActionError(null)
-      try {
+    setActionError(null)
+    try {
         const { error: declineError } = await supabase.rpc('decline_gift_reservation', {
           p_reservation_id: reservationId,
         })
@@ -242,7 +239,6 @@ export default function NotificationsPage() {
       } catch (err) {
         setActionError(err)
       }
-    }
   }
 
   const handleRpcAction = async (
@@ -250,9 +246,8 @@ export default function NotificationsPage() {
     reservationId: string,
     newStatus: string
   ) => {
-    if (confirm(`Are you sure you want to mark this gift as ${newStatus === 'completed' ? 'completed' : 'cancelled'}?`)) {
-      setActionError(null)
-      try {
+    setActionError(null)
+    try {
         const { error: rpcError } = await supabase.rpc(rpcName, { p_reservation_id: reservationId })
         if (rpcError) {
           setActionError(rpcError)
@@ -274,7 +269,6 @@ export default function NotificationsPage() {
       } catch (err) {
         setActionError(err)
       }
-    }
   }
 
   return (

@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
+import { sendWelcomeEmailIdempotent } from '@/lib/email/mailer'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
@@ -14,12 +15,12 @@ export async function GET(request: Request) {
     const supabase = await createClient()
     const { data: sessionData, error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error && sessionData?.user) {
-      // Sync Google OAuth avatar and name to profiles table if missing
       const user = sessionData.user
       const meta = user.user_metadata || {}
       const avatar = meta.avatar_url || meta.picture || null
       const fullName = meta.full_name || meta.name || null
 
+      // Sync OAuth avatar and display name to profiles table if missing
       if (avatar || fullName) {
         try {
           const updatePayload: Record<string, string> = {}
@@ -43,6 +44,19 @@ export async function GET(request: Request) {
           }
         } catch (syncErr) {
           console.warn('OAuth profile sync notice:', syncErr)
+        }
+      }
+
+      // Idempotently dispatch welcome email for first-time registration
+      if (user.email) {
+        try {
+          await sendWelcomeEmailIdempotent(supabase, user.id, {
+            recipientEmail: user.email,
+            displayName: fullName,
+            dashboardUrl: `${origin}/dashboard`,
+          })
+        } catch (emailErr) {
+          console.warn('Welcome email delivery attempt notice:', emailErr)
         }
       }
 

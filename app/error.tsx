@@ -80,7 +80,7 @@ export default function ErrorPage({
 
         {/* User-friendly explanation */}
         <div className="p-4 rounded-2xl bg-parchment-light/40 border border-parchment space-y-2">
-          <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-muted leading-relaxed">
             {error.message || errorInfo.message}
           </p>
           {errorInfo.suggestion && (
