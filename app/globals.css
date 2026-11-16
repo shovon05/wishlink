@@ -64,12 +64,12 @@
 .dark, [data-theme="dark"] {
   /* Night Mode Foundations (Deep Forest Pine Obsidian & Elevated Bio-surfaces) */
   --color-cotton: #0E1A15;           /* Deep Forest canvas */
-  --color-parchment: #23392E;        /* Elevated card border */
-  --color-parchment-light: #162920;  /* Subtle dark surface */
+  --color-parchment: #253D31;        /* Elevated card border */
+  --color-parchment-light: #1A3126;  /* Subtle dark surface */
 
   --color-ink: #F4F0E5;              /* Stripe 4: Soft Cream / Warm Linen typography */
-  --color-ink-muted: #D6CFBF;        /* Crisp readable light muted */
-  --color-slate-muted: #9EAF9F;      /* Soft sage-tinted neutral */
+  --color-ink-muted: #E8E2D5;        /* Crisp readable light muted */
+  --color-slate-muted: #B8C9B9;      /* Bright, high-contrast readable sage copy (8.7:1) */
 
   --color-ribbon: #E8838E;
   --color-ribbon-hover: #F2959E;
@@ -227,6 +227,16 @@
   transform: translateY(0px) scale(0.99);
 }
 
+.posh-button-primary:disabled {
+  background: var(--color-parchment-light) !important;
+  color: var(--color-slate-muted) !important;
+  border-color: var(--color-parchment) !important;
+  box-shadow: none !important;
+  opacity: 0.85 !important;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
 /* Night Mode Primary Button - High Contrast Earth/Sage with Dark Forest Text */
 .dark .posh-button-primary,
 [data-theme="dark"] .posh-button-primary {
@@ -242,6 +252,17 @@
   background: linear-gradient(135deg, #91A07B 0%, #7E8C69 100%);
   color: #08110D !important;
   box-shadow: 0 4px 14px rgba(126, 140, 105, 0.4);
+}
+
+.dark .posh-button-primary:disabled,
+[data-theme="dark"] .posh-button-primary:disabled {
+  background: #182C22 !important;
+  color: #8EAA94 !important;
+  border: 1px solid #284436 !important;
+  box-shadow: none !important;
+  opacity: 0.95 !important;
+  cursor: not-allowed;
+  transform: none !important;
 }
 
 .posh-button-rose {

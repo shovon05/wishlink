@@ -512,7 +512,7 @@ function SortableItem({
             <button
               type="button"
               onClick={() => setConfirmDeleteId(null)}
-              className="px-2 py-1 rounded-lg bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-200 text-[10px] font-semibold border border-stone-300 dark:border-stone-700 cursor-pointer"
+              className="px-2 py-1 rounded-lg bg-white dark:bg-[#1A3126] text-ink dark:text-[#F4F0E5] text-[10px] font-semibold border border-parchment dark:border-[#253D31] cursor-pointer"
             >
               No
             </button>

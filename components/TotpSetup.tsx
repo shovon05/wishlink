@@ -137,20 +137,20 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
 
   if (loading) {
     return (
-      <div className="paper-tag rounded-3xl p-6 text-xs text-slate-muted dark:text-stone-400 bg-white dark:bg-stone-900 border border-parchment dark:border-stone-800">
+      <div className="paper-tag rounded-3xl p-6 text-xs text-slate-muted dark:text-[#B8C9B9] bg-white dark:bg-[#14251D] border border-parchment dark:border-[#253D31]">
         Checking Two-Factor Authentication status...
       </div>
     )
   }
 
   return (
-    <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-5 bg-white dark:bg-stone-900 border border-parchment dark:border-stone-800">
+    <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-5 bg-white dark:bg-[#14251D] border border-parchment dark:border-[#253D31]">
       <div>
-        <h2 className="text-base font-serif font-bold text-ink dark:text-stone-100 flex items-center gap-2">
+        <h2 className="text-base font-serif font-bold text-ink dark:text-[#F4F0E5] flex items-center gap-2">
           <ShieldCheck className="w-5 h-5 text-caramel stroke-[2.2]" />
           <span>Authenticator App (TOTP 2FA)</span>
         </h2>
-        <p className="text-xs text-slate-muted dark:text-stone-400 mt-1 leading-relaxed">
+        <p className="text-xs text-slate-muted dark:text-[#B8C9B9] mt-1 leading-relaxed">
           Standard RFC 6238 time-based one-time passcodes compatible with Google Authenticator, 1Password, Bitwarden, and Aegis.
         </p>
       </div>
@@ -177,7 +177,7 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
             <CheckCircle2 className="w-4 h-4 text-spruce dark:text-[#8BBB93]" />
             <div>
               <p className="text-xs font-semibold text-spruce dark:text-[#8BBB93]">Active & Verified</p>
-              <p className="text-[11px] text-slate-muted dark:text-stone-400">Your account is secured with 6-digit codes.</p>
+              <p className="text-[11px] text-slate-muted dark:text-[#B8C9B9]">Your account is secured with 6-digit codes.</p>
             </div>
           </div>
           {confirmDisable ? (
@@ -194,7 +194,7 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
               <button
                 type="button"
                 onClick={() => setConfirmDisable(false)}
-                className="px-2 py-1 rounded-lg bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-200 text-[11px] font-semibold border border-stone-300 dark:border-stone-700 cursor-pointer"
+                className="px-2 py-1 rounded-lg bg-white dark:bg-[#1A3126] text-ink dark:text-[#F4F0E5] text-[11px] font-semibold border border-parchment dark:border-[#253D31] cursor-pointer"
               >
                 Cancel
               </button>
@@ -211,12 +211,12 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
           )}
         </div>
       ) : qrCode ? (
-        <div className="space-y-4 max-w-sm mx-auto p-5 rounded-2xl bg-parchment-light/60 dark:bg-stone-800/60 border border-parchment dark:border-stone-700/60 flex flex-col items-center">
-          <p className="text-xs font-semibold text-ink dark:text-stone-200 text-center">
+        <div className="space-y-4 max-w-sm mx-auto p-5 rounded-2xl bg-parchment-light/60 dark:bg-[#1A3126] border border-parchment dark:border-[#253D31] flex flex-col items-center">
+          <p className="text-xs font-semibold text-ink dark:text-[#F4F0E5] text-center">
             Scan this QR code with your authenticator app
           </p>
 
-          <div className="p-3 bg-white rounded-2xl border border-parchment dark:border-stone-700 shadow-2xs">
+          <div className="p-3 bg-white rounded-2xl border border-parchment dark:border-[#253D31] shadow-2xs">
             {qrCode.startsWith('data:image') ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -240,15 +240,15 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
           </div>
 
           <div className="w-full space-y-1">
-            <span className="text-[10px] font-semibold text-slate-muted dark:text-stone-400 uppercase tracking-wider block">
+            <span className="text-[10px] font-semibold text-slate-muted dark:text-[#B8C9B9] uppercase tracking-wider block">
               Manual Setup Key
             </span>
-            <div className="flex items-center gap-2 bg-white dark:bg-stone-900 border border-parchment dark:border-stone-800 p-2 rounded-xl">
-              <code className="flex-1 text-xs text-ink dark:text-stone-100 font-mono break-all">{secret}</code>
+            <div className="flex items-center gap-2 bg-white dark:bg-[#14251D] border border-parchment dark:border-[#253D31] p-2 rounded-xl">
+              <code className="flex-1 text-xs text-ink dark:text-[#F4F0E5] font-mono break-all">{secret}</code>
               <button
                 onClick={copySecret}
                 type="button"
-                className="p-1.5 text-slate-muted hover:text-ink dark:text-stone-400 dark:hover:text-stone-200 bg-parchment-light dark:bg-stone-800 rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 text-slate-muted hover:text-ink dark:text-[#B8C9B9] dark:hover:text-[#F4F0E5] bg-parchment-light dark:bg-[#1A3126] rounded-lg transition-colors cursor-pointer"
                 title="Copy secret key"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-spruce dark:text-[#8BBB93]" /> : <Copy className="w-3.5 h-3.5" />}
@@ -258,7 +258,7 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
 
           <div className="w-full space-y-3 pt-2">
             <div>
-              <label className="block text-xs font-semibold text-ink dark:text-stone-200 mb-1.5 text-center">
+              <label className="block text-xs font-semibold text-ink dark:text-[#F4F0E5] mb-1.5 text-center">
                 Enter 6-digit confirmation code
               </label>
               <input
@@ -268,7 +268,7 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
                 value={verifyCode}
                 onChange={(e) => setVerifyCode(e.target.value.replace(/[^0-9]/g, ''))}
                 placeholder="000000"
-                className="w-full text-center text-2xl font-mono tracking-[0.3em] py-2.5 border border-parchment dark:border-stone-800 rounded-xl bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel shadow-2xs"
+                className="w-full text-center text-2xl font-mono tracking-[0.3em] py-2.5 border border-parchment dark:border-[#253D31] rounded-xl bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel shadow-2xs"
               />
             </div>
             <div className="flex items-center gap-2 pt-1">
@@ -276,7 +276,7 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-muted hover:text-ink dark:text-stone-400 dark:hover:text-stone-200 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-muted hover:text-ink dark:text-[#B8C9B9] dark:hover:text-[#F4F0E5] transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -316,7 +316,7 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
             <button
               type="button"
               onClick={onCancel}
-              className="px-4 py-2 text-xs font-semibold text-slate-muted hover:text-ink dark:text-stone-400 dark:hover:text-stone-200 transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-slate-muted hover:text-ink dark:text-[#B8C9B9] dark:hover:text-[#F4F0E5] transition-colors cursor-pointer"
             >
               Cancel
             </button>

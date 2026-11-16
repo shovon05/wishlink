@@ -218,16 +218,16 @@ export default function SortableAddresses({
   return (
     <div className="space-y-6 transition-colors">
       {/* Explicit Consent Privacy Guarantee Notice */}
-      <div className="paper-tag rounded-3xl p-5 sm:p-6 border border-parchment dark:border-stone-800 bg-white dark:bg-stone-900 space-y-3 md-elevation-1">
+      <div className="paper-tag rounded-3xl p-5 sm:p-6 border border-parchment dark:border-[#253D31] bg-white dark:bg-[#14251D] space-y-3 md-elevation-1">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-spruce dark:text-[#8BBB93]" />
-              <h3 className="font-serif font-bold text-sm text-ink dark:text-stone-100">
+              <h3 className="font-serif font-bold text-sm text-ink dark:text-[#F4F0E5]">
                 Strict Consent Guarantee
               </h3>
             </div>
-            <p className="text-xs text-slate-muted dark:text-stone-400 leading-relaxed">
+            <p className="text-xs text-slate-muted dark:text-[#B8C9B9] leading-relaxed">
               Your addresses are never disclosed automatically or displayed on your public wishlist.
               Each gifter must reserve an item, and you explicitly choose which destination to
               approve for every individual gift.
@@ -244,14 +244,14 @@ export default function SortableAddresses({
       {/* Add New Address Card */}
       <form
         onSubmit={handleAdd}
-        className="paper-tag rounded-3xl p-6 sm:p-7 space-y-5 border border-parchment dark:border-stone-800 bg-white dark:bg-stone-900 md-elevation-1"
+        className="paper-tag rounded-3xl p-6 sm:p-7 space-y-5 border border-parchment dark:border-[#253D31] bg-white dark:bg-[#14251D] md-elevation-1"
       >
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-base font-serif font-bold text-ink dark:text-stone-100">
+            <h3 className="text-base font-serif font-bold text-ink dark:text-[#F4F0E5]">
               Add Delivery Address
             </h3>
-            <p className="text-xs text-slate-muted dark:text-stone-400">
+            <p className="text-xs text-slate-muted dark:text-[#B8C9B9]">
               International destinations supported. Disclosed strictly upon your per-gift approval.
             </p>
           </div>
@@ -268,16 +268,16 @@ export default function SortableAddresses({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
+            <label className="text-[11px] font-semibold text-slate-muted dark:text-[#B8C9B9] block mb-1">
               Address Label
             </label>
             <select
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel min-h-[44px]"
+              className="w-full px-3.5 py-2.5 border border-parchment dark:border-[#253D31] rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel min-h-[44px]"
             >
               {LABELS.map((l) => (
-                <option key={l} value={l} className="dark:bg-stone-900 dark:text-stone-100">
+                <option key={l} value={l} className="dark:bg-[#14251D] dark:text-[#F4F0E5]">
                   {l}
                 </option>
               ))}
@@ -285,7 +285,7 @@ export default function SortableAddresses({
           </div>
 
           <div className="sm:col-span-2">
-            <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
+            <label className="text-[11px] font-semibold text-slate-muted dark:text-[#B8C9B9] block mb-1">
               Recipient Name (Optional)
             </label>
             <input
@@ -294,14 +294,14 @@ export default function SortableAddresses({
               placeholder="e.g. Elena Vance"
               value={recipientName}
               onChange={(e) => setRecipientName(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel min-h-[44px]"
+              className="w-full px-3.5 py-2.5 border border-parchment dark:border-[#253D31] rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel min-h-[44px]"
             />
           </div>
         </div>
 
         <div className="space-y-3">
           <div>
-            <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
+            <label className="text-[11px] font-semibold text-slate-muted dark:text-[#B8C9B9] block mb-1">
               Street Address Line 1 *
             </label>
             <input
@@ -311,12 +311,12 @@ export default function SortableAddresses({
               placeholder="e.g. 742 Evergreen Terrace or House 12, Road 5"
               value={street1}
               onChange={(e) => setStreet1(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel min-h-[44px]"
+              className="w-full px-3.5 py-2.5 border border-parchment dark:border-[#253D31] rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel min-h-[44px]"
             />
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
+            <label className="text-[11px] font-semibold text-slate-muted dark:text-[#B8C9B9] block mb-1">
               Apartment, Suite, Unit, Building (Optional)
             </label>
             <input
@@ -325,13 +325,13 @@ export default function SortableAddresses({
               placeholder="e.g. Apt 4B or Block C"
               value={street2}
               onChange={(e) => setStreet2(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel min-h-[44px]"
+              className="w-full px-3.5 py-2.5 border border-parchment dark:border-[#253D31] rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel min-h-[44px]"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
+              <label className="text-[11px] font-semibold text-slate-muted dark:text-[#B8C9B9] block mb-1">
                 City / Locality *
               </label>
               <input
@@ -341,12 +341,12 @@ export default function SortableAddresses({
                 placeholder="e.g. Springfield or Dhaka"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel min-h-[44px]"
+                className="w-full px-3.5 py-2.5 border border-parchment dark:border-[#253D31] rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel min-h-[44px]"
               />
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
+              <label className="text-[11px] font-semibold text-slate-muted dark:text-[#B8C9B9] block mb-1">
                 State / Province / Region
               </label>
               <input
@@ -355,12 +355,12 @@ export default function SortableAddresses({
                 placeholder="e.g. OR or Dhaka Division"
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel min-h-[44px]"
+                className="w-full px-3.5 py-2.5 border border-parchment dark:border-[#253D31] rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel min-h-[44px]"
               />
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
+              <label className="text-[11px] font-semibold text-slate-muted dark:text-[#B8C9B9] block mb-1">
                 Postal / ZIP Code
               </label>
               <input
@@ -369,14 +369,14 @@ export default function SortableAddresses({
                 placeholder="e.g. 97477 or 1212"
                 value={postalCode}
                 onChange={(e) => setPostalCode(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel min-h-[44px]"
+                className="w-full px-3.5 py-2.5 border border-parchment dark:border-[#253D31] rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel min-h-[44px]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
+              <label className="text-[11px] font-semibold text-slate-muted dark:text-[#B8C9B9] block mb-1">
                 Country *
               </label>
               <input
@@ -386,12 +386,12 @@ export default function SortableAddresses({
                 placeholder="e.g. United States, Bangladesh, Germany, Japan"
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel min-h-[44px]"
+                className="w-full px-3.5 py-2.5 border border-parchment dark:border-[#253D31] rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel min-h-[44px]"
               />
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-slate-muted dark:text-stone-400 block mb-1">
+              <label className="text-[11px] font-semibold text-slate-muted dark:text-[#B8C9B9] block mb-1">
                 Phone Number (Courier only, optional)
               </label>
               <input
@@ -400,7 +400,7 @@ export default function SortableAddresses({
                 placeholder="e.g. +1 555-0199 or +880 1711-000000"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-parchment dark:border-stone-800 rounded-xl text-xs bg-white dark:bg-stone-900 text-ink dark:text-stone-100 focus:outline-none focus:border-caramel min-h-[44px]"
+                className="w-full px-3.5 py-2.5 border border-parchment dark:border-[#253D31] rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel min-h-[44px]"
               />
             </div>
           </div>
@@ -424,14 +424,14 @@ export default function SortableAddresses({
 
       {/* Saved Addresses List */}
       <div className="space-y-3">
-        <h3 className="text-sm font-serif font-bold text-ink dark:text-stone-100 px-1">
+        <h3 className="text-sm font-serif font-bold text-ink dark:text-[#F4F0E5] px-1">
           Saved Destinations ({addresses.length})
         </h3>
 
         {addresses.length === 0 ? (
-          <div className="p-8 text-center rounded-3xl paper-tag border border-parchment dark:border-stone-800 bg-white dark:bg-stone-900 space-y-2">
+          <div className="p-8 text-center rounded-3xl paper-tag border border-parchment dark:border-[#253D31] bg-white dark:bg-[#14251D] space-y-2">
             <MapPin className="w-8 h-8 text-caramel/40 mx-auto stroke-1" />
-            <p className="text-xs text-slate-muted dark:text-stone-400">
+            <p className="text-xs text-slate-muted dark:text-[#B8C9B9]">
               No addresses saved yet. Add a destination above so you can select it when approving
               gift requests.
             </p>
@@ -496,14 +496,14 @@ function SortableAddressRow({
     <div
       ref={setNodeRef}
       style={style}
-      className="p-4 rounded-2xl paper-tag border border-parchment dark:border-stone-800 bg-white dark:bg-stone-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 group hover:border-caramel/40 transition-colors shadow-2xs"
+      className="p-4 rounded-2xl paper-tag border border-parchment dark:border-[#253D31] bg-white dark:bg-[#14251D] flex flex-col sm:flex-row sm:items-center justify-between gap-3 group hover:border-caramel/40 transition-colors shadow-2xs"
     >
       <div className="flex items-start sm:items-center gap-3 min-w-0">
         <button
           type="button"
           {...attributes}
           {...listeners}
-          className="cursor-grab active:cursor-grabbing p-1.5 text-slate-muted/50 hover:text-ink dark:text-stone-500 dark:hover:text-stone-200 rounded-lg hover:bg-parchment-light dark:hover:bg-stone-800 transition-colors mt-0.5 sm:mt-0"
+          className="cursor-grab active:cursor-grabbing p-1.5 text-slate-muted/50 hover:text-ink dark:text-[#B8C9B9] dark:hover:text-[#F4F0E5] rounded-lg hover:bg-parchment-light dark:hover:bg-[#1A3126] transition-colors mt-0.5 sm:mt-0"
           title="Drag to reorder preference"
         >
           <GripVertical className="w-4 h-4" />
@@ -511,7 +511,7 @@ function SortableAddressRow({
 
         <div className="min-w-0 space-y-0.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-semibold text-ink dark:text-stone-100 font-serif">
+            <span className="text-xs font-semibold text-ink dark:text-[#F4F0E5] font-serif">
               {address.label || 'Destination'}
             </span>
             {address.is_default && (
@@ -520,7 +520,7 @@ function SortableAddressRow({
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-muted dark:text-stone-400 whitespace-pre-line font-sans">
+          <p className="text-xs text-slate-muted dark:text-[#B8C9B9] whitespace-pre-line font-sans">
             {address.full_address}
           </p>
         </div>
@@ -531,7 +531,7 @@ function SortableAddressRow({
           <button
             type="button"
             onClick={() => onSetDefault(address.id)}
-            className="p-2 text-slate-muted hover:text-caramel hover:bg-parchment-light dark:hover:bg-stone-800 rounded-xl transition-colors cursor-pointer text-xs flex items-center gap-1"
+            className="p-2 text-slate-muted hover:text-caramel hover:bg-parchment-light dark:hover:bg-[#1A3126] rounded-xl transition-colors cursor-pointer text-xs flex items-center gap-1"
             title="Make primary default"
           >
             <Star className="w-4 h-4 stroke-[1.8]" />
@@ -555,7 +555,7 @@ function SortableAddressRow({
             <button
               type="button"
               onClick={() => setConfirmDeleteId(null)}
-              className="px-2 py-1 rounded-lg bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-200 text-[10px] font-semibold border border-stone-300 dark:border-stone-700 cursor-pointer"
+              className="px-2 py-1 rounded-lg bg-white dark:bg-[#1A3126] text-ink dark:text-[#F4F0E5] text-[10px] font-semibold border border-stone-300 dark:border-[#253D31] cursor-pointer"
             >
               Cancel
             </button>
