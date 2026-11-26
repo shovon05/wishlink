@@ -3,13 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import TotpSetup from '@/components/TotpSetup'
-import {
-  ShieldCheck,
-  QrCode,
-  CheckCircle2,
-  Lock,
-  Smartphone,
-} from 'lucide-react'
+import { ShieldCheck, QrCode, CheckCircle2, Lock, Smartphone } from 'lucide-react'
 import MaterialErrorBanner from '@/components/MaterialErrorBanner'
 
 export default function SecurityPage() {
@@ -57,13 +51,13 @@ export default function SecurityPage() {
 
   return (
     <div className="space-y-8 max-w-3xl transition-colors">
-      {/* Title */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-serif font-bold text-ink dark:text-[#F4F0E5] tracking-tight">
-          Security & Authentication Assurance
+        <h1 className="text-2xl sm:text-3xl font-serif font-bold text-ink tracking-tight">
+          Security &amp; Authentication Assurance
         </h1>
-        <p className="text-xs sm:text-sm text-slate-muted dark:text-[#B8C9B9] mt-1 leading-relaxed">
-          Manage your two-factor authenticator app (AAL2) to protect sensitive delivery address disclosures.
+        <p className="text-xs sm:text-sm text-slate-muted mt-1 leading-relaxed">
+          Manage your two-factor authenticator app (AAL2) to protect sensitive delivery address
+          disclosures.
         </p>
       </div>
 
@@ -76,41 +70,41 @@ export default function SecurityPage() {
       )}
 
       {successMsg && (
-        <div className="p-4 rounded-2xl bg-spruce-light dark:bg-[#14261E] border border-spruce/30 text-spruce dark:text-[#8BBB93] text-xs font-semibold flex items-center gap-2">
+        <div className="p-4 rounded-2xl bg-spruce-light border border-spruce/30 text-spruce text-xs font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{successMsg}</span>
         </div>
       )}
 
-      {/* AAL2 Architectural Guarantee Callout */}
-      <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-3 border border-parchment dark:border-[#253D31] bg-white dark:bg-[#14251D] shadow-xs">
+      <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-3 border border-parchment bg-surface-paper shadow-xs">
         <div className="flex items-start gap-3">
-          <div className="p-2 rounded-xl bg-spruce-light dark:bg-[#14261E] text-spruce dark:text-[#8BBB93] shrink-0 mt-0.5">
+          <div className="p-2 rounded-xl bg-spruce-light text-spruce shrink-0 mt-0.5">
             <Lock className="w-4 h-4" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-sm font-serif font-bold text-ink dark:text-[#F4F0E5]">
+            <h3 className="text-sm font-serif font-bold text-ink">
               Database-Enforced AAL2 Assurance
             </h3>
-            <p className="text-xs text-slate-muted dark:text-[#B8C9B9] leading-relaxed">
-              When Two-Factor Authentication is active on your account, our PostgreSQL database strictly enforces
-              cryptographic AAL2 verification for owner-side address disclosure approvals and address modifications.
-              An attacker with your password alone cannot expose or alter your saved delivery destinations.
+            <p className="text-xs text-slate-muted leading-relaxed">
+              When Two-Factor Authentication is active on your account, our PostgreSQL database
+              strictly enforces cryptographic AAL2 verification for owner-side address disclosure
+              approvals and address modifications. Someone with your password alone cannot expose or
+              alter your saved delivery destinations.
             </p>
           </div>
         </div>
       </div>
 
-      {/* TOTP Two-Factor Authentication */}
-      <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-5 border border-parchment dark:border-[#253D31] bg-white dark:bg-[#14251D] shadow-xs">
+      <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-5 border border-parchment bg-surface-paper shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-serif font-bold text-ink dark:text-[#F4F0E5] flex items-center gap-2">
+            <h2 className="text-base font-serif font-bold text-ink flex items-center gap-2">
               <QrCode className="w-5 h-5 text-caramel stroke-[2.2]" />
               <span>Two-Factor Authentication (TOTP Authenticator)</span>
             </h2>
-            <p className="text-xs text-slate-muted dark:text-[#B8C9B9] mt-1 leading-relaxed">
-              Compatible with industry-standard apps: Google Authenticator, Bitwarden, 1Password, Authy, Aegis, or Apple Keychain.
+            <p className="text-xs text-slate-muted mt-1 leading-relaxed">
+              Compatible with industry-standard apps: Google Authenticator, Bitwarden, 1Password,
+              Authy, Aegis, or Apple Keychain.
             </p>
           </div>
 
@@ -127,14 +121,16 @@ export default function SecurityPage() {
         </div>
 
         {hasTotp && (
-          <div className="flex items-center gap-2 text-xs font-semibold text-spruce dark:text-[#8BBB93] bg-spruce-light dark:bg-[#14261E] p-3.5 rounded-2xl border border-spruce/30">
+          <div className="flex items-center gap-2 text-xs font-semibold text-spruce bg-spruce-light p-3.5 rounded-2xl border border-spruce/30">
             <ShieldCheck className="w-4 h-4" />
-            <span>Two-Factor Authentication is active and protecting your delivery destinations.</span>
+            <span>
+              Two-Factor Authentication is active and protecting your delivery destinations.
+            </span>
           </div>
         )}
 
         {showTotpSetup && (
-          <div className="pt-2 border-t border-parchment dark:border-[#253D31]">
+          <div className="pt-2 border-t border-parchment">
             <TotpSetup
               onComplete={() => {
                 setShowTotpSetup(false)

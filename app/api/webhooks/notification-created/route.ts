@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { Resend } from 'resend'
 
-// ইমেইল HTML-এ ইউজারের দেওয়া টেক্সট বসানোর আগে escape করা (HTML injection ঠেকাতে)
+// Escape user-provided text before inserting into HTML email markup
 function escapeHtml(str: string) {
   return str
     .replace(/&/g, '&amp;')
@@ -14,7 +14,6 @@ function escapeHtml(str: string) {
 
 export async function POST(req: Request) {
   try {
-    // ১. সিক্রেট হেডার ভেরিফাই করা (অননুমোদিত রিকোয়েস্ট ব্লক করতে)
     const secret = req.headers.get('x-webhook-secret')
     if (secret !== process.env.WEBHOOK_SECRET) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -22,7 +21,6 @@ export async function POST(req: Request) {
 
     const payload = await req.json()
 
-    // শুধুমাত্র INSERT ইভেন্টের জন্য কাজ করবে
     if (payload.type !== 'INSERT') {
       return NextResponse.json({ message: 'Ignored non-insert event' }, { status: 200 })
     }
@@ -33,7 +31,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: 'Ignored non-gift notification' }, { status: 200 })
     }
 
-    // ২. Service Role Client দিয়ে Owner-এর ইমেইল বের করা (auth.users থেকে) ও Surprise Mode যাচাই
     const { data: userData, error: userError } = await supabaseAdmin.auth.admin.getUserById(user_id)
     if (userError || !userData?.user?.email) {
       throw new Error('User email not found')
@@ -45,7 +42,6 @@ export async function POST(req: Request) {
       .eq('id', user_id)
       .maybeSingle()
 
-    // ৩. Reservation এবং Wishlist Item-এর তথ্য বের করা
     const { data: reservation, error: resError } = await supabaseAdmin
       .from('gift_reservations')
       .select('is_anonymous, gifter_contact, wishlist_items(title)')
@@ -73,27 +69,30 @@ export async function POST(req: Request) {
     const { error: emailError } = await resend.emails.send({
       from: fromEmail,
       to: userData.user.email,
-      subject: 'Someone reserved a gift on your Wishlink! 🎁',
+      subject: 'Someone reserved a gift on your Wishlink!',
       text: `Great news! ${gifterName} just reserved ${isSurprise ? 'a gift' : `"${rawTitle}"`} from your wishlist! Visit your dashboard to approve delivery directions: ${appUrl}/dashboard/notifications`,
       html: `
-        <div style="font-family: system-ui, -apple-system, sans-serif; max-width: 560px; margin: 0 auto; color: #14251D; padding: 24px; background: #FFFFFF; border-radius: 20px; border: 1px solid #E6E0D6;">
-          <h2 style="font-family: Georgia, serif; font-size: 20px; margin-top: 0;">Great news! 🎉</h2>
-          <p style="font-size: 14px; line-height: 1.6; color: #4B463E;">
-            <strong>${gifterName}</strong> just reserved <strong>${isSurprise ? 'a mystery gift' : `"${itemTitle}"`}</strong> from your wishlist!
-          </p>
-          <p style="font-size: 13px; color: #6E675F; line-height: 1.5;">
-            ${isSurprise ? 'Surprise Mode is active on your registry, so the item name stays secret until unboxing.' : 'They are requesting delivery directions so they can ship the gift.'}
-          </p>
-          <div style="margin-top: 24px;">
-            <a href="${appUrl}/dashboard/notifications"
-               style="background-color: #14251D; color: #FFFFFF; padding: 12px 24px; text-decoration: none; border-radius: 12px; font-weight: 600; font-size: 13px; display: inline-block;">
-              View Request & Select Address
-            </a>
+        <div style="font-family: system-ui, -apple-system, sans-serif; max-width: 560px; margin: 0 auto; color: #233C4B; background: #FFFFFF; border-radius: 20px; border: 1px solid #D3DFE0; overflow: hidden;">
+          <div style="height: 4px; background: linear-gradient(90deg, #233C4B, #5F9B8C, #A0C382, #FAC846, #FF7D2D);"></div>
+          <div style="padding: 24px;">
+            <h2 style="font-family: Georgia, serif; font-size: 20px; margin-top: 0; color: #233C4B;">Someone reserved a gift!</h2>
+            <p style="font-size: 14px; line-height: 1.6; color: #325062;">
+              <strong>${gifterName}</strong> just reserved <strong>${isSurprise ? 'a mystery gift' : `"${itemTitle}"`}</strong> from your wishlist.
+            </p>
+            <p style="font-size: 13px; color: #4D6978; line-height: 1.5;">
+              ${isSurprise ? 'Surprise Mode is active on your registry, so the item name stays secret until unboxing.' : 'They are requesting delivery directions so they can ship the gift.'}
+            </p>
+            <div style="margin-top: 24px;">
+              <a href="${appUrl}/dashboard/notifications"
+                 style="background-color: #233C4B; color: #F6F8F7; padding: 12px 24px; text-decoration: none; border-radius: 12px; font-weight: 600; font-size: 13px; display: inline-block; border: 1px solid rgba(95,155,140,0.4);">
+                View Request & Select Address
+              </a>
+            </div>
+            <hr style="border: none; border-top: 1px solid #D3DFE0; margin: 24px 0;">
+            <p style="font-size: 11px; color: #4D6978; margin: 0;">
+              © Wishlink · Zero-address leak privacy guarantee
+            </p>
           </div>
-          <hr style="border: none; border-top: 1px solid #E6E0D6; margin: 24px 0;">
-          <p style="font-size: 11px; color: #8C8273; margin: 0;">
-            © Wishlink · Zero-address leak privacy guarantee
-          </p>
         </div>
       `,
     })

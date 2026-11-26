@@ -1,19 +1,18 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import ThemeToggle from '@/components/ThemeToggle'
+import InteractiveFlowShowcase from '@/components/InteractiveFlowShowcase'
 import {
   Gift,
   ShieldCheck,
-  Sparkles,
   ArrowRight,
-  ShoppingBag,
-  CheckCircle2,
-  Lock,
-  HelpCircle,
   Check,
   X,
+  ChevronDown,
+  Lock,
+  Globe2,
+  EyeOff,
 } from 'lucide-react'
 
 export default async function Home() {
@@ -22,7 +21,6 @@ export default async function Home() {
     data: { user },
   } = await supabase.auth.getUser()
 
-  // Auto-redirect authenticated users to dashboard / onboarding
   if (user) {
     const { data: profile } = await supabase
       .from('profiles')
@@ -37,460 +35,239 @@ export default async function Home() {
     }
   }
 
-  const supportedStores = [
-    { name: 'Amazon', category: 'Everything' },
-    { name: 'Etsy', category: 'Handmade & Vintage' },
-    { name: 'Apple', category: 'Tech & Gadgets' },
-    { name: 'Target', category: 'Home & Living' },
-    { name: 'Sephora', category: 'Beauty & Skincare' },
-    { name: 'Shopify Boutiques', category: 'Independent Brands' },
-    { name: 'Williams Sonoma', category: 'Kitchen & Dining' },
-    { name: 'Any Online Atelier', category: 'Paste Any Web URL' },
-  ]
-
-  const howItWorks = [
-    {
-      step: '01',
-      title: 'Paste links from any website',
-      description:
-        'Save gifts from Amazon, independent Etsy makers, Apple, or local boutiques. Wishlink instantly pulls photos, descriptions, and live prices.',
-      highlight: 'Universal link aggregator',
-    },
-    {
-      step: '02',
-      title: 'Share your single bio link',
-      description:
-        'Place wishlink.me/yourname on your birthday invite, wedding card, or social bio. Friends browse all your wishes in one clean, beautiful place.',
-      highlight: 'No spreadsheets or awkward chats',
-    },
-    {
-      step: '03',
-      title: 'Approve deliveries privately',
-      description:
-        'When someone reserves an item, it locks in real-time to prevent duplicate gifts. You choose which shipping address to reveal for that specific gift.',
-      highlight: 'Your address is never public',
-    },
-  ]
-
   const comparisonRows = [
     {
-      feature: 'Home Address Exposure',
-      traditional: 'Publicly shows your full name, city, and street to anyone with the link',
-      wishlink: '100% private. Disclosed only to approved gifters after you confirm',
+      feature: 'Delivery address privacy',
+      traditional: 'Exposes your full name, city, and street address publicly or to any guest.',
+      wishlink: 'Locked at the database layer. Only disclosed per gift after your explicit approval.',
     },
     {
-      feature: 'Store Freedom',
-      traditional: 'Locks you and your friends into a single corporate retailer',
-      wishlink: 'Universal. Combine items from Amazon, boutique ateliers, or custom URLs',
+      feature: 'Store flexibility',
+      traditional: 'Confines your wishlist to one marketplace or warehouse catalog.',
+      wishlink: 'Works with any online store globally across USD, EUR, GBP, BDT, INR, and JPY.',
     },
     {
-      feature: 'Duplicate Prevention',
-      traditional: 'Frequent accidental double-purchases when guests forget to check off',
-      wishlink: 'Instant lockouts prevent anyone else from reserving the same item',
+      feature: 'Gifter friction',
+      traditional: 'Requires friends and relatives to sign up or install an app first.',
+      wishlink: 'Zero account needed. Visitors reserve an item in seconds from any browser.',
     },
     {
-      feature: 'Surprise Preservation',
-      traditional: 'Spoils the surprise immediately by marking items purchased',
-      wishlink: 'Optional Spoiler Mode conceals which item was picked until unboxing',
+      feature: 'Duplicate prevention & surprises',
+      traditional: 'Double-buys happen frequently, or reservation lists spoil the surprise.',
+      wishlink: 'Atomic reservations prevent duplicates; optional Spoiler Mode hides claimed titles.',
     },
   ]
 
   const faqs = [
     {
-      question: 'How do friends send gifts if my address is not public?',
+      question: 'How do friends ship gifts if my address stays private?',
       answer:
-        'When a friend clicks "Reserve Gift", we notify you privately via dashboard and email. You choose which of your saved delivery addresses to approve for that specific gift. The gifter receives a single-use encrypted delivery ticket with shipping instructions. Strangers and search engines can never see where you live.',
+        'When someone reserves an item on your Wishlink, you receive a private request alert. You pick which saved address to approve for that specific reservation, and your friend receives a single-use tracking ticket containing those shipping instructions. You can revoke access at any time.',
     },
     {
-      question: 'Do my friends need to create an account or download an app?',
+      question: 'Do friends or relatives need an account to buy me something?',
       answer:
-        'No. Friends can browse your wishlist and reserve a gift in just one click directly from any mobile or desktop browser. No app install, no forced sign-ups.',
+        'No. Anyone with your link can open it on phone or desktop, reserve an available wish anonymously or with a short note, and receive their private delivery ticket without signing up.',
     },
     {
-      question: 'Can I add products from any online store in the world?',
+      question: 'Can I save products from local shops or international currencies?',
       answer:
-        'Yes. Wishlink is completely universal. Simply paste a link from Amazon, boutique shops, Kickstarter, or custom shop URLs. If a boutique blocks automated crawlers, our instant manual entry lets you customize title, photo, and price in seconds.',
+        'Yes. Paste any HTTP/HTTPS product link and Wishlink extracts title, photo, price, and currency automatically. If a boutique website blocks automated previews, you can enter or adjust details in two seconds.',
     },
     {
-      question: 'How does Wishlink prevent duplicate gifting?',
+      question: 'Can I keep gifts a surprise until I open them?',
       answer:
-        'The moment someone reserves a gift, it immediately locks on your public wishlist across all devices. Other visitors see it marked as claimed, making accidental double-gifting virtually impossible.',
-    },
-    {
-      question: 'Can I keep reserved gifts a surprise for my party?',
-      answer:
-        'Yes! You can enable "Surprise Mode" in your settings. When active, you approve shipping destinations without seeing which specific wishlist item was picked, keeping the gift a true surprise until you unwrap it.',
-    },
-    {
-      question: 'Is Wishlink free to use?',
-      answer:
-        'Yes. Wishlink is 100% free to create, share, and manage your universal wishlists.',
+        'Yes. Enable Spoiler-Free Mode in your studio header. Wishlink lets you approve shipping requests without showing which exact item was reserved until after your celebration.',
     },
   ]
 
   return (
-    <main className="min-h-screen bg-cotton flex flex-col justify-between selection:bg-blush/50 selection:text-ink">
-      {/* Top Navbar */}
-      <header className="border-b border-parchment/80 bg-cotton/90 dark:bg-[#0E1A15]/90 backdrop-blur-md sticky top-0 z-30 shadow-2xs">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-xl bg-mocha text-cotton flex items-center justify-center shadow-xs border border-caramel/25 group-hover:scale-105 transition-transform">
-              <Gift className="w-4 h-4 text-blush stroke-[2.2]" />
+    <main className="min-h-screen bg-cotton text-ink flex flex-col justify-between selection:bg-[#FAC846]/45 selection:text-[#233C4B]">
+      {/* Sticky Minimal Header */}
+      <header className="border-b border-parchment bg-surface-paper/90 backdrop-blur-md sticky top-0 z-30 shadow-2xs transition-colors">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-mocha text-cotton flex items-center justify-center shadow-xs border border-parchment group-hover:scale-105 transition-transform">
+              <Gift className="w-4 h-4 text-[#FAC846] dark:text-[#101D25] stroke-[2.2]" />
             </div>
-            <span className="font-serif font-bold text-lg text-ink tracking-tight">
-              Wishlink
-            </span>
+            <span className="font-serif font-bold text-lg text-ink tracking-tight">Wishlink</span>
           </Link>
 
           <nav className="flex items-center gap-2 sm:gap-3">
+            <a
+              href="#how-it-works"
+              className="hidden sm:inline-flex text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-2.5 py-1.5 rounded-xl hover:bg-parchment-light"
+            >
+              How it works
+            </a>
             <Link
               href="/about"
-              className="text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-2.5 py-1.5 rounded-xl hover:bg-parchment-light/80"
+              className="text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-2.5 py-1.5 rounded-xl hover:bg-parchment-light"
             >
-              About
+              Privacy Model
             </Link>
 
             <ThemeToggle />
 
-            <div className="flex items-center gap-2 sm:gap-3">
-              <Link
-                href="/login"
-                className="px-3 py-2 text-xs font-semibold text-slate-muted hover:text-ink transition-colors"
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/login"
-                className="posh-button-primary px-4 py-2 rounded-xl text-xs font-semibold active:scale-98 cursor-pointer"
-              >
-                Get Started
-              </Link>
-            </div>
+            <Link
+              href="/login"
+              className="hidden sm:inline-flex px-3 py-2 text-xs font-semibold text-slate-muted hover:text-ink transition-colors"
+            >
+              Sign In
+            </Link>
+            <Link
+              href="/login"
+              className="posh-button-primary px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+            >
+              Start Free List
+            </Link>
           </nav>
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-16 text-center space-y-8 relative">
-        {/* Value Tag */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-spruce-light dark:bg-[#14261E] border border-spruce/30 text-xs font-semibold text-spruce dark:text-[#8BBB93] shadow-2xs">
-          <ShieldCheck className="w-4 h-4" />
-          <span>Universal registry · Zero-leak address privacy</span>
-        </div>
-
-        {/* Hero Title & Subheading */}
-        <div className="space-y-4 max-w-3xl mx-auto">
-          <h1 className="text-4xl sm:text-6xl font-serif font-bold text-ink tracking-tight leading-[1.08]">
-            One link for everything you want.{' '}
-            <span className="text-caramel font-serif italic">Your home address stays 100% private.</span>
-          </h1>
-          <p className="text-base sm:text-lg text-slate-muted font-sans font-normal max-w-2xl mx-auto leading-relaxed">
-            Create a universal wishlist with items from any shop in the world. Friends can reserve gifts without
-            double-buying, and we protect your privacy with per-request delivery approvals. No address stalking.
-            No corporate store lock-in.
-          </p>
-        </div>
-
-        {/* CTA Area */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          <Link
-            href="/login"
-            className="w-full sm:w-auto posh-button-primary inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-sm font-semibold cursor-pointer shadow-xs min-h-[46px] text-base"
-          >
-            <span>Create Your Free Wishlink</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-          <Link
-            href="/demo"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 paper-tag border border-parchment hover:border-caramel/50 text-ink hover:bg-parchment-light/60 dark:hover:bg-[#162920] px-5 py-3.5 rounded-2xl text-sm font-semibold transition-all cursor-pointer min-h-[46px] shadow-2xs active:scale-98"
-          >
-            <span>Explore Interactive Demo</span>
-          </Link>
-          <a
-            href="#how-it-works"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 text-slate-muted hover:text-ink px-4 py-3.5 text-xs font-semibold transition-colors"
-          >
-            <span>How It Works ↓</span>
-          </a>
-        </div>
-
-        <p className="text-[11px] text-slate-muted font-medium">
-          Free forever · No app download required · Setup in under 60 seconds
-        </p>
-
-        {/* Visual Live Wishlist Preview (Self-Explanatory Showcase) */}
-        <div className="pt-6 sm:pt-10 max-w-4xl mx-auto text-left">
-          <div className="paper-tag rounded-3xl border border-parchment shadow-md overflow-hidden transition-all">
-            {/* Browser / Registry Header Chrome */}
-            <div className="border-b border-parchment px-4 sm:px-6 py-3.5 bg-parchment-light/60 dark:bg-[#14251D] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="flex items-center gap-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full bg-rose-400/80" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
-                </div>
-                <div className="px-3 py-1 rounded-full bg-white dark:bg-[#0E1A15] border border-parchment text-[11px] font-mono text-slate-muted flex items-center gap-1.5">
-                  <Lock className="w-3 h-3 text-spruce dark:text-[#8BBB93]" />
-                  <span className="text-ink font-semibold">wishlink.me/elena</span>
-                </div>
+      {/* Hero Editorial Split Section */}
+      <section className="coastal-grid-bg border-b border-parchment">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-16 sm:pb-20 space-y-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+            <div className="lg:col-span-8 space-y-5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-paper border border-parchment text-xs font-semibold text-ink shadow-2xs">
+                <span className="w-2 h-2 rounded-full bg-[#5F9B8C]" aria-hidden="true" />
+                <span>Private universal wishlist</span>
               </div>
 
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-spruce-light dark:bg-[#14261E] text-spruce dark:text-[#8BBB93] border border-spruce/30">
-                  <ShieldCheck className="w-3 h-3" />
-                  <span>Zero-Address Leak Active</span>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold text-ink tracking-tight leading-[1.06]">
+                One wishlist link from any store,{' '}
+                <span className="text-[#C84B06] dark:text-[#FF7D2D] italic">
+                  without posting your address.
                 </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-parchment-light dark:bg-[#162920] text-mocha dark:text-[#EAD9C4] border border-parchment">
-                  <span>3 of 6 Wishes Reserved</span>
-                </span>
-              </div>
+              </h1>
             </div>
 
-            {/* Profile Intro Inside Preview */}
-            <div className="p-5 sm:p-7 border-b border-parchment bg-white dark:bg-[#14251D] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-mocha text-cotton flex items-center justify-center font-serif font-bold text-lg shadow-xs border border-caramel/30 shrink-0">
-                  EV
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-serif font-bold text-base sm:text-lg text-ink">
-                      Elena&apos;s Birthday & Apartment Registry
-                    </h3>
-                    <Sparkles className="w-3.5 h-3.5 text-caramel" />
-                  </div>
-                  <p className="text-xs text-slate-muted">
-                    Curating gifts for my new flat. Choose anything below and Wishlink keeps our addresses confidential!
-                  </p>
-                </div>
+            <div className="lg:col-span-4 space-y-5">
+              <p className="text-sm sm:text-base text-slate-muted leading-relaxed">
+                Collect items from any website around the world. Friends reserve gifts without
+                signing up, duplicate purchases stay blocked, and you approve each delivery address
+                privately.
+              </p>
+
+              <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-2.5">
+                <Link
+                  href="/login"
+                  className="posh-button-primary inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-sm font-semibold cursor-pointer min-h-[46px]"
+                >
+                  <span>Claim Your Wishlink</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <a
+                  href="#how-it-works"
+                  className="inline-flex items-center justify-center px-5 py-3.5 rounded-2xl text-xs sm:text-sm font-semibold bg-surface-paper border border-parchment text-ink hover:border-[#5F9B8C] transition-colors min-h-[46px]"
+                >
+                  See Privacy Flow
+                </a>
               </div>
             </div>
+          </div>
 
-            {/* 3 Real Curated Sample Cards (Exemplifying the Design System Palettes) */}
-            <div className="p-5 sm:p-7 bg-cotton dark:bg-[#0E1A15] grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Item 1: Forest / Earth Palette 03 */}
-              <div className="paper-tag rounded-2xl p-4 flex flex-col justify-between space-y-3 border border-parchment hover:border-[#7E8C69] transition-all shadow-2xs">
-                <div className="space-y-2.5">
-                  <div className="aspect-4/3 rounded-xl overflow-hidden relative border border-parchment bg-parchment-light">
-                    <Image
-                      src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&q=80&w=600"
-                      alt="Ceramic Kettle"
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover"
-                    />
-                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F4F0E5] dark:bg-[#162720] text-[#1D3B2F] dark:text-[#A9B896] border border-[#C7B48A]/50 shadow-2xs flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#7E8C69]" />
-                      Home & Living
-                    </span>
-                  </div>
-
-                  <div>
-                    <h4 className="font-serif font-bold text-sm text-ink line-clamp-1">
-                      Matte Ceramic Pour-Over Kettle
-                    </h4>
-                    <p className="text-xs font-mono font-semibold text-caramel pt-0.5">
-                      $74.00 · atelier-ceramics.com
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-1">
-                  <span className="posh-button-primary w-full py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 shadow-2xs cursor-default">
-                    <Gift className="w-3.5 h-3.5" />
-                    <span>Reserve Gift</span>
-                  </span>
-                </div>
-              </div>
-
-              {/* Item 2: Coral / Sunset Palette 01 (Reserved state - demonstrates duplicate prevention) */}
-              <div className="paper-tag rounded-2xl p-4 flex flex-col justify-between space-y-3 border border-dashed border-parchment opacity-85 shadow-2xs">
-                <div className="space-y-2.5">
-                  <div className="aspect-4/3 rounded-xl overflow-hidden relative border border-parchment bg-parchment-light">
-                    <Image
-                      src="https://images.unsplash.com/photo-1587496679742-bad502958fbf?auto=format&fit=crop&q=80&w=600"
-                      alt="Artisan Honey Trio"
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover"
-                    />
-                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFF0BD]/90 dark:bg-[#3D221A] text-[#8C3A27] dark:text-[#FFAE9C] border border-[#FFD7A6] shadow-2xs flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#FF9A86]" />
-                      Lifestyle & Food
-                    </span>
-                    <div className="absolute inset-0 bg-ink/40 backdrop-blur-2xs flex items-center justify-center">
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white text-ink uppercase tracking-wider flex items-center gap-1 shadow-xs">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                        Reserved
-                      </span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <h4 className="font-serif font-bold text-sm text-ink line-clamp-1">
-                      Artisan Wildflower Honey Trio
-                    </h4>
-                    <p className="text-xs font-mono font-semibold text-slate-muted pt-0.5">
-                      $38.00 · honeyhouse.co
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-1">
-                  <div className="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-parchment-light/80 dark:bg-[#162920] text-slate-muted text-center cursor-default">
-                    Claimed by Sarah M.
-                  </div>
-                </div>
-              </div>
-
-              {/* Item 3: Deep Teal / Emerald Palette 04 */}
-              <div className="paper-tag rounded-2xl p-4 flex flex-col justify-between space-y-3 border border-parchment hover:border-[#29835F] transition-all shadow-2xs">
-                <div className="space-y-2.5">
-                  <div className="aspect-4/3 rounded-xl overflow-hidden relative border border-parchment bg-parchment-light">
-                    <Image
-                      src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&q=80&w=600"
-                      alt="Headphones"
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover"
-                    />
-                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F5F1] dark:bg-[#0E2526] text-[#0A4740] dark:text-[#8BBB93] border border-[#8BBB93]/40 shadow-2xs flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#29835F]" />
-                      Tech & Audio
-                    </span>
-                  </div>
-
-                  <div>
-                    <h4 className="font-serif font-bold text-sm text-ink line-clamp-1">
-                      Wireless Studio Headphones
-                    </h4>
-                    <p className="text-xs font-mono font-semibold text-caramel pt-0.5">
-                      $199.00 · store.apple.com
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-1">
-                  <span className="posh-button-primary w-full py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 shadow-2xs cursor-default">
-                    <Gift className="w-3.5 h-3.5" />
-                    <span>Reserve Gift</span>
-                  </span>
-                </div>
-              </div>
+          {/* Interactive Workflow Showcase — Direct Product Demonstration */}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+              <p className="text-xs font-semibold text-ink flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#FF7D2D]" aria-hidden="true" />
+                <span>Try the interactive Wishlink workflow right here:</span>
+              </p>
+              <p className="text-[11px] font-mono text-slate-muted">
+                No sign-up for friends &middot; Free for creators
+              </p>
             </div>
-
-            {/* Bottom Callout Explaining the Core Magic */}
-            <div className="p-4 px-5 bg-parchment-light/50 dark:bg-[#162920] border-t border-parchment flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-muted">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-spruce dark:text-[#8BBB93] shrink-0" />
-                <span>
-                  <strong>How the private delivery works:</strong> When a friend reserves a gift, you approve which shipping destination to unlock. Your real home address is never visible publicly.
-                </span>
-              </div>
-              <Link
-                href="/login"
-                className="text-caramel hover:text-mocha font-semibold shrink-0 inline-flex items-center gap-1"
-              >
-                <span>Try it now</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
+            <InteractiveFlowShowcase />
           </div>
         </div>
       </section>
 
-      {/* How it Works */}
-      <section id="how-it-works" className="py-16 sm:py-24 border-t border-parchment/60 bg-parchment-light/30 dark:bg-[#14251D]/40 scroll-mt-12">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-12">
-          <div className="text-center space-y-2 max-w-lg mx-auto">
-            <h2 className="text-xs font-bold text-caramel uppercase tracking-widest font-mono">
-              The Gifting Workflow
+      {/* Three Clear Capabilities */}
+      <section id="how-it-works" className="py-16 sm:py-20 bg-cotton scroll-mt-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+          <div className="max-w-2xl space-y-2">
+            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-ink tracking-tight">
+              Built for real-world gifting across borders and stores
             </h2>
-            <p className="text-2xl sm:text-3xl font-serif font-bold text-ink">
-              Three simple steps to mindful gifting.
+            <p className="text-sm text-slate-muted leading-relaxed">
+              Every part of Wishlink separates what your friends need to pick a gift from the
+              personal details you only want to share when shipping is confirmed.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {howItWorks.map((item) => (
-              <div
-                key={item.step}
-                className="paper-tag rounded-3xl p-6 sm:p-7 space-y-4 border border-parchment transition-all hover:border-caramel/40 hover:-translate-y-0.5 md-elevation-1 flex flex-col justify-between"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-serif font-bold text-3xl text-caramel/40">
-                      {item.step}
-                    </span>
-                    <span className="text-[10px] font-semibold text-caramel bg-caramel-light dark:bg-[#192C21] px-2.5 py-1 rounded-full border border-caramel/30">
-                      {item.highlight}
-                    </span>
-                  </div>
-                  <h3 className="font-serif font-bold text-lg text-ink">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-slate-muted leading-relaxed font-sans">
-                    {item.description}
-                  </p>
-                </div>
+            <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-3.5 border border-parchment">
+              <div className="w-10 h-10 rounded-xl bg-[#E8F3F0] dark:bg-[#173134] border border-[#5F9B8C]/40 flex items-center justify-center text-caramel">
+                <Globe2 className="w-5 h-5" />
               </div>
-            ))}
+              <h3 className="text-lg font-serif font-bold text-ink">Any store, any currency</h3>
+              <p className="text-xs sm:text-sm text-slate-muted leading-relaxed">
+                Paste links from global marketplaces or small local shops in USD, EUR, GBP, BDT,
+                INR, JPY, and more. Edit titles or images manually anytime.
+              </p>
+            </div>
+
+            <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-3.5 border border-parchment">
+              <div className="w-10 h-10 rounded-xl bg-[#FFF8DF] dark:bg-[#2B2718] border border-[#FAC846]/60 flex items-center justify-center text-[#233C4B] dark:text-[#FAC846]">
+                <Lock className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-serif font-bold text-ink">Per-request address vault</h3>
+              <p className="text-xs sm:text-sm text-slate-muted leading-relaxed">
+                Addresses are protected by PostgreSQL Row-Level Security and 2FA assurance. Only
+                you decide which gifter receives a shipping ticket—and you can revoke access later.
+              </p>
+            </div>
+
+            <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-3.5 border border-parchment">
+              <div className="w-10 h-10 rounded-xl bg-[#FFF1E6] dark:bg-[#352116] border border-[#FF7D2D]/45 flex items-center justify-center text-ribbon">
+                <EyeOff className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-serif font-bold text-ink">Zero duplicates or spoilers</h3>
+              <p className="text-xs sm:text-sm text-slate-muted leading-relaxed">
+                Reservations lock atomically so two friends never buy the same item. Switch on
+                Spoiler Mode if you want gift selections hidden until celebration day.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Store Compatibility Strip */}
-      <section className="py-12 border-t border-parchment/60 bg-cotton">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-6 text-center">
-          <p className="text-xs font-bold text-slate-muted uppercase tracking-wider font-mono">
-            Works with any online store worldwide
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-            {supportedStores.map((store) => (
-              <div
-                key={store.name}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full paper-tag border border-parchment shadow-2xs text-xs font-semibold text-ink hover:border-caramel/50 transition-all"
-              >
-                <ShoppingBag className="w-3.5 h-3.5 text-caramel" />
-                <span>{store.name}</span>
-                <span className="text-[10px] text-slate-muted font-normal">({store.category})</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Product Comparison Section (Why Wishlink vs Old Registries) */}
-      <section className="py-16 sm:py-24 border-t border-parchment/60 bg-parchment-light/30 dark:bg-[#14251D]/40">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-10">
-          <div className="text-center space-y-2 max-w-xl mx-auto">
-            <h2 className="text-xs font-bold text-caramel uppercase tracking-widest font-mono">
-              Comparison
+      {/* Comparison Table */}
+      <section className="py-16 sm:py-20 border-t border-parchment bg-parchment-light/50">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-8">
+          <div className="space-y-2 max-w-2xl">
+            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-ink tracking-tight">
+              Why Wishlink instead of an ordinary registry link
             </h2>
-            <p className="text-2xl sm:text-3xl font-serif font-bold text-ink">
-              Why traditional registries fail modern privacy.
+            <p className="text-sm text-slate-muted">
+              Store registries prioritize checkout lock-in. Wishlink puts recipient safety first.
             </p>
           </div>
 
-          <div className="paper-tag rounded-3xl border border-parchment shadow-xs overflow-hidden">
-            <div className="grid grid-cols-1 md:grid-cols-3 border-b border-parchment bg-parchment-light/60 dark:bg-[#14251D] text-xs font-semibold text-slate-muted p-4">
-              <div>Feature</div>
-              <div className="text-rose-600 dark:text-rose-400">Traditional Registries (Amazon, Zola)</div>
-              <div className="text-spruce dark:text-[#8BBB93]">Wishlink Guarantee</div>
+          <div className="paper-tag rounded-3xl border border-parchment overflow-hidden">
+            <div className="hidden md:grid grid-cols-12 border-b border-parchment bg-parchment-light px-6 py-3.5 text-xs font-semibold text-slate-muted">
+              <div className="col-span-3">Capability</div>
+              <div className="col-span-4 text-ribbon">Typical Store Registry</div>
+              <div className="col-span-5 text-spruce">Wishlink</div>
             </div>
 
             <div className="divide-y divide-parchment">
-              {comparisonRows.map((row, idx) => (
-                <div key={idx} className="grid grid-cols-1 md:grid-cols-3 p-4 sm:p-5 gap-2 text-xs">
-                  <div className="font-semibold text-ink font-serif text-sm">
+              {comparisonRows.map((row) => (
+                <div
+                  key={row.feature}
+                  className="grid grid-cols-1 md:grid-cols-12 px-5 sm:px-6 py-4 sm:py-5 gap-3 text-xs items-start"
+                >
+                  <div className="md:col-span-3 font-serif font-bold text-sm text-ink">
                     {row.feature}
                   </div>
-                  <div className="text-slate-muted flex items-start gap-1.5">
-                    <X className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                  <div className="md:col-span-4 text-slate-muted flex items-start gap-2 leading-relaxed">
+                    <X className="w-4 h-4 text-ribbon shrink-0 mt-0.5" />
                     <span>{row.traditional}</span>
                   </div>
-                  <div className="text-ink flex items-start gap-1.5 font-medium">
-                    <Check className="w-4 h-4 text-spruce dark:text-[#8BBB93] shrink-0 mt-0.5" />
+                  <div className="md:col-span-5 text-ink font-medium flex items-start gap-2 leading-relaxed">
+                    <Check className="w-4 h-4 text-spruce shrink-0 mt-0.5" />
                     <span>{row.wishlink}</span>
                   </div>
                 </div>
@@ -500,77 +277,86 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Frequently Asked Questions */}
-      <section className="py-16 sm:py-24 border-t border-parchment/60 bg-cotton">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-10">
-          <div className="text-center space-y-2">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-caramel font-mono uppercase tracking-widest">
-              <HelpCircle className="w-3.5 h-3.5" />
-              <span>Questions & Answers</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-ink">
-              Everything you need to know
+      {/* Interactive FAQ Accordion */}
+      <section className="py-16 sm:py-20 border-t border-parchment bg-cotton">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-8">
+          <div className="space-y-2">
+            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-ink tracking-tight">
+              Common questions
             </h2>
+            <p className="text-sm text-slate-muted">
+              Clear answers about shipping privacy, reservations, and stores.
+            </p>
           </div>
 
-          <div className="space-y-4">
-            {faqs.map((faq, idx) => (
-              <div
-                key={idx}
-                className="paper-tag rounded-2xl p-5 sm:p-6 border border-parchment space-y-2 md-elevation-1"
+          <div className="space-y-3">
+            {faqs.map((faq) => (
+              <details
+                key={faq.question}
+                className="group paper-tag rounded-2xl border border-parchment overflow-hidden"
               >
-                <h3 className="font-serif font-bold text-base text-ink leading-snug">
-                  {faq.question}
-                </h3>
-                <p className="text-xs text-slate-muted leading-relaxed">
+                <summary className="flex items-center justify-between gap-4 p-5 cursor-pointer list-none font-serif font-bold text-sm sm:text-base text-ink select-none">
+                  <span>{faq.question}</span>
+                  <ChevronDown className="w-4 h-4 text-caramel shrink-0 transition-transform duration-200 group-open:rotate-180" />
+                </summary>
+                <div className="px-5 pb-5 pt-0 text-xs sm:text-sm text-slate-muted leading-relaxed border-t border-parchment/50 mt-0 pt-3">
                   {faq.answer}
-                </p>
-              </div>
+                </div>
+              </details>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Final Callout Banner */}
-      <section className="py-16 px-4">
-        <div className="max-w-3xl mx-auto paper-tag rounded-3xl p-8 sm:p-12 text-center space-y-6 relative overflow-hidden border border-parchment shadow-sm">
-          <div className="space-y-2 relative z-10">
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-ink">
-              Ready to start your private wishlist?
+      {/* Closing CTA Card */}
+      <section className="py-16 px-4 border-t border-parchment bg-parchment-light/40">
+        <div className="max-w-4xl mx-auto paper-tag rounded-3xl p-8 sm:p-12 border border-parchment flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-spruce-light border border-spruce/30 text-[11px] font-semibold text-spruce">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Ready in under 60 seconds</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-ink tracking-tight">
+              Create your private Wishlink today.
             </h2>
-            <p className="text-sm text-slate-muted max-w-md mx-auto">
-              Claim your unique handle in seconds. Add products from anywhere on the web with complete privacy.
+            <p className="text-xs sm:text-sm text-slate-muted leading-relaxed">
+              Reserve your permanent handle, add wishes from any store, and keep your residential
+              address under your control.
             </p>
           </div>
 
-          <div className="pt-2 relative z-10 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link
-              href="/login"
-              className="w-full sm:w-auto posh-button-primary inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-sm font-semibold cursor-pointer shadow-xs min-h-[46px]"
-            >
-              <span>Claim Your Wishlink Now</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
+          <Link
+            href="/login"
+            className="posh-button-rose inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-sm font-semibold cursor-pointer shrink-0 min-h-[48px]"
+          >
+            <span>Get Started Free</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-parchment py-10 text-xs text-slate-muted bg-cotton dark:bg-[#0A1410]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <footer className="border-t border-parchment py-9 text-xs text-slate-muted bg-surface-paper">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <Gift className="w-4 h-4 text-ribbon" />
+            <Gift className="w-4 h-4 text-[#FF7D2D]" />
             <span className="font-serif font-bold text-ink">Wishlink</span>
-            <span>— The privacy-first universal registry</span>
+            <span>Private universal wishlist & gift coordination</span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
-            <Link href="/about" className="hover:text-ink transition-colors">About</Link>
-            <Link href="/demo" className="hover:text-ink transition-colors">Sandbox Demo</Link>
-            <Link href="/privacy" className="hover:text-ink transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-ink transition-colors">Terms of Service</Link>
-            <a href="mailto:support@wishlink.me" className="hover:text-ink transition-colors">Contact Support</a>
-            <Link href="/login" className="hover:text-ink transition-colors">Sign In</Link>
+          <div className="flex flex-wrap items-center justify-center gap-5">
+            <Link href="/about" className="hover:text-ink transition-colors">
+              About
+            </Link>
+            <Link href="/privacy" className="hover:text-ink transition-colors">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-ink transition-colors">
+              Terms
+            </Link>
+            <Link href="/login" className="hover:text-ink transition-colors font-semibold text-ink">
+              Sign In
+            </Link>
           </div>
         </div>
       </footer>

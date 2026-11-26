@@ -112,37 +112,37 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-cotton flex flex-col justify-between items-center px-4 py-8 sm:py-12 relative overflow-hidden transition-colors">
-      {/* Subtle luxury ambient glow */}
-      <div 
-        aria-hidden="true" 
-        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[360px] bg-gradient-to-b from-blush/30 dark:from-blush/10 via-parchment/20 to-transparent blur-3xl opacity-70" 
+    <main className="min-h-screen bg-cotton flex flex-col justify-between items-center px-4 py-8 sm:py-12 relative overflow-hidden transition-colors selection:bg-blush/40 selection:text-ink">
+      {/* Subtle coastal ambient glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[360px] bg-gradient-to-b from-blush/20 dark:from-blush/10 via-parchment/20 to-transparent blur-3xl opacity-70"
       />
 
       {/* Top Header / Back Link & Theme Toggle */}
       <header className="w-full max-w-md flex items-center justify-between z-10">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-3 py-2 rounded-full hover:bg-parchment-light/80 border border-transparent hover:border-parchment min-h-[40px]"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-3 py-2 rounded-full hover:bg-parchment-light border border-transparent hover:border-parchment min-h-[40px]"
         >
           <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
           <span>Return to Wishlink</span>
         </Link>
-        
+
         <ThemeToggle />
       </header>
 
       {/* Main Auth Container */}
       <div className="w-full max-w-md my-auto py-6 z-10">
         <div className="paper-tag rounded-3xl p-6 sm:p-9 space-y-7 relative border border-parchment md-elevation-2">
-          
-          {/* Bespoke Crest & Emblem */}
+
+          {/* Crest & Emblem */}
           <div className="text-center space-y-3">
             <div className="inline-flex relative">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-mocha to-ink text-cotton flex items-center justify-center mx-auto shadow-md border border-caramel/30">
-                <Gift className="w-7 h-7 text-blush stroke-[2]" />
+              <div className="w-14 h-14 rounded-2xl bg-[#233C4B] text-[#FAC846] flex items-center justify-center mx-auto shadow-md border border-caramel/30">
+                <Gift className="w-7 h-7 stroke-[2]" />
               </div>
-              <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-caramel text-white flex items-center justify-center shadow-xs border border-white">
+              <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#FF7D2D] text-[#142530] flex items-center justify-center shadow-xs border border-surface-paper">
                 <Sparkles className="w-2.5 h-2.5" />
               </div>
             </div>
@@ -153,17 +153,17 @@ export default function LoginPage() {
               </h1>
               <p className="text-xs text-slate-muted leading-relaxed max-w-xs mx-auto">
                 {activeTab === 'signin'
-                  ? 'Access your bespoke private registry and gift management dashboard.'
-                  : 'Claim your exclusive handle and curate wishlist items from any store worldwide.'}
+                  ? 'Access your private wishlist registry and gift approval dashboard.'
+                  : 'Claim your unique handle and curate wishlist items from any store worldwide.'}
               </p>
             </div>
           </div>
 
           {/* Segmented Auth Selector */}
-          <div 
-            role="tablist" 
+          <div
+            role="tablist"
             aria-label="Authentication Options"
-            className="grid grid-cols-2 p-1 rounded-2xl bg-parchment-light/70 dark:bg-[#14251D] border border-parchment text-xs font-semibold"
+            className="grid grid-cols-2 p-1 rounded-2xl bg-parchment-light border border-parchment text-xs font-semibold"
           >
             <button
               type="button"
@@ -172,7 +172,7 @@ export default function LoginPage() {
               onClick={() => { setActiveTab('signin'); setErrorMsg(null); setEmailSent(false) }}
               className={`py-2 px-3 rounded-xl transition-all cursor-pointer text-center min-h-[40px] ${
                 activeTab === 'signin'
-                  ? 'bg-white dark:bg-[#1B3227] text-ink shadow-xs font-bold border border-parchment/60'
+                  ? 'bg-surface-paper text-ink shadow-xs font-bold border border-parchment'
                   : 'text-slate-muted hover:text-ink'
               }`}
             >
@@ -185,7 +185,7 @@ export default function LoginPage() {
               onClick={() => { setActiveTab('signup'); setErrorMsg(null); setEmailSent(false) }}
               className={`py-2 px-3 rounded-xl transition-all cursor-pointer text-center min-h-[40px] ${
                 activeTab === 'signup'
-                  ? 'bg-white dark:bg-[#1B3227] text-ink shadow-xs font-bold border border-parchment/60'
+                  ? 'bg-surface-paper text-ink shadow-xs font-bold border border-parchment'
                   : 'text-slate-muted hover:text-ink'
               }`}
             >
@@ -205,8 +205,8 @@ export default function LoginPage() {
 
           {/* Email Magic Link Sent Feedback */}
           {emailSent ? (
-            <div className="p-5 rounded-2xl bg-spruce-light dark:bg-[#14261E] border border-spruce/30 text-center space-y-3 animate-in fade-in">
-              <div className="w-10 h-10 rounded-full bg-spruce text-white flex items-center justify-center mx-auto">
+            <div className="p-5 rounded-2xl bg-spruce-light border border-spruce/30 text-center space-y-3 animate-in fade-in">
+              <div className="w-10 h-10 rounded-full bg-spruce text-cotton flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-5 h-5" />
               </div>
               <div className="space-y-1">
@@ -220,7 +220,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setEmailSent(false)}
-                className="text-xs font-semibold text-caramel hover:text-mocha underline pt-1 cursor-pointer"
+                className="text-xs font-semibold text-caramel hover:text-ink underline pt-1 cursor-pointer"
               >
                 Use another method or re-enter email
               </button>
@@ -233,9 +233,9 @@ export default function LoginPage() {
                 onClick={handlePasskeyLogin}
                 disabled={loadingGoogle || loadingPasskey || loadingEmail}
                 type="button"
-                className="posh-button-primary w-full flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl text-sm font-semibold active:scale-98 disabled:opacity-50 cursor-pointer border border-mocha/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel min-h-[48px] shadow-sm"
+                className="posh-button-primary w-full flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl text-sm font-semibold active:scale-98 disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel min-h-[48px] shadow-sm"
               >
-                <Fingerprint className="w-5 h-5 text-blush stroke-[2.2]" />
+                <Fingerprint className="w-5 h-5 text-[#FAC846] dark:text-[#101D25] stroke-[2.2]" />
                 <span>
                   {loadingPasskey ? 'Waiting for Authenticator...' : 'Sign in with Passkey / Biometrics'}
                 </span>
@@ -246,7 +246,7 @@ export default function LoginPage() {
                 onClick={handleGoogleLogin}
                 disabled={loadingGoogle || loadingPasskey || loadingEmail}
                 type="button"
-                className="w-full flex items-center justify-center gap-3 bg-white dark:bg-[#14251D] border border-parchment hover:border-caramel/50 text-ink px-5 py-3.5 rounded-2xl text-sm font-semibold hover:bg-parchment-light/40 dark:hover:bg-[#1B3227] disabled:opacity-50 transition-all md-elevation-1 cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel min-h-[48px]"
+                className="w-full flex items-center justify-center gap-3 bg-surface-paper border border-parchment hover:border-caramel text-ink px-5 py-3.5 rounded-2xl text-sm font-semibold hover:bg-parchment-light disabled:opacity-50 transition-all md-elevation-1 cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel min-h-[48px]"
               >
                 <svg width="18" height="18" viewBox="0 0 48 48" className="shrink-0" aria-hidden="true">
                   <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.5 6.1 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z" />
@@ -255,16 +255,16 @@ export default function LoginPage() {
                   <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.3 5.7l6.5 5.4C40.9 36.6 44 30.9 44 24c0-1.3-.1-2.7-.4-3.5z" />
                 </svg>
                 <span>
-                  {loadingGoogle 
-                    ? 'Connecting with Google...' 
+                  {loadingGoogle
+                    ? 'Connecting with Google...'
                     : activeTab === 'signin' ? 'Continue with Google' : 'Sign Up with Google'}
                 </span>
               </button>
 
-              {/* Elegant Divider */}
+              {/* Divider */}
               <div className="relative py-1.5 flex items-center justify-center">
                 <div className="w-full border-t border-parchment" />
-                <span className="bg-white dark:bg-[#14251D] px-3 text-[10px] font-semibold text-caramel uppercase tracking-widest font-mono">
+                <span className="bg-surface-paper px-3 text-[10px] font-semibold text-caramel uppercase tracking-widest font-mono">
                   or sign in with email link
                 </span>
               </div>
@@ -280,14 +280,14 @@ export default function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     disabled={loadingEmail || loadingGoogle || loadingPasskey}
-                    className="w-full pl-10 pr-4 py-3 bg-white dark:bg-[#14251D] border border-parchment rounded-2xl text-xs sm:text-sm text-ink placeholder:text-slate-muted/60 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel min-h-[44px]"
+                    className="w-full pl-10 pr-4 py-3 bg-surface-paper border border-parchment rounded-2xl text-xs sm:text-sm text-ink placeholder:text-slate-muted/60 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel min-h-[44px]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={loadingEmail || !email.trim()}
-                  className="w-full flex items-center justify-center gap-2 bg-parchment-light hover:bg-parchment dark:bg-[#162920] dark:hover:bg-[#1B3227] text-ink border border-parchment px-4 py-2.5 rounded-2xl text-xs font-semibold transition-all disabled:opacity-50 cursor-pointer min-h-[42px]"
+                  className="w-full flex items-center justify-center gap-2 bg-parchment-light hover:bg-parchment text-ink border border-parchment px-4 py-2.5 rounded-2xl text-xs font-semibold transition-all disabled:opacity-50 cursor-pointer min-h-[42px]"
                 >
                   {loadingEmail ? (
                     <Loader2 className="w-4 h-4 animate-spin text-caramel" />
@@ -320,7 +320,7 @@ export default function LoginPage() {
 
       {/* Footer Branding */}
       <footer className="w-full max-w-md text-center py-4 text-[11px] text-slate-muted">
-        <span>Wishlink &middot; Bespoke Private Registry</span>
+        <span>Wishlink &middot; Privacy-First Universal Registry</span>
       </footer>
     </main>
   )

@@ -117,7 +117,7 @@ export default function OnboardingForm({ userId, petName }: { userId: string, pe
         <label htmlFor="username" className="block text-xs font-serif font-bold text-ink mb-1.5">
           Your Wishlink URL
         </label>
-        <div className="relative flex items-center rounded-2xl border border-parchment bg-white dark:bg-[#14251D] overflow-hidden shadow-2xs focus-within:border-caramel focus-within:ring-1 focus-within:ring-caramel transition-colors">
+        <div className="relative flex items-center rounded-2xl border border-parchment bg-surface-paper overflow-hidden shadow-2xs focus-within:border-caramel focus-within:ring-1 focus-within:ring-caramel transition-colors">
           <span className="pl-3.5 pr-1 text-xs font-semibold text-slate-muted select-none">
             wishlink.me/
           </span>
@@ -136,13 +136,13 @@ export default function OnboardingForm({ userId, petName }: { userId: string, pe
           <div className="pr-3.5 flex items-center">
             {isChecking && <Loader2 className="w-4 h-4 animate-spin text-caramel" />}
             {!isChecking && isAvailable === true && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-spruce dark:text-[#8BBB93] bg-spruce-light dark:bg-[#14261E] px-2.5 py-0.5 rounded-full border border-spruce/30">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-spruce bg-spruce-light px-2.5 py-0.5 rounded-full border border-spruce/30">
                 <Check className="w-3 h-3 stroke-[2.5]" />
                 Available
               </span>
             )}
             {!isChecking && isAvailable === false && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-ribbon dark:text-[#E8838E] bg-ribbon-light dark:bg-[#2A1719] px-2.5 py-0.5 rounded-full border border-ribbon/30">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-ribbon bg-ribbon-light px-2.5 py-0.5 rounded-full border border-ribbon/30">
                 <X className="w-3 h-3 stroke-[2.5]" />
                 Taken
               </span>
@@ -168,7 +168,7 @@ export default function OnboardingForm({ userId, petName }: { userId: string, pe
                 key={suggestion}
                 type="button"
                 onClick={() => setUsername(suggestion)}
-                className="px-3 py-1 text-xs font-semibold bg-parchment-light border border-parchment hover:border-caramel/40 text-ink rounded-full transition-all cursor-pointer shadow-2xs"
+                className="px-3 py-1 text-xs font-semibold bg-parchment-light border border-parchment hover:border-caramel text-ink rounded-full transition-all cursor-pointer shadow-2xs"
               >
                 @{suggestion}
               </button>

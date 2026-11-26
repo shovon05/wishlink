@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import ThemeToggle from '@/components/ThemeToggle'
@@ -38,7 +38,7 @@ const INITIAL_DEMO_ITEMS: DemoItem[] = [
     price: '$68.00',
     currency: 'USD',
     category: 'Lifestyle & Food',
-    paletteName: 'Palette 01 — Coral / Sunset',
+    paletteName: 'Palette 01 · Crusta Tangerine',
     imageUrl: 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&q=80&w=800',
     productUrl: 'https://shop.ceramiclab.com/artisan-kettle',
     status: 'available',
@@ -49,7 +49,7 @@ const INITIAL_DEMO_ITEMS: DemoItem[] = [
     price: '$85.00',
     currency: 'USD',
     category: 'Beauty & Wellness',
-    paletteName: 'Palette 02 — Blush / Rose',
+    paletteName: 'Palette 02 · Bright Sun',
     imageUrl: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&q=80&w=800',
     productUrl: 'https://apothecary.co/silk-mask-set',
     status: 'available',
@@ -60,7 +60,7 @@ const INITIAL_DEMO_ITEMS: DemoItem[] = [
     price: '$175.00',
     currency: 'USD',
     category: 'Home & Kitchen',
-    paletteName: 'Palette 03 — Forest / Earth',
+    paletteName: 'Palette 03 · Olivine Sage',
     imageUrl: 'https://images.unsplash.com/photo-1590794056226-79ef3a8147e1?auto=format&fit=crop&q=80&w=800',
     productUrl: 'https://linencompany.com/dutch-oven',
     status: 'available',
@@ -71,7 +71,7 @@ const INITIAL_DEMO_ITEMS: DemoItem[] = [
     price: '$249.00',
     currency: 'USD',
     category: 'Tech & Audio',
-    paletteName: 'Palette 04 — Deep Teal / Emerald',
+    paletteName: 'Palette 04 · Patina Teal',
     imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&q=80&w=800',
     productUrl: 'https://soundcraft.fm/wireless-studio-phones',
     status: 'reserved',
@@ -89,6 +89,17 @@ export default function DemoProfilePage() {
   const [copiedLink, setCopiedLink] = useState(false)
 
   const availableCount = items.filter((i) => i.status === 'available').length
+
+  useEffect(() => {
+    if (!activeModalItem) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveModalItem(null)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [activeModalItem])
 
   const filteredItems = items.filter((item) => {
     if (selectedFilter === 'all') return true
@@ -114,21 +125,21 @@ export default function DemoProfilePage() {
   }
 
   return (
-    <main className="min-h-screen bg-cotton pb-20 selection:bg-blush/50 selection:text-ink transition-colors">
+    <main className="min-h-screen bg-cotton pb-20 selection:bg-blush/40 selection:text-ink transition-colors">
       {/* Sandbox Disclaimer Banner */}
-      <div className="bg-mocha text-cotton py-2.5 px-4 text-xs border-b border-caramel/30">
+      <div className="bg-[#233C4B] text-[#F6F8F7] py-2.5 px-4 text-xs border-b border-[#5F9B8C]/30">
         <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-left">
-            <span className="bg-blush/30 text-blush text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider border border-blush/40 shrink-0">
+            <span className="badge-sun text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shrink-0">
               Sandbox Environment
             </span>
-            <span className="leading-snug">
+            <span className="leading-snug text-[#DDE6E8]">
               Interactive Design System Sandbox with sample data. No real customer data or live credentials are used.
             </span>
           </div>
           <Link
             href="/login"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-cotton hover:text-white underline underline-offset-2 shrink-0"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#FAC846] hover:text-white underline underline-offset-2 shrink-0"
           >
             <span>Create Production Registry</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -141,7 +152,7 @@ export default function DemoProfilePage() {
         <div className="flex items-center justify-between pb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-parchment-light/80 border border-transparent hover:border-parchment"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-parchment-light border border-transparent hover:border-parchment"
           >
             <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
             <span>Return to Wishlink</span>
@@ -157,7 +168,7 @@ export default function DemoProfilePage() {
 
         {/* Profile Registry Header */}
         <header className="paper-tag rounded-3xl p-6 sm:p-8 mb-8 text-center sm:text-left flex flex-col sm:flex-row items-center sm:items-start gap-6 relative overflow-hidden border border-parchment shadow-xs">
-          <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-parchment-light dark:bg-[#14251D] border border-parchment shrink-0 shadow-xs">
+          <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-parchment-light border border-parchment shrink-0 shadow-xs">
             <Image
               src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400"
               alt="Maya Chen"
@@ -170,14 +181,14 @@ export default function DemoProfilePage() {
           <div className="flex-1 space-y-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-caramel-light dark:bg-[#192C21] text-caramel border border-caramel/30 mb-1">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-caramel-light text-caramel border border-caramel/30 mb-1">
                   <Sparkles className="w-3 h-3 text-caramel" />
                   <span>Interactive Sample Profile</span>
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-serif font-bold text-ink tracking-tight">
                   Maya Chen&apos;s Registry
                 </h1>
-                <p className="text-sm text-slate-muted mt-0.5">@maya &middot; Housewarming & Celebration</p>
+                <p className="text-sm text-slate-muted mt-0.5">@maya &middot; Housewarming &amp; Celebration</p>
               </div>
 
               <Link
@@ -190,11 +201,11 @@ export default function DemoProfilePage() {
             </div>
 
             <div className="pt-2 flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-xs text-slate-muted">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-parchment-light dark:bg-[#162920] border border-parchment text-ink font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-parchment-light border border-parchment text-ink font-semibold">
                 <Gift className="w-3.5 h-3.5 text-ribbon" />
                 {availableCount} {availableCount === 1 ? 'wish available' : 'wishes available'}
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-spruce-light dark:bg-[#14261E] border border-spruce/30 text-spruce dark:text-[#8BBB93] font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-spruce-light border border-spruce/30 text-spruce font-semibold">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 Zero-leak delivery address protection
               </span>
@@ -207,10 +218,10 @@ export default function DemoProfilePage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span className="text-xs font-serif font-bold text-ink flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 text-caramel" />
-              <span>Category Design System & Reference Palettes</span>
+              <span>Category Design System &amp; Reference Palettes</span>
             </span>
             <span className="text-[11px] text-slate-muted font-mono">
-              All 4 palettes adapt to Light and Dark mode
+              All 4 palettes adapt to Day and Night mode
             </span>
           </div>
 
@@ -219,10 +230,10 @@ export default function DemoProfilePage() {
             <button
               type="button"
               onClick={() => setSelectedFilter('all')}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border shrink-0 ${
                 selectedFilter === 'all'
                   ? 'bg-mocha text-cotton border-mocha shadow-2xs'
-                  : 'bg-white dark:bg-[#14251D] text-slate-muted hover:text-ink border-parchment'
+                  : 'bg-surface-paper text-slate-muted hover:text-ink border-parchment'
               }`}
             >
               All 4 Palettes ({items.length})
@@ -239,7 +250,7 @@ export default function DemoProfilePage() {
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer border shrink-0 ${
                     isSelected
                       ? `${theme.badgeClass} ring-2 ring-caramel/40 font-semibold shadow-2xs`
-                      : 'bg-white dark:bg-[#14251D] text-slate-muted hover:text-ink border-parchment'
+                      : 'bg-surface-paper text-slate-muted hover:text-ink border-parchment'
                   }`}
                 >
                   <span className={`w-2 h-2 rounded-full ${theme.dotClass}`} />
@@ -271,12 +282,12 @@ export default function DemoProfilePage() {
                   key={item.id}
                   className={`paper-tag rounded-3xl overflow-hidden flex flex-col border border-parchment md-elevation-1 transition-all ${
                     isReserved
-                      ? 'opacity-70 grayscale-[25%] border-dashed'
+                      ? 'opacity-75 grayscale-[25%] border-dashed'
                       : `${categoryTheme.borderAccentClass} hover:md-elevation-2`
                   }`}
                 >
                   {/* Item Image */}
-                  <div className="relative aspect-video w-full bg-parchment-light dark:bg-[#14251D] overflow-hidden">
+                  <div className="relative aspect-video w-full bg-parchment-light overflow-hidden">
                     <Image
                       src={item.imageUrl}
                       alt={item.title}
@@ -292,12 +303,12 @@ export default function DemoProfilePage() {
                         <span>{item.category}</span>
                       </span>
 
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white/95 dark:bg-[#14251D]/90 text-slate-muted border border-parchment shadow-xs">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-surface-paper/95 text-slate-muted border border-parchment shadow-xs">
                         {item.paletteName}
                       </span>
 
                       {isReserved && (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-mocha text-cotton shadow-xs flex items-center gap-1">
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold badge-sun shadow-xs flex items-center gap-1">
                           <CheckCircle2 className="w-3 h-3" />
                           <span>Reserved in Sandbox</span>
                         </span>
@@ -330,7 +341,7 @@ export default function DemoProfilePage() {
                         <button
                           disabled
                           type="button"
-                          className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-parchment-light dark:bg-[#162920] text-slate-muted cursor-not-allowed text-center"
+                          className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-parchment-light text-slate-muted cursor-not-allowed text-center"
                         >
                           Claimed in Sandbox
                         </button>
@@ -355,11 +366,17 @@ export default function DemoProfilePage() {
 
       {/* Reservation Simulation Modal */}
       {activeModalItem && (
-        <div className="fixed inset-0 z-50 bg-ink/60 dark:bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div
+          className="fixed inset-0 z-50 bg-ink/60 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setActiveModalItem(null)
+          }}
+        >
           <div className="paper-tag rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 border border-parchment shadow-xl relative animate-in fade-in zoom-in-95 duration-200">
             <button
+              type="button"
               onClick={() => setActiveModalItem(null)}
-              className="absolute top-5 right-5 text-slate-muted hover:text-ink cursor-pointer p-1 rounded-lg hover:bg-parchment-light dark:hover:bg-[#1B3227]"
+              className="absolute top-5 right-5 text-slate-muted hover:text-ink cursor-pointer p-1 rounded-lg hover:bg-parchment-light"
               aria-label="Close"
             >
               <X className="w-4 h-4" />
@@ -368,7 +385,7 @@ export default function DemoProfilePage() {
             {!reservedSuccess ? (
               <form onSubmit={handleConfirmReservation} className="space-y-4">
                 <div className="space-y-1">
-                  <span className="text-[11px] font-semibold text-caramel bg-caramel-light dark:bg-[#192C21] border border-caramel/30 px-2.5 py-0.5 rounded-full uppercase tracking-wider inline-block">
+                  <span className="text-[11px] font-semibold text-caramel bg-caramel-light border border-caramel/30 px-2.5 py-0.5 rounded-full uppercase tracking-wider inline-block">
                     Sandbox Interactive Reservation
                   </span>
                   <h3 className="text-xl font-serif font-bold text-ink">
@@ -379,7 +396,7 @@ export default function DemoProfilePage() {
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-parchment-light/60 dark:bg-[#14251D] border border-parchment space-y-2">
+                <div className="p-3.5 rounded-2xl bg-parchment-light border border-parchment space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-ink">Item Price:</span>
                     <span className="tabular-nums font-semibold text-ink">{activeModalItem.price}</span>
@@ -398,7 +415,7 @@ export default function DemoProfilePage() {
                         type="button"
                         onClick={() => setIsAnonymous(true)}
                         className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
-                          isAnonymous ? 'bg-mocha text-cotton' : 'bg-parchment dark:bg-[#162920] text-slate-muted'
+                          isAnonymous ? 'bg-mocha text-cotton' : 'bg-parchment-light text-slate-muted'
                         }`}
                       >
                         Anonymous
@@ -407,7 +424,7 @@ export default function DemoProfilePage() {
                         type="button"
                         onClick={() => setIsAnonymous(false)}
                         className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
-                          !isAnonymous ? 'bg-mocha text-cotton' : 'bg-parchment dark:bg-[#162920] text-slate-muted'
+                          !isAnonymous ? 'bg-mocha text-cotton' : 'bg-parchment-light text-slate-muted'
                         }`}
                       >
                         Include Name
@@ -421,7 +438,7 @@ export default function DemoProfilePage() {
                       placeholder="Your name or note (e.g., Alex & Sam)"
                       value={contactNote}
                       onChange={(e) => setContactNote(e.target.value)}
-                      className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink focus:outline-none focus:border-caramel"
+                      className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel"
                     />
                   )}
                 </div>
@@ -444,7 +461,7 @@ export default function DemoProfilePage() {
               </form>
             ) : (
               <div className="text-center py-2 space-y-4">
-                <div className="w-12 h-12 bg-spruce-light dark:bg-[#14261E] text-spruce dark:text-[#8BBB93] rounded-2xl flex items-center justify-center mx-auto border border-spruce/20">
+                <div className="w-12 h-12 bg-spruce-light text-spruce rounded-2xl flex items-center justify-center mx-auto border border-spruce/30">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
 
@@ -457,7 +474,7 @@ export default function DemoProfilePage() {
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-parchment-light/60 dark:bg-[#14251D] border border-parchment text-left space-y-2">
+                <div className="p-3.5 rounded-2xl bg-parchment-light border border-parchment text-left space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-ink">Simulated Tracker URL:</span>
                     <button
@@ -466,13 +483,13 @@ export default function DemoProfilePage() {
                         setCopiedLink(true)
                         setTimeout(() => setCopiedLink(false), 2000)
                       }}
-                      className="inline-flex items-center gap-1 text-[11px] text-caramel hover:text-mocha cursor-pointer font-semibold"
+                      className="inline-flex items-center gap-1 text-[11px] text-caramel hover:text-ink cursor-pointer font-semibold"
                     >
                       {copiedLink ? <Check className="w-3 h-3 text-spruce" /> : <Copy className="w-3 h-3" />}
                       <span>{copiedLink ? 'Copied' : 'Copy'}</span>
                     </button>
                   </div>
-                  <div className="font-mono text-[11px] text-slate-muted truncate bg-white dark:bg-[#0E1A15] px-2.5 py-1.5 rounded-lg border border-parchment">
+                  <div className="font-mono text-[11px] text-slate-muted truncate bg-surface-paper px-2.5 py-1.5 rounded-lg border border-parchment">
                     https://wishlink.me/reservations/demo#token={simulatedToken}
                   </div>
                 </div>
@@ -487,7 +504,7 @@ export default function DemoProfilePage() {
                   </button>
                   <Link
                     href="/login"
-                    className="w-full py-2.5 rounded-xl text-xs font-semibold text-caramel hover:text-mocha transition-colors text-center"
+                    className="w-full py-2.5 rounded-xl text-xs font-semibold text-caramel hover:text-ink transition-colors text-center"
                   >
                     Ready to create your own production registry →
                   </Link>

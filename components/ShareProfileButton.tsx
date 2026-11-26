@@ -13,7 +13,8 @@ export default function ShareProfileButton({ username, petName }: ShareProfileBu
   const [copied, setCopied] = useState(false)
 
   const handleShare = async () => {
-    const profileUrl = typeof window !== 'undefined' ? `${window.location.origin}/${username}` : `/${username}`
+    const profileUrl =
+      typeof window !== 'undefined' ? `${window.location.origin}/${username}` : `/${username}`
     const shareTitle = `${petName || username}'s Wishlist on Wishlink`
     const shareText = `Check out what ${petName || username} is wishing for on Wishlink:`
 
@@ -44,10 +45,10 @@ export default function ShareProfileButton({ username, petName }: ShareProfileBu
       onClick={handleShare}
       type="button"
       aria-label="Share this registry"
-      className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer shadow-2xs ${
+      className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer shadow-2xs min-h-[38px] ${
         copied
-          ? 'bg-spruce-light dark:bg-[#14261E] text-spruce dark:text-[#8BBB93] border border-spruce/30'
-          : 'bg-white dark:bg-[#14251D] text-ink border border-parchment hover:border-caramel/40 hover:bg-parchment-light/60 dark:hover:bg-[#1B3227] active:scale-98'
+          ? 'bg-spruce-light text-spruce border border-spruce/35'
+          : 'bg-surface-paper text-ink border border-parchment hover:border-[#5F9B8C] hover:bg-parchment-light active:scale-98'
       }`}
     >
       {copied ? (

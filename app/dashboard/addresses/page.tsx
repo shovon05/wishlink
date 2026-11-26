@@ -4,7 +4,9 @@ import { ShieldCheck } from 'lucide-react'
 
 export default async function AddressesPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
   const { data: addresses } = await supabase
     .from('addresses')
@@ -20,7 +22,8 @@ export default async function AddressesPage() {
             Shipping Destinations
           </h1>
           <p className="text-xs sm:text-sm text-slate-muted mt-0.5">
-            Your residential addresses remain completely private until you explicitly disclose one for a reserved gift.
+            Your residential addresses remain completely private until you explicitly disclose one
+            for a reserved gift.
           </p>
         </div>
 
@@ -30,10 +33,7 @@ export default async function AddressesPage() {
         </div>
       </div>
 
-      <SortableAddresses
-        initialAddresses={addresses || []}
-        userId={user!.id}
-      />
+      <SortableAddresses initialAddresses={addresses || []} userId={user!.id} />
     </div>
   )
 }

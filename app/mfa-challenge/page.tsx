@@ -75,9 +75,9 @@ export default function MfaChallengePage() {
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-cotton px-4 py-12">
-      <div className="w-full max-w-sm paper-tag rounded-3xl p-6 sm:p-8 space-y-6">
+      <div className="w-full max-w-sm paper-tag rounded-3xl p-6 sm:p-8 space-y-6 border border-parchment md-elevation-2">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-spruce-light dark:bg-[#14261E] border border-spruce/30 flex items-center justify-center mx-auto text-spruce dark:text-[#8BBB93] shadow-2xs">
+          <div className="w-12 h-12 rounded-2xl bg-spruce-light border border-spruce/30 flex items-center justify-center mx-auto text-spruce shadow-2xs">
             <ShieldCheck className="w-6 h-6 stroke-[2.2]" />
           </div>
           <h1 className="text-2xl font-serif font-bold text-ink">
@@ -89,7 +89,7 @@ export default function MfaChallengePage() {
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-xl bg-ribbon-light border border-ribbon/20 text-ribbon text-xs flex items-start gap-2">
+          <div className="p-3.5 rounded-xl bg-ribbon-light border border-ribbon/30 text-ribbon text-xs flex items-start gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
@@ -106,7 +106,7 @@ export default function MfaChallengePage() {
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, ''))}
               placeholder="000000"
-              className="w-full text-center text-3xl font-mono tracking-[0.4em] py-3.5 border border-parchment rounded-2xl bg-white dark:bg-[#14251D] text-ink placeholder:text-slate-muted/30 focus:outline-none focus:border-ink shadow-2xs transition-colors"
+              className="w-full text-center text-3xl font-mono tracking-[0.4em] py-3.5 border border-parchment rounded-2xl bg-surface-paper text-ink placeholder:text-slate-muted/30 focus:outline-none focus:border-caramel shadow-2xs transition-colors"
             />
           </div>
 

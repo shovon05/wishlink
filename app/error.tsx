@@ -3,14 +3,14 @@
 import { useEffect, useState } from 'react'
 import { parseAppError } from '@/lib/error-utils'
 import Link from 'next/link'
-import { 
-  AlertOctagon, 
-  RefreshCw, 
-  Home, 
-  Terminal, 
-  Copy, 
-  Check, 
-  Database 
+import {
+  AlertOctagon,
+  RefreshCw,
+  Home,
+  Terminal,
+  Copy,
+  Check,
+  Database
 } from 'lucide-react'
 
 export default function ErrorPage({
@@ -49,8 +49,8 @@ export default function ErrorPage({
   }
 
   return (
-    <main className="min-h-screen bg-cotton flex flex-col items-center justify-center p-4 sm:p-6 selection:bg-blush/60 selection:text-ink">
-      <div className="max-w-xl w-full paper-tag rounded-3xl p-6 sm:p-8 border border-parchment shadow-md space-y-6">
+    <main className="min-h-screen bg-cotton flex flex-col items-center justify-center p-4 sm:p-6 selection:bg-blush/40 selection:text-ink transition-colors">
+      <div className="max-w-xl w-full paper-tag rounded-3xl p-6 sm:p-8 border border-parchment md-elevation-2 space-y-6">
         {/* Header Icon & Badges */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
@@ -72,20 +72,20 @@ export default function ErrorPage({
           </div>
 
           {errorInfo.code && (
-            <span className="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-parchment-light border border-parchment text-mocha">
+            <span className="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-parchment-light border border-parchment text-ink">
               ERR_{errorInfo.code}
             </span>
           )}
         </div>
 
         {/* User-friendly explanation */}
-        <div className="p-4 rounded-2xl bg-parchment-light/40 border border-parchment space-y-2">
+        <div className="p-4 rounded-2xl bg-parchment-light/60 border border-parchment space-y-2">
           <p className="text-xs sm:text-sm text-slate-muted leading-relaxed">
             {error.message || errorInfo.message}
           </p>
           {errorInfo.suggestion && (
-            <p className="text-xs text-mocha font-semibold">
-              💡 {errorInfo.suggestion}
+            <p className="text-xs text-ink font-semibold">
+              {errorInfo.suggestion}
             </p>
           )}
         </div>
@@ -103,7 +103,7 @@ export default function ErrorPage({
 
           <Link
             href="/dashboard"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs font-semibold bg-white dark:bg-[#14251D] border border-parchment text-ink hover:bg-parchment-light/50 dark:hover:bg-[#1B3227] transition-colors min-h-[44px] shadow-2xs"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs font-semibold bg-surface-paper border border-parchment text-ink hover:bg-parchment-light transition-colors min-h-[44px] shadow-2xs"
           >
             <Home className="w-4 h-4 text-caramel" />
             <span>Return to Studio</span>
@@ -125,12 +125,12 @@ export default function ErrorPage({
             <button
               type="button"
               onClick={handleCopy}
-              className="text-xs font-semibold text-slate-muted hover:text-mocha inline-flex items-center gap-1.5 transition-colors cursor-pointer py-1"
+              className="text-xs font-semibold text-slate-muted hover:text-ink inline-flex items-center gap-1.5 transition-colors cursor-pointer py-1"
             >
               {copied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="text-emerald-700">Copied</span>
+                  <Check className="w-3.5 h-3.5 text-spruce" />
+                  <span className="text-spruce">Copied</span>
                 </>
               ) : (
                 <>
@@ -142,7 +142,7 @@ export default function ErrorPage({
           </div>
 
           {showTechnical && (
-            <div className="rounded-2xl bg-white dark:bg-[#151311] p-4 border border-parchment font-mono text-[11px] space-y-2 text-ink/80 overflow-x-auto max-h-56">
+            <div className="rounded-2xl bg-surface-paper p-4 border border-parchment font-mono text-[11px] space-y-2 text-ink/90 overflow-x-auto max-h-56">
               {error.digest && (
                 <div>
                   <strong className="text-ribbon">Digest:</strong> {error.digest}

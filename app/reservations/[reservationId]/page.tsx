@@ -126,14 +126,14 @@ export default function ReservationTrackerPage({ params }: Props) {
 
   return (
     <>
-      <main className="min-h-screen bg-cotton py-8 transition-colors sm:py-12 px-4 flex justify-center items-start selection:bg-blush/50 selection:text-ink">
+      <main className="min-h-screen bg-cotton py-8 transition-colors sm:py-12 px-4 flex justify-center items-start selection:bg-blush/40 selection:text-ink">
         <div className="max-w-lg w-full space-y-6">
 
           {/* Top Bar */}
-          <div className="flex items-center justify-between px-1">
+          <div className="flex items-center justify-between px-1 gap-2">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-3 py-2 rounded-xl hover:bg-parchment-light/60 min-h-[40px]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-3 py-2 rounded-xl hover:bg-parchment-light min-h-[40px]"
             >
               <Home className="w-3.5 h-3.5 text-caramel" />
               <span>Wishlink</span>
@@ -173,7 +173,7 @@ export default function ReservationTrackerPage({ params }: Props) {
             ) : address ? (
               <div className="space-y-5 animate-in fade-in duration-200">
                 {/* Address Unlocked Banner */}
-                <div className="p-4 rounded-2xl bg-spruce-light dark:bg-[#14261E] border border-spruce/30 text-spruce dark:text-[#8BBB93] space-y-1">
+                <div className="p-4 rounded-2xl bg-spruce-light border border-spruce/30 text-spruce space-y-1">
                   <div className="flex items-center gap-2 font-semibold text-sm">
                     <Check className="w-4 h-4 stroke-[2.5]" />
                     <span>Shipping Address Approved</span>
@@ -184,7 +184,7 @@ export default function ReservationTrackerPage({ params }: Props) {
                 </div>
 
                 {/* Address Display Box */}
-                <div className="p-5 rounded-2xl bg-parchment-light/40 border border-parchment space-y-3">
+                <div className="p-5 rounded-2xl bg-parchment-light/60 border border-parchment space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <MapPin className="w-4 h-4 text-caramel" />
@@ -196,7 +196,7 @@ export default function ReservationTrackerPage({ params }: Props) {
                     <button
                       onClick={handleCopyAddress}
                       type="button"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-caramel hover:text-mocha cursor-pointer py-1"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-caramel hover:text-ink cursor-pointer py-1"
                     >
                       {copiedAddress ? <Check className="w-3.5 h-3.5 text-spruce" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copiedAddress ? 'Copied' : 'Copy address'}</span>
@@ -215,7 +215,7 @@ export default function ReservationTrackerPage({ params }: Props) {
               </div>
             ) : (
               <div className="text-center py-6 space-y-4">
-                <div className="w-14 h-14 bg-parchment-light dark:bg-[#162920] rounded-2xl flex items-center justify-center mx-auto text-caramel border border-parchment">
+                <div className="w-14 h-14 bg-parchment-light rounded-2xl flex items-center justify-center mx-auto text-caramel border border-parchment">
                   <Clock className="w-7 h-7 stroke-1" />
                 </div>
 

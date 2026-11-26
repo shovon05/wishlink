@@ -4,8 +4,18 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Bell, MapPin, CheckCircle2, PackageOpen, Gift, EyeOff } from 'lucide-react'
+import {
+  Bell,
+  MapPin,
+  CheckCircle2,
+  PackageOpen,
+  Gift,
+  EyeOff,
+  Loader2,
+  X,
+} from 'lucide-react'
 import MaterialErrorBanner from '@/components/MaterialErrorBanner'
+import { formatCurrencyAmount } from '@/lib/currency'
 
 interface AddressItem {
   id: string
@@ -32,6 +42,8 @@ interface NotificationRecord {
       title: string | null
       image_url: string | null
       price: string | null
+      price_amount?: number | null
+      price_currency?: string | null
     }
   }
 }
@@ -43,17 +55,36 @@ export default function NotificationsPage() {
   const [surpriseMode, setSurpriseMode] = useState(false)
   const [loading, setLoading] = useState(true)
   const [actionError, setActionError] = useState<unknown | null>(null)
+  const [actionSuccess, setActionSuccess] = useState('')
+  const [busyReservationId, setBusyReservationId] = useState<string | null>(null)
 
-  // Modal states
   const [shareModalResId, setShareModalResId] = useState<string | null>(null)
   const [selectedAddressId, setSelectedAddressId] = useState<string>('')
+  const [approvingModal, setApprovingModal] = useState(false)
 
   const supabase = createClient()
+
+  const flashSuccess = (msg: string) => {
+    setActionSuccess(msg)
+    setTimeout(() => setActionSuccess(''), 3200)
+  }
+
+  useEffect(() => {
+    if (!shareModalResId) return
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !approvingModal) setShareModalResId(null)
+    }
+    window.addEventListener('keydown', handleEsc)
+    return () => window.removeEventListener('keydown', handleEsc)
+  }, [shareModalResId, approvingModal])
 
   useEffect(() => {
     const initData = async () => {
       try {
-        const { data: { user }, error: authError } = await supabase.auth.getUser()
+        const {
+          data: { user },
+          error: authError,
+        } = await supabase.auth.getUser()
         if (authError || !user) return
         setUserId(user.id)
 
@@ -82,13 +113,15 @@ export default function NotificationsPage() {
 
         const { data: notifs, error: notifError } = await supabase
           .from('notifications')
-          .select(`
+          .select(
+            `
             *,
             gift_reservations (
               *,
               wishlist_items (*)
             )
-          `)
+          `
+          )
           .eq('user_id', user.id)
           .order('created_at', { ascending: false })
 
@@ -100,11 +133,15 @@ export default function NotificationsPage() {
 
         setLoading(false)
 
-        await supabase
+        const { error: readErr } = await supabase
           .from('notifications')
           .update({ read_at: new Date().toISOString() })
           .eq('user_id', user.id)
           .is('read_at', null)
+
+        if (!readErr) {
+          window.dispatchEvent(new Event('wishlink:notifications-read'))
+        }
       } catch (err) {
         setActionError(err)
         setLoading(false)
@@ -134,6 +171,7 @@ export default function NotificationsPage() {
               .from('notifications')
               .update({ read_at: new Date().toISOString() })
               .eq('id', data.id)
+            window.dispatchEvent(new Event('wishlink:notifications-read'))
 
             const formatted = { ...data, isNew: true } as unknown as NotificationRecord
             setNotifications((prev) => [formatted, ...prev])
@@ -147,10 +185,10 @@ export default function NotificationsPage() {
     }
   }, [userId, supabase])
 
-  // Consent Protocol: Atomic Server-Side Approval (WL-PRIV-002)
   const handleApproveDisclosure = async () => {
-    if (!shareModalResId || !selectedAddressId) return
+    if (!shareModalResId || !selectedAddressId || approvingModal) return
     setActionError(null)
+    setApprovingModal(true)
 
     try {
       const { error: approveError } = await supabase.rpc('approve_gift_disclosure', {
@@ -176,69 +214,78 @@ export default function NotificationsPage() {
         )
       )
       setShareModalResId(null)
+      flashSuccess('Delivery address unlocked on the gifter ticket.')
     } catch (err) {
       setActionError(err)
+    } finally {
+      setApprovingModal(false)
     }
   }
 
-  // Revoke Address Disclosure (WL-PRIV-002)
   const handleRevokeDisclosure = async (reservationId: string) => {
     setActionError(null)
+    setBusyReservationId(reservationId)
     try {
-        const { error: revokeError } = await supabase.rpc('revoke_gift_disclosure', {
-          p_reservation_id: reservationId,
-        })
+      const { error: revokeError } = await supabase.rpc('revoke_gift_disclosure', {
+        p_reservation_id: reservationId,
+      })
 
-        if (revokeError) {
-          setActionError(revokeError)
-          return
-        }
-
-        setNotifications((prev) =>
-          prev.map((n) =>
-            n.reservation_id === reservationId
-              ? {
-                  ...n,
-                  gift_reservations: n.gift_reservations
-                    ? { ...n.gift_reservations, shared_address_id: null }
-                    : undefined,
-                }
-              : n
-          )
-        )
-      } catch (err) {
-        setActionError(err)
+      if (revokeError) {
+        setActionError(revokeError)
+        return
       }
+
+      setNotifications((prev) =>
+        prev.map((n) =>
+          n.reservation_id === reservationId
+            ? {
+                ...n,
+                gift_reservations: n.gift_reservations
+                  ? { ...n.gift_reservations, shared_address_id: null }
+                  : undefined,
+              }
+            : n
+        )
+      )
+      flashSuccess('Address disclosure revoked.')
+    } catch (err) {
+      setActionError(err)
+    } finally {
+      setBusyReservationId(null)
+    }
   }
 
-  // Decline Request (WL-PRIV-002)
   const handleDeclineRequest = async (reservationId: string) => {
     setActionError(null)
+    setBusyReservationId(reservationId)
     try {
-        const { error: declineError } = await supabase.rpc('decline_gift_reservation', {
-          p_reservation_id: reservationId,
-        })
+      const { error: declineError } = await supabase.rpc('decline_gift_reservation', {
+        p_reservation_id: reservationId,
+      })
 
-        if (declineError) {
-          setActionError(declineError)
-          return
-        }
-
-        setNotifications((prev) =>
-          prev.map((n) =>
-            n.reservation_id === reservationId
-              ? {
-                  ...n,
-                  gift_reservations: n.gift_reservations
-                    ? { ...n.gift_reservations, status: 'cancelled' }
-                    : undefined,
-                }
-              : n
-          )
-        )
-      } catch (err) {
-        setActionError(err)
+      if (declineError) {
+        setActionError(declineError)
+        return
       }
+
+      setNotifications((prev) =>
+        prev.map((n) =>
+          n.reservation_id === reservationId
+            ? {
+                ...n,
+                gift_reservations: n.gift_reservations
+                  ? { ...n.gift_reservations, status: 'cancelled' }
+                  : undefined,
+              }
+            : n
+        )
+      )
+      flashSuccess('Reservation declined and item returned to available.')
+    } catch (err) {
+      setActionError(err)
+    } finally {
+      setBusyReservationId(null)
+    }
   }
 
   const handleRpcAction = async (
@@ -247,47 +294,83 @@ export default function NotificationsPage() {
     newStatus: string
   ) => {
     setActionError(null)
+    setBusyReservationId(reservationId)
     try {
-        const { error: rpcError } = await supabase.rpc(rpcName, { p_reservation_id: reservationId })
-        if (rpcError) {
-          setActionError(rpcError)
-          return
-        }
-
-        setNotifications((prev) =>
-          prev.map((n) =>
-            n.reservation_id === reservationId
-              ? {
-                  ...n,
-                  gift_reservations: n.gift_reservations
-                    ? { ...n.gift_reservations, status: newStatus }
-                    : undefined,
-                }
-              : n
-          )
-        )
-      } catch (err) {
-        setActionError(err)
+      const { error: rpcError } = await supabase.rpc(rpcName, { p_reservation_id: reservationId })
+      if (rpcError) {
+        setActionError(rpcError)
+        return
       }
+
+      setNotifications((prev) =>
+        prev.map((n) =>
+          n.reservation_id === reservationId
+            ? {
+                ...n,
+                gift_reservations: n.gift_reservations
+                  ? { ...n.gift_reservations, status: newStatus }
+                  : undefined,
+              }
+            : n
+        )
+      )
+      flashSuccess(
+        newStatus === 'completed'
+          ? 'Marked gift as received and purged temporary address link.'
+          : 'Reservation cancelled and item made available again.'
+      )
+    } catch (err) {
+      setActionError(err)
+    } finally {
+      setBusyReservationId(null)
+    }
   }
+
+  const isMfaError =
+    Boolean(actionError) &&
+    typeof actionError === 'object' &&
+    actionError !== null &&
+    (String((actionError as { code?: unknown }).code || '') === '42501' ||
+      String((actionError as { message?: unknown }).message || '').toLowerCase().includes('aal2') ||
+      String((actionError as { message?: unknown }).message || '').toLowerCase().includes('mfa'))
 
   return (
     <div className="space-y-6 relative max-w-3xl">
       <div>
         <h1 className="text-2xl sm:text-3xl font-serif font-bold text-ink tracking-tight">
-          Gifting Requests & Activity
+          Gifting Requests &amp; Activity
         </h1>
         <p className="text-xs sm:text-sm text-slate-muted mt-0.5">
-          Review incoming gift requests and decide which delivery address to approve for each gifter.
+          Review incoming gift requests and decide which delivery address to approve for each
+          gifter.
         </p>
       </div>
 
       {Boolean(actionError) && (
-        <MaterialErrorBanner
-          error={actionError}
-          onDismiss={() => setActionError(null)}
-          fallbackMessage="Unable to process gifting request on the database."
-        />
+        <div className="space-y-2">
+          <MaterialErrorBanner
+            error={actionError}
+            onDismiss={() => setActionError(null)}
+            fallbackMessage="Unable to process gifting request on the database."
+          />
+          {isMfaError && (
+            <div className="px-4 py-2.5 rounded-xl bg-[#FFF8DF] dark:bg-[#2B2718] border border-[#FAC846]/60 text-xs flex items-center justify-between gap-3">
+              <span className="text-ink font-medium">
+                Approving address sharing requires an AAL2 verified session when 2FA is active.
+              </span>
+              <Link href="/mfa-challenge" className="font-bold text-ribbon underline shrink-0">
+                Verify 2FA session
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
+
+      {actionSuccess && (
+        <div className="p-3.5 rounded-2xl bg-spruce-light border border-spruce/35 text-xs font-semibold text-spruce flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span>{actionSuccess}</span>
+        </div>
       )}
 
       {loading ? (
@@ -301,7 +384,8 @@ export default function NotificationsPage() {
           </div>
           <h3 className="text-base font-serif font-bold text-ink">No gift activity yet</h3>
           <p className="text-xs text-slate-muted max-w-sm mx-auto leading-relaxed">
-            When someone reserves an item from your public wishlist, you will be notified here to review their request and approve a delivery destination.
+            When someone reserves an item from your public wishlist, you will be notified here to
+            review their request and approve a delivery destination.
           </p>
         </div>
       ) : (
@@ -310,21 +394,28 @@ export default function NotificationsPage() {
             const res = n.gift_reservations
             const item = res?.wishlist_items
             const isUnread = !n.read_at || n.isNew
+            const isBusy = Boolean(res?.id && busyReservationId === res.id)
+
+            const itemPrice =
+              item?.price_amount != null && item.price_amount > 0
+                ? formatCurrencyAmount(item.price_amount, item.price_currency || 'USD')
+                : item?.price
 
             return (
               <div
                 key={n.id}
                 className={`paper-tag rounded-2xl p-4 sm:p-5 transition-all border border-parchment md-elevation-1 ${
-                  isUnread ? 'ring-1 ring-caramel/50 bg-parchment-light/20' : ''
+                  isUnread ? 'ring-1 ring-[#FAC846]/60 bg-parchment-light/30' : ''
                 }`}
               >
                 <div className="flex items-start gap-4">
-                  {/* Item Image */}
                   <div className="w-16 h-16 rounded-xl overflow-hidden relative border border-parchment bg-parchment-light shrink-0">
                     {surpriseMode ? (
-                      <div className="w-full h-full flex flex-col items-center justify-center bg-blush/40 text-mocha p-1 text-center">
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-[#FFF8DF] dark:bg-[#2B2718] text-ink p-1 text-center">
                         <Gift className="w-5 h-5 stroke-[1.8] text-ribbon" />
-                        <span className="text-[9px] font-bold uppercase tracking-tight mt-0.5">Surprise</span>
+                        <span className="text-[9px] font-bold uppercase tracking-tight mt-0.5">
+                          Surprise
+                        </span>
                       </div>
                     ) : item?.image_url ? (
                       <Image
@@ -345,12 +436,13 @@ export default function NotificationsPage() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                       <div className="flex items-center gap-2">
                         {n.isNew && (
-                          <span className="bg-ribbon text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
+                          <span className="bg-[#FF7D2D] text-[#142530] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
                             New
                           </span>
                         )}
                         <p className="font-serif font-bold text-sm text-ink truncate">
-                          {res?.is_anonymous ? 'Anonymous gifter' : res?.gifter_contact} requested to send this gift
+                          {res?.is_anonymous ? 'Anonymous gifter' : res?.gifter_contact} requested
+                          to send this gift
                         </p>
                       </div>
                       <span className="text-[11px] text-slate-muted font-mono">
@@ -358,36 +450,43 @@ export default function NotificationsPage() {
                       </span>
                     </div>
 
-                    <div className="text-xs text-slate-muted mt-1 truncate">
+                    <div className="text-xs text-slate-muted mt-1 flex items-center gap-2 flex-wrap">
                       {surpriseMode ? (
                         <span className="inline-flex items-center gap-1.5 text-caramel font-medium">
                           <EyeOff className="w-3.5 h-3.5 text-caramel shrink-0" />
-                          <span>A gift on your wishlist (title protected by Surprise Mode)</span>
+                          <span>A gift on your wishlist (title hidden by Surprise Mode)</span>
                         </span>
                       ) : (
-                        <span>Item: &ldquo;{item?.title || 'Untitled item'}&rdquo;</span>
+                        <>
+                          <span>Item: &ldquo;{item?.title || 'Untitled item'}&rdquo;</span>
+                          {itemPrice && (
+                            <span className="font-mono font-semibold text-ink">({itemPrice})</span>
+                          )}
+                        </>
                       )}
                     </div>
 
-                    {/* Actions */}
                     {res?.status === 'active' && (
                       <div className="mt-3.5 pt-3 border-t border-parchment flex flex-wrap items-center justify-between gap-3">
                         {!res.shared_address_id ? (
                           <div className="flex items-center gap-2 flex-wrap">
                             <button
                               onClick={() => setShareModalResId(res.id)}
+                              disabled={isBusy}
                               type="button"
                               className="posh-button-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer shadow-xs min-h-[40px]"
                             >
-                              <MapPin className="w-3.5 h-3.5 text-blush" />
+                              <MapPin className="w-3.5 h-3.5 text-[#FAC846] dark:text-[#142530]" />
                               <span>Approve and share</span>
                             </button>
                             <button
                               onClick={() => handleDeclineRequest(res.id)}
+                              disabled={isBusy}
                               type="button"
-                              className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-muted hover:text-error hover:bg-rose-50 border border-parchment transition-colors cursor-pointer min-h-[40px]"
+                              className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-muted hover:text-ribbon hover:bg-ribbon-light border border-parchment transition-colors cursor-pointer min-h-[40px] inline-flex items-center gap-1.5"
                             >
-                              Decline request
+                              {isBusy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                              <span>Decline request</span>
                             </button>
                           </div>
                         ) : (
@@ -399,23 +498,30 @@ export default function NotificationsPage() {
                               </span>
                               <button
                                 onClick={() => handleRevokeDisclosure(res.id)}
+                                disabled={isBusy}
                                 type="button"
-                                className="text-[11px] font-semibold text-slate-muted hover:text-error underline cursor-pointer py-1"
+                                className="text-[11px] font-semibold text-slate-muted hover:text-ribbon underline cursor-pointer py-1"
                               >
-                                Revoke access
+                                {isBusy ? 'Revoking...' : 'Revoke access'}
                               </button>
                             </div>
 
                             <div className="flex items-center gap-1.5">
                               <button
-                                onClick={() => handleRpcAction('complete_gift_reservation', res.id, 'completed')}
+                                onClick={() =>
+                                  handleRpcAction('complete_gift_reservation', res.id, 'completed')
+                                }
+                                disabled={isBusy}
                                 type="button"
-                                className="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#14251D] border border-parchment text-ink hover:bg-parchment-light transition-colors cursor-pointer min-h-[36px]"
+                                className="px-3 py-2 rounded-xl text-xs font-semibold bg-surface-paper border border-parchment text-ink hover:bg-parchment-light transition-colors cursor-pointer min-h-[36px]"
                               >
                                 Mark received
                               </button>
                               <button
-                                onClick={() => handleRpcAction('cancel_gift_reservation', res.id, 'cancelled')}
+                                onClick={() =>
+                                  handleRpcAction('cancel_gift_reservation', res.id, 'cancelled')
+                                }
+                                disabled={isBusy}
                                 type="button"
                                 className="px-2.5 py-2 rounded-xl text-xs font-medium text-slate-muted hover:text-ribbon transition-colors cursor-pointer min-h-[36px]"
                               >
@@ -428,7 +534,7 @@ export default function NotificationsPage() {
                     )}
 
                     {res?.status === 'completed' && (
-                      <span className="inline-block mt-3 text-xs font-semibold text-mocha bg-parchment-light px-3 py-1 rounded-full border border-parchment">
+                      <span className="inline-block mt-3 text-xs font-semibold badge-olivine px-3 py-1 rounded-full border border-[#A0C382]">
                         Gift Received
                       </span>
                     )}
@@ -446,18 +552,38 @@ export default function NotificationsPage() {
         </div>
       )}
 
-      {/* Share Address Modal with Plain-Language Consent (Section 4.5) */}
+      {/* Share Address Modal */}
       {shareModalResId && (
-        <div className="fixed inset-0 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="paper-tag rounded-3xl p-6 sm:p-7 max-w-md w-full md-elevation-4 space-y-4 border border-parchment">
-            <div>
-              <h3 className="text-lg font-serif font-bold text-ink">
-                Approve and Share Delivery Address
-              </h3>
-              <p className="text-xs text-slate-muted mt-1 leading-relaxed">
-                Choose which saved destination to share with this gifter.
-                Once approved, the gifter can view this address to ship your gift. You may revoke access at any time.
-              </p>
+        <div
+          className="fixed inset-0 bg-[#101D25]/60 backdrop-blur-xs flex items-center justify-center p-4 z-50"
+          onClick={() => !approvingModal && setShareModalResId(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="approve-address-heading"
+            onClick={(e) => e.stopPropagation()}
+            className="paper-tag rounded-3xl p-6 sm:p-7 max-w-md w-full md-elevation-4 space-y-4 border border-parchment animate-in fade-in zoom-in-95 duration-150"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 id="approve-address-heading" className="text-lg font-serif font-bold text-ink">
+                  Approve and Share Delivery Address
+                </h3>
+                <p className="text-xs text-slate-muted mt-1 leading-relaxed">
+                  Choose which saved destination to share with this gifter. Once approved, they can
+                  view this address on their private ticket. You may revoke access anytime.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShareModalResId(null)}
+                disabled={approvingModal}
+                aria-label="Close modal"
+                className="p-1.5 rounded-xl text-slate-muted hover:text-ink hover:bg-parchment-light cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
             {addresses.length === 0 ? (
@@ -478,7 +604,7 @@ export default function NotificationsPage() {
                 <select
                   value={selectedAddressId}
                   onChange={(e) => setSelectedAddressId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-sm bg-white dark:bg-[#14251D] text-ink focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel cursor-pointer min-h-[44px]"
+                  className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-sm bg-surface-paper text-ink focus:outline-none focus:border-caramel cursor-pointer min-h-[44px]"
                 >
                   {addresses.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -492,6 +618,7 @@ export default function NotificationsPage() {
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-parchment">
               <button
                 onClick={() => setShareModalResId(null)}
+                disabled={approvingModal}
                 type="button"
                 className="px-4 py-2.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors cursor-pointer min-h-[40px]"
               >
@@ -499,11 +626,12 @@ export default function NotificationsPage() {
               </button>
               <button
                 onClick={handleApproveDisclosure}
-                disabled={addresses.length === 0}
+                disabled={addresses.length === 0 || approvingModal}
                 type="button"
-                className="posh-button-primary disabled:opacity-50 px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer min-h-[40px]"
+                className="posh-button-primary disabled:opacity-50 px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer min-h-[40px] inline-flex items-center gap-1.5"
               >
-                Approve and share
+                {approvingModal && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>{approvingModal ? 'Approving...' : 'Approve and share'}</span>
               </button>
             </div>
           </div>

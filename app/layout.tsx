@@ -1,29 +1,48 @@
 import type { Metadata } from 'next'
+import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
+
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  variable: '--font-fraunces',
+  display: 'swap',
+})
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-jakarta',
+  display: 'swap',
+})
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://wishlink.me'),
   title: {
-    default: 'Wishlink — Curate Everything. Keep Your Privacy.',
+    default: 'Wishlink | Universal Wishlists Without Public Addresses',
     template: '%s | Wishlink',
   },
   description:
-    'Curate gifts from any boutique or store worldwide. Share your bespoke private link. Friends reserve gifts seamlessly with zero exposed personal addresses.',
+    'Collect wishes from any online store in one shareable link. Friends reserve gifts without accounts, and you approve delivery addresses per request.',
   openGraph: {
     type: 'website',
     locale: 'en_US',
     url: '/',
     siteName: 'Wishlink',
-    title: 'Wishlink — Curate Everything. Keep Your Privacy.',
+    title: 'Wishlink | Universal Wishlists Without Public Addresses',
     description:
-      'Curate gifts from any boutique or store worldwide. Share your bespoke private link. Friends reserve gifts seamlessly with zero exposed personal addresses.',
+      'Collect wishes from any online store in one shareable link. Friends reserve gifts without accounts, and you approve delivery addresses per request.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Wishlink — Curate Everything. Keep Your Privacy.',
+    title: 'Wishlink | Universal Wishlists Without Public Addresses',
     description:
-      'Curate gifts from any boutique or store worldwide. Share your bespoke private link. Friends reserve gifts seamlessly with zero exposed personal addresses.',
+      'Collect wishes from any online store in one shareable link. Friends reserve gifts without accounts, and you approve delivery addresses per request.',
   },
 }
 
@@ -33,7 +52,11 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${fraunces.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
+    >
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -59,7 +82,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="font-sans bg-cotton text-ink antialiased selection:bg-blush/50 selection:text-ink min-h-screen">
+      <body className="font-sans bg-cotton text-ink antialiased selection:bg-[#FAC846]/45 selection:text-[#233C4B] min-h-screen">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

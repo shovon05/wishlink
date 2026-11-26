@@ -6,10 +6,26 @@ export async function middleware(request: NextRequest) {
     request,
   })
 
-  // Supabase Middleware ক্লায়েন্ট তৈরি করা
+  const isProtectedRoute =
+    request.nextUrl.pathname.startsWith('/dashboard') ||
+    request.nextUrl.pathname.startsWith('/onboarding')
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    if (isProtectedRoute) {
+      const url = request.nextUrl.clone()
+      url.pathname = '/login'
+      return NextResponse.redirect(url)
+    }
+    return supabaseResponse
+  }
+
+  // Create Supabase Middleware Client
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    supabaseUrl,
+    supabaseAnonKey,
     {
       cookies: {
         getAll() {
@@ -28,23 +44,17 @@ export async function middleware(request: NextRequest) {
     }
   )
 
-  // ইউজারের বর্তমান সেশন এবং MFA লেভেল চেক করা
+  // Verify current user session and MFA level
   const { data: { user } } = await supabase.auth.getUser()
   const { data: mfaData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
 
-  // যেসব পেজ প্রটেক্টেড রাখতে চান (যেমন dashboard এবং onboarding)
-  const isProtectedRoute = request.nextUrl.pathname.startsWith('/dashboard') ||
-                           request.nextUrl.pathname.startsWith('/onboarding')
-
   if (isProtectedRoute) {
-    // ১. ইউজার লগইন করা না থাকলে login পেজে পাঠাবে
     if (!user) {
       const url = request.nextUrl.clone()
       url.pathname = '/login'
       return NextResponse.redirect(url)
     }
 
-    // ২. ইউজার লগইন করা, কিন্তু তার 2FA (MFA) ভেরিফাই করা বাকি থাকলে mfa-challenge পেজে পাঠাবে
     if (mfaData?.nextLevel === 'aal2' && mfaData?.currentLevel !== 'aal2') {
       const url = request.nextUrl.clone()
       url.pathname = '/mfa-challenge'
@@ -52,9 +62,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // ৩. ইউজার যদি অলরেডি লগইন করা থাকে:
   if (user) {
-    // লগইন করা ইউজার যদি 2FA বাকি থাকে, তবে mfa-challenge এ পাঠাবে
     if (mfaData?.nextLevel === 'aal2' && mfaData?.currentLevel !== 'aal2') {
       if (request.nextUrl.pathname.startsWith('/login') || request.nextUrl.pathname === '/') {
         const url = request.nextUrl.clone()
@@ -62,7 +70,6 @@ export async function middleware(request: NextRequest) {
         return NextResponse.redirect(url)
       }
     } else {
-      // লগইন করা ইউজার /login অথবা রুট landing পেজ (/) এ আসলে তাকে সরাসরি /dashboard এ পাঠাবে
       if (request.nextUrl.pathname.startsWith('/login') || request.nextUrl.pathname === '/') {
         const url = request.nextUrl.clone()
         url.pathname = '/dashboard'
@@ -74,7 +81,6 @@ export async function middleware(request: NextRequest) {
   return supabaseResponse
 }
 
-// Next.js কে বলে দেওয়া কোন রুটগুলোতে এই মিডলওয়্যারটি রান করবে (স্ট্যাটিক ফাইল বাদে প্রায় সব রুটে)
 export const config = {
   matcher: [
     '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',

@@ -23,7 +23,10 @@ export default function GiftReservationForm({ itemId, itemTitle, username, petNa
   const [error, setError] = useState<unknown | null>(null)
   const [copiedLink, setCopiedLink] = useState(false)
 
-  const [successData, setSuccessData] = useState<{ reservation_id: string; access_token: string } | null>(null)
+  const [successData, setSuccessData] = useState<{
+    reservation_id: string
+    access_token: string
+  } | null>(null)
 
   const handleReserve = async (e?: React.FormEvent) => {
     if (e?.preventDefault) {
@@ -75,6 +78,7 @@ export default function GiftReservationForm({ itemId, itemTitle, username, petNa
           reserved_at: new Date().toISOString(),
         })
         localStorage.setItem('gift_reservations', JSON.stringify(existingArr))
+        window.dispatchEvent(new Event('wishlink:reservations-updated'))
       } catch {
         // LocalStorage access may fail in private windows; non-blocking
       }
@@ -107,21 +111,19 @@ export default function GiftReservationForm({ itemId, itemTitle, username, petNa
 
     return (
       <div className="text-center py-4 space-y-6">
-        <div className="w-14 h-14 bg-spruce-light dark:bg-[#14261E] text-spruce dark:text-[#8BBB93] rounded-2xl flex items-center justify-center mx-auto border border-spruce/30 md-elevation-1">
+        <div className="w-14 h-14 bg-spruce-light text-spruce rounded-2xl flex items-center justify-center mx-auto border border-spruce/30 md-elevation-1">
           <CheckCircle2 className="w-7 h-7" />
         </div>
 
         <div className="space-y-2">
-          <h3 className="text-2xl font-serif font-bold text-ink">
-            Gift Reserved!
-          </h3>
+          <h3 className="text-2xl font-serif font-bold text-ink">Gift Reserved!</h3>
           <p className="text-sm text-slate-muted max-w-sm mx-auto leading-relaxed">
-            We notified {recipientName}. As soon as they share their private delivery address, it will unlock on your tracking ticket.
+            We notified {recipientName}. As soon as they share their private delivery address, it
+            will unlock on your tracking ticket.
           </p>
         </div>
 
-        {/* Private Tracker Ticket Card */}
-        <div className="paper-tag rounded-2xl p-4 sm:p-5 border border-parchment bg-parchment-light/40 dark:bg-[#14251D]/60 space-y-3.5 text-left md-elevation-1">
+        <div className="paper-tag rounded-2xl p-4 sm:p-5 border border-parchment bg-parchment-light/60 space-y-3.5 text-left md-elevation-1">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-muted">
               Private Tracking Link
@@ -129,12 +131,12 @@ export default function GiftReservationForm({ itemId, itemTitle, username, petNa
             <button
               onClick={handleCopySecretLink}
               type="button"
-              className="text-xs font-semibold text-caramel hover:text-mocha inline-flex items-center gap-1.5 transition-colors cursor-pointer py-1"
+              className="text-xs font-semibold text-caramel hover:text-ink inline-flex items-center gap-1.5 transition-colors cursor-pointer py-1"
             >
               {copiedLink ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="text-emerald-700 dark:text-emerald-400">Copied</span>
+                  <Check className="w-3.5 h-3.5 text-spruce" />
+                  <span className="text-spruce">Copied</span>
                 </>
               ) : (
                 <>
@@ -146,7 +148,8 @@ export default function GiftReservationForm({ itemId, itemTitle, username, petNa
           </div>
 
           <p className="text-xs text-slate-muted leading-relaxed">
-            Save this link or bookmark this page to view shipping updates and delivery addresses when shared.
+            Save this link or bookmark this page to view shipping updates and delivery addresses
+            when shared.
           </p>
 
           <Link
@@ -173,33 +176,32 @@ export default function GiftReservationForm({ itemId, itemTitle, username, petNa
   return (
     <form onSubmit={handleReserve} className="space-y-6">
       <div className="space-y-1">
-        <h3 className="text-lg font-serif font-bold text-ink">
-          Reserve This Gift
-        </h3>
+        <h3 className="text-lg font-serif font-bold text-ink">Reserve This Gift</h3>
         <p className="text-xs text-slate-muted">
           Locking this item prevents duplicate purchases while keeping your contact details private.
         </p>
       </div>
 
       <div className="space-y-3">
-        {/* Option 1: Anonymous */}
         <label
           onClick={() => setIsAnonymous(true)}
           className={`flex items-start gap-3.5 p-4 rounded-2xl border transition-all cursor-pointer min-h-[48px] ${
             isAnonymous
-              ? 'border-caramel bg-caramel-light/40 dark:bg-[#192C21]/60 md-elevation-1'
-              : 'border-parchment bg-white dark:bg-[#14251D] hover:bg-parchment-light/40 dark:hover:bg-[#162920] text-slate-muted'
+              ? 'border-[#5F9B8C] bg-caramel-light/60 md-elevation-1'
+              : 'border-parchment bg-surface-paper hover:bg-parchment-light/60 text-slate-muted'
           }`}
         >
           <div className="pt-0.5">
-            <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-              isAnonymous ? 'border-mocha bg-mocha' : 'border-slate-muted/50 bg-white dark:bg-[#14251D]'
-            }`}>
-              {isAnonymous && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+            <div
+              className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                isAnonymous ? 'border-caramel bg-caramel' : 'border-slate-muted/50 bg-surface-paper'
+              }`}
+            >
+              {isAnonymous && <div className="w-1.5 h-1.5 rounded-full bg-surface-paper" />}
             </div>
           </div>
           <div className="space-y-1">
-            <span className="block text-sm font-semibold text-ink flex items-center gap-1.5">
+            <span className="text-sm font-semibold text-ink flex items-center gap-1.5">
               <Shield className="w-3.5 h-3.5 text-caramel" />
               Gift anonymously (Default)
             </span>
@@ -209,30 +211,31 @@ export default function GiftReservationForm({ itemId, itemTitle, username, petNa
           </div>
         </label>
 
-        {/* Option 2: With name */}
         <label
           onClick={() => setIsAnonymous(false)}
           className={`flex items-start gap-3.5 p-4 rounded-2xl border transition-all cursor-pointer min-h-[48px] ${
             !isAnonymous
-              ? 'border-caramel bg-caramel-light/40 dark:bg-[#192C21]/60 md-elevation-1'
-              : 'border-parchment bg-white dark:bg-[#14251D] hover:bg-parchment-light/40 dark:hover:bg-[#162920] text-slate-muted'
+              ? 'border-[#FF7D2D] bg-ribbon-light/60 md-elevation-1'
+              : 'border-parchment bg-surface-paper hover:bg-parchment-light/60 text-slate-muted'
           }`}
         >
           <div className="pt-0.5">
-            <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-              !isAnonymous ? 'border-mocha bg-mocha' : 'border-slate-muted/50 bg-white dark:bg-[#14251D]'
-            }`}>
-              {!isAnonymous && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+            <div
+              className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                !isAnonymous ? 'border-ribbon bg-ribbon' : 'border-slate-muted/50 bg-surface-paper'
+              }`}
+            >
+              {!isAnonymous && <div className="w-1.5 h-1.5 rounded-full bg-surface-paper" />}
             </div>
           </div>
           <div className="space-y-2 flex-1">
             <div>
-              <span className="block text-sm font-semibold text-ink flex items-center gap-1.5">
+              <span className="text-sm font-semibold text-ink flex items-center gap-1.5">
                 <Heart className="w-3.5 h-3.5 text-ribbon" />
                 Include my name or note
               </span>
               <span className="block text-xs text-slate-muted mt-0.5 leading-relaxed">
-                Let {recipientName} know this warm gesture is from you.
+                Let {recipientName} know this gift is from you.
               </span>
             </div>
 
@@ -245,7 +248,7 @@ export default function GiftReservationForm({ itemId, itemTitle, username, petNa
                   value={contactInfo}
                   onChange={(e) => setContactInfo(e.target.value)}
                   placeholder="Your name or friendly note (e.g. Alex & Sam)"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-parchment text-sm bg-white dark:bg-[#14251D] text-ink placeholder:text-slate-muted/60 focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel transition-colors min-h-[44px]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-parchment text-sm bg-surface-paper text-ink placeholder:text-slate-muted/60 focus:outline-none focus:border-caramel transition-colors min-h-[44px]"
                   onClick={(e) => e.stopPropagation()}
                 />
               </div>

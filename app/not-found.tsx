@@ -3,13 +3,13 @@ import { PackageOpen, ArrowLeft } from 'lucide-react'
 
 export default function NotFound() {
   return (
-    <main className="min-h-screen bg-cotton flex flex-col items-center justify-center p-4">
-      <div className="paper-tag rounded-3xl p-8 sm:p-10 max-w-md w-full text-center space-y-5">
-        <div className="w-14 h-14 bg-parchment-light rounded-2xl flex items-center justify-center mx-auto text-slate-muted border border-parchment">
+    <main className="min-h-screen bg-cotton flex flex-col items-center justify-center p-4 selection:bg-blush/40 selection:text-ink transition-colors">
+      <div className="paper-tag rounded-3xl p-8 sm:p-10 max-w-md w-full text-center space-y-5 border border-parchment md-elevation-1">
+        <div className="w-14 h-14 bg-parchment-light rounded-2xl flex items-center justify-center mx-auto text-caramel border border-parchment">
           <PackageOpen className="w-7 h-7 stroke-1" />
         </div>
         <div className="space-y-1.5">
-          <span className="text-[11px] font-semibold text-slate-muted uppercase tracking-wider block">
+          <span className="text-[11px] font-mono font-semibold text-caramel uppercase tracking-wider block">
             404 Not Found
           </span>
           <h1 className="text-2xl font-serif font-bold text-ink">

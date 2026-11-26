@@ -14,102 +14,108 @@ export interface CategoryThemeConfig {
   dotClass: string
 }
 
+/**
+ * Category Palette System mapped cleanly onto Wishlink's 5-Color Design System:
+ *   #233C4B (Blue Dianne) · #FF7D2D (Crusta) · #FAC846 (Bright Sun)
+ *   #A0C382 (Olivine)     · #5F9B8C (Patina)
+ * All badge foreground/background pairs meet WCAG 2.2 AA contrast in Day & Night modes.
+ */
 export const CATEGORY_PALETTES: Record<CategoryPaletteId, CategoryThemeConfig> = {
-  // Palette 01: Coral / Sunset (food, gifts, lifestyle, creative products, seasonal)
+  // Crusta Tangerine — Lifestyle, Food, Celebrations & Experiences
   coral: {
     id: 'coral',
-    name: 'Coral / Sunset',
+    name: 'Crusta Tangerine',
     label: 'Lifestyle & Gifts',
-    primary: '#FF9A86',
-    secondary: '#FFB399',
-    supporting: '#FFD7A6',
-    bgAccent: '#FFF0BD',
+    primary: '#FF7D2D',
+    secondary: '#FAC846',
+    supporting: '#233C4B',
+    bgAccent: '#FFF1E6',
     badgeClass:
-      'bg-[#FFF0BD]/80 dark:bg-[#3D221A] text-[#8C3A27] dark:text-[#FFAE9C] border-[#FFD7A6] dark:border-[#5E2F23]',
-    borderAccentClass: 'hover:border-[#FF9A86] dark:hover:border-[#FF9A86]/70',
+      'bg-[#FFF1E6] dark:bg-[#352116] text-[#B84204] dark:text-[#FFA268] border-[#FF7D2D]/40 dark:border-[#FF7D2D]/45',
+    borderAccentClass: 'hover:border-[#FF7D2D] dark:hover:border-[#FF7D2D]/75',
     headerPillClass:
-      'bg-[#FFF5EA] dark:bg-[#2A1813] text-[#A8452D] dark:text-[#FFB399] border-[#FFD7A6]/70 dark:border-[#5E2F23]',
-    dotClass: 'bg-[#FF9A86]',
+      'bg-[#FFF1E6] dark:bg-[#2A1B12] text-[#B84204] dark:text-[#FF9E62] border-[#FF7D2D]/40 dark:border-[#FF7D2D]/45',
+    dotClass: 'bg-[#FF7D2D]',
   },
 
-  // Palette 02: Blush / Rose (beauty, skincare, fashion, personal care, wellness, style)
+  // Bright Sun Amber — Beauty, Style, Wellness & Personal Care
   rose: {
     id: 'rose',
-    name: 'Blush / Rose',
-    label: 'Beauty & Wellness',
-    primary: '#E2B4BE',
-    secondary: '#F7D6CF',
-    bgAccent: '#FFF5F4',
+    name: 'Bright Sun',
+    label: 'Style & Wellness',
+    primary: '#FAC846',
+    secondary: '#FF7D2D',
+    supporting: '#233C4B',
+    bgAccent: '#FFF8DF',
     badgeClass:
-      'bg-[#FFF5F4] dark:bg-[#2C1920] text-[#7A3E4D] dark:text-[#F3CAD2] border-[#F7D6CF] dark:border-[#5A2D3A]',
-    borderAccentClass: 'hover:border-[#E2B4BE] dark:hover:border-[#E2B4BE]/70',
+      'bg-[#FFF6D6] dark:bg-[#2E2815] text-[#233C4B] dark:text-[#FAC846] border-[#FAC846]/70 dark:border-[#FAC846]/45',
+    borderAccentClass: 'hover:border-[#E5AE24] dark:hover:border-[#FAC846]/75',
     headerPillClass:
-      'bg-[#FFF5F4] dark:bg-[#24141A] text-[#8A4456] dark:text-[#F7D6CF] border-[#F7D6CF]/70 dark:border-[#5A2D3A]',
-    dotClass: 'bg-[#E2B4BE]',
+      'bg-[#FFF8DF] dark:bg-[#262111] text-[#233C4B] dark:text-[#FAC846] border-[#FAC846]/65 dark:border-[#FAC846]/45',
+    dotClass: 'bg-[#FAC846]',
   },
 
-  // Palette 03: Forest / Earth (organic, home & living, garden, nature, outdoor, kitchenware, bedding)
+  // Olivine Sage — Home, Kitchen, Living & Botanical Goods
   earth: {
     id: 'earth',
-    name: 'Forest / Earth',
+    name: 'Olivine Sage',
     label: 'Home & Living',
-    primary: '#1D3B2F',
-    secondary: '#7E8C69',
-    supporting: '#C7B48A',
-    bgAccent: '#F4F0E5',
+    primary: '#A0C382',
+    secondary: '#5F9B8C',
+    supporting: '#233C4B',
+    bgAccent: '#EEF5E7',
     badgeClass:
-      'bg-[#F4F0E5] dark:bg-[#162720] text-[#1D3B2F] dark:text-[#A9B896] border-[#C7B48A]/50 dark:border-[#2C483B]',
-    borderAccentClass: 'hover:border-[#7E8C69] dark:hover:border-[#7E8C69]/70',
+      'bg-[#EEF5E7] dark:bg-[#1C2F23] text-[#233C4B] dark:text-[#B4D498] border-[#A0C382]/65 dark:border-[#A0C382]/45',
+    borderAccentClass: 'hover:border-[#7EA75C] dark:hover:border-[#A0C382]/75',
     headerPillClass:
-      'bg-[#F4F0E5] dark:bg-[#13201A] text-[#1D3B2F] dark:text-[#B6C4A5] border-[#C7B48A]/70 dark:border-[#2C483B]',
-    dotClass: 'bg-[#7E8C69]',
+      'bg-[#EEF5E7] dark:bg-[#17281D] text-[#233C4B] dark:text-[#B4D498] border-[#A0C382]/65 dark:border-[#A0C382]/45',
+    dotClass: 'bg-[#A0C382]',
   },
 
-  // Palette 04: Deep Teal / Emerald (electronics, technology, sports, accessories, equipment, audio)
+  // Patina Teal — Tech, Audio, Sports & Gear
   teal: {
     id: 'teal',
-    name: 'Deep Teal / Emerald',
+    name: 'Patina Teal',
     label: 'Tech & Equipment',
-    primary: '#0A2328',
-    secondary: '#125450',
-    supporting: '#8BBB93',
-    bgAccent: '#E8F5F1',
+    primary: '#5F9B8C',
+    secondary: '#233C4B',
+    supporting: '#A0C382',
+    bgAccent: '#E8F3F0',
     badgeClass:
-      'bg-[#E8F5F1] dark:bg-[#0E2526] text-[#0A4740] dark:text-[#8BBB93] border-[#8BBB93]/40 dark:border-[#1F4C47]',
-    borderAccentClass: 'hover:border-[#29835F] dark:hover:border-[#29835F]/70',
+      'bg-[#E8F3F0] dark:bg-[#173134] text-[#233C4B] dark:text-[#84C2B3] border-[#5F9B8C]/50 dark:border-[#5F9B8C]/45',
+    borderAccentClass: 'hover:border-[#5F9B8C] dark:hover:border-[#5F9B8C]/80',
     headerPillClass:
-      'bg-[#E8F5F1] dark:bg-[#0B1D20] text-[#0A4740] dark:text-[#A1D2A9] border-[#8BBB93]/60 dark:border-[#1F4C47]',
-    dotClass: 'bg-[#29835F]',
+      'bg-[#E8F3F0] dark:bg-[#142A2D] text-[#233C4B] dark:text-[#84C2B3] border-[#5F9B8C]/50 dark:border-[#5F9B8C]/45',
+    dotClass: 'bg-[#5F9B8C]',
   },
 
-  // Fallback: Primary Brand Luxury Neutral (All Gifts, Uncategorized, Other)
+  // Blue Dianne Neutral — Books, General & Custom Wishes
   neutral: {
     id: 'neutral',
-    name: 'Classic Luxury Neutral',
+    name: 'Blue Dianne',
     label: 'General Registry',
-    primary: '#1D3B2F',
-    secondary: '#7E8C69',
-    supporting: '#C7B48A',
-    bgAccent: '#F4F0E5',
+    primary: '#233C4B',
+    secondary: '#5F9B8C',
+    supporting: '#FAC846',
+    bgAccent: '#EAF0F0',
     badgeClass:
-      'bg-[#F4F0E5] dark:bg-[#162920] text-[#1D3B2F] dark:text-[#F4F0E5] border-[#DFD7C2] dark:border-[#23392E]',
-    borderAccentClass: 'hover:border-[#7E8C69] dark:hover:border-[#7E8C69]/70',
+      'bg-[#EAF0F0] dark:bg-[#1E3340] text-[#233C4B] dark:text-[#DCE6E8] border-[#233C4B]/20 dark:border-[#395B70]',
+    borderAccentClass: 'hover:border-[#5F9B8C] dark:hover:border-[#5F9B8C]/75',
     headerPillClass:
-      'bg-[#F4F0E5] dark:bg-[#14251D] text-[#1D3B2F] dark:text-[#C7B48A] border-[#DFD7C2]/70 dark:border-[#23392E]',
-    dotClass: 'bg-[#7E8C69]',
+      'bg-[#EAF0F0] dark:bg-[#1A2D38] text-[#233C4B] dark:text-[#DCE6E8] border-[#233C4B]/20 dark:border-[#395B70]',
+    dotClass: 'bg-[#233C4B] dark:bg-[#7DB9AA]',
   },
 }
 
 /**
- * Maps any category title (or freeform user string) to one of the 4 reference palettes.
+ * Maps any category title (or freeform user string) to one of the 5 palette categories.
  */
 export function getCategoryTheme(categoryName: string | null | undefined): CategoryThemeConfig {
   if (!categoryName) return CATEGORY_PALETTES.neutral
 
   const normalized = categoryName.trim().toLowerCase()
 
-  // Palette 01: Coral / Sunset
-  // food, gifts, lifestyle, creative products, seasonal
+  // Crusta Tangerine
   if (
     normalized.includes('food') ||
     normalized.includes('gift') ||
@@ -125,8 +131,7 @@ export function getCategoryTheme(categoryName: string | null | undefined): Categ
     return CATEGORY_PALETTES.coral
   }
 
-  // Palette 02: Blush / Rose
-  // beauty, skincare, fashion, personal care, wellness, style
+  // Bright Sun Amber
   if (
     normalized.includes('beauty') ||
     normalized.includes('skin') ||
@@ -143,8 +148,7 @@ export function getCategoryTheme(categoryName: string | null | undefined): Categ
     return CATEGORY_PALETTES.rose
   }
 
-  // Palette 03: Forest / Earth
-  // organic, home & living, garden, nature, outdoor, kitchenware, bedding
+  // Olivine Sage
   if (
     normalized.includes('home') ||
     normalized.includes('living') ||
@@ -164,8 +168,7 @@ export function getCategoryTheme(categoryName: string | null | undefined): Categ
     return CATEGORY_PALETTES.earth
   }
 
-  // Palette 04: Deep Teal / Emerald
-  // electronics, technology, sports, accessories, equipment, audio
+  // Patina Teal
   if (
     normalized.includes('tech') ||
     normalized.includes('electron') ||

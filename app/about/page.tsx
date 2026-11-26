@@ -3,19 +3,19 @@ import ThemeToggle from '@/components/ThemeToggle'
 import { Gift, ShieldCheck, Lock, EyeOff, CheckCircle2, ArrowRight } from 'lucide-react'
 
 export const metadata = {
-  title: 'About WishLink — Privacy-First Gift Registry',
-  description: 'Learn how WishLink protects recipient delivery addresses with explicit per-request consent and secure gift coordination.',
+  title: 'About Wishlink — Privacy-First Gift Registry',
+  description: 'Learn how Wishlink protects recipient delivery addresses with explicit per-request consent and secure gift coordination.',
 }
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-cotton flex flex-col selection:bg-blush/50 selection:text-ink">
+    <div className="min-h-screen bg-cotton flex flex-col selection:bg-blush/40 selection:text-ink transition-colors">
       {/* Navigation Header */}
-      <header className="border-b border-parchment bg-white/95 dark:bg-[#14251D]/95 backdrop-blur-md sticky top-0 z-30 shadow-2xs">
+      <header className="border-b border-parchment bg-surface-paper/95 backdrop-blur-md sticky top-0 z-30 shadow-2xs">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-xl bg-mocha text-cotton flex items-center justify-center shadow-xs border border-caramel/20 group-hover:scale-105 transition-transform">
-              <Gift className="w-4 h-4 text-blush stroke-[2.2]" />
+            <div className="w-8 h-8 rounded-xl bg-mocha text-[#FAC846] dark:text-[#101D25] flex items-center justify-center shadow-xs border border-caramel/20 group-hover:scale-105 transition-transform">
+              <Gift className="w-4 h-4 stroke-[2.2]" />
             </div>
             <span className="font-serif font-bold text-lg text-ink tracking-tight">
               Wishlink
@@ -53,7 +53,7 @@ export default function AboutPage() {
           </h1>
 
           <p className="text-sm sm:text-base text-slate-muted leading-relaxed">
-            WishLink is designed around one fundamental rule: your home address and private contact details are never visible on your public profile, and are never shared automatically.
+            Wishlink is designed around one fundamental rule: your home address and private contact details are never visible on your public profile, and are never shared automatically.
           </p>
         </div>
 
@@ -75,7 +75,7 @@ export default function AboutPage() {
             </div>
             <h3 className="text-base font-serif font-bold text-ink">Universal Registry</h3>
             <p className="text-xs text-slate-muted leading-relaxed">
-              Add products from any merchant or store on the web. WishLink automatically extracts title, product image, and price, giving your guests a clean link to purchase directly.
+              Add products from any merchant or store on the web. Wishlink automatically extracts title, product image, and price, giving your guests a clean link to purchase directly.
             </p>
           </div>
 
@@ -94,7 +94,7 @@ export default function AboutPage() {
         <div className="paper-tag rounded-3xl p-8 sm:p-10 border border-parchment space-y-8 md-elevation-1">
           <div className="space-y-1">
             <h2 className="text-2xl font-serif font-bold text-ink tracking-tight">
-              How WishLink Works
+              How Wishlink Works
             </h2>
             <p className="text-xs sm:text-sm text-slate-muted">
               Step-by-step gift coordination without exposing personal data.
@@ -104,17 +104,17 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs text-slate-muted">
             <div className="space-y-2">
               <div className="flex items-center gap-2 font-serif font-bold text-sm text-ink">
-                <span className="w-6 h-6 rounded-full bg-caramel/20 text-caramel flex items-center justify-center text-xs">1</span>
+                <span className="w-6 h-6 rounded-full bg-caramel-light text-caramel border border-caramel/30 flex items-center justify-center text-xs font-mono">1</span>
                 <span>Create Your Registry</span>
               </div>
               <p className="leading-relaxed pl-8">
-                Paste item URLs from any retailer. Organize your list with priority tags and custom notes.
+                Paste item URLs from any retailer. Organize your list with category tags and custom ordering.
               </p>
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center gap-2 font-serif font-bold text-sm text-ink">
-                <span className="w-6 h-6 rounded-full bg-caramel/20 text-caramel flex items-center justify-center text-xs">2</span>
+                <span className="w-6 h-6 rounded-full bg-caramel-light text-caramel border border-caramel/30 flex items-center justify-center text-xs font-mono">2</span>
                 <span>Share Your Public Link</span>
               </div>
               <p className="leading-relaxed pl-8">
@@ -124,7 +124,7 @@ export default function AboutPage() {
 
             <div className="space-y-2">
               <div className="flex items-center gap-2 font-serif font-bold text-sm text-ink">
-                <span className="w-6 h-6 rounded-full bg-caramel/20 text-caramel flex items-center justify-center text-xs">3</span>
+                <span className="w-6 h-6 rounded-full bg-caramel-light text-caramel border border-caramel/30 flex items-center justify-center text-xs font-mono">3</span>
                 <span>Guest Reserves a Gift</span>
               </div>
               <p className="leading-relaxed pl-8">
@@ -134,7 +134,7 @@ export default function AboutPage() {
 
             <div className="space-y-2">
               <div className="flex items-center gap-2 font-serif font-bold text-sm text-ink">
-                <span className="w-6 h-6 rounded-full bg-caramel/20 text-caramel flex items-center justify-center text-xs">4</span>
+                <span className="w-6 h-6 rounded-full bg-caramel-light text-caramel border border-caramel/30 flex items-center justify-center text-xs font-mono">4</span>
                 <span>You Approve Delivery</span>
               </div>
               <p className="leading-relaxed pl-8">
@@ -157,10 +157,10 @@ export default function AboutPage() {
           </div>
         </div>
 
-        {/* Platform Boundaries: What WishLink Does Not Do */}
-        <div className="paper-tag rounded-3xl p-6 sm:p-8 bg-parchment-light/40 border border-parchment space-y-4">
+        {/* Platform Boundaries: What Wishlink Does Not Do */}
+        <div className="paper-tag rounded-3xl p-6 sm:p-8 bg-parchment-light/60 border border-parchment space-y-4">
           <h2 className="text-base font-serif font-bold text-ink">
-            What WishLink Does Not Do
+            What Wishlink Does Not Do
           </h2>
           <ul className="space-y-2 text-xs text-slate-muted">
             <li className="flex items-start gap-2">

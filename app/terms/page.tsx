@@ -9,11 +9,15 @@ export const metadata = {
 
 export default function TermsOfServicePage() {
   return (
-    <main className="min-h-screen bg-cotton py-12 px-4 sm:px-6">
+    <main className="min-h-screen bg-cotton py-12 px-4 sm:px-6 selection:bg-blush/40 selection:text-ink transition-colors">
       <div className="max-w-3xl mx-auto space-y-8">
-        <div className="flex items-center justify-between pb-2"><Link href="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors"><ArrowLeft className="w-3.5 h-3.5" /><span>Back to Wishlink</span></Link><ThemeToggle /></div>
-        
-        
+        <div className="flex items-center justify-between pb-2">
+          <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-parchment-light border border-transparent hover:border-parchment">
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Wishlink</span>
+          </Link>
+          <ThemeToggle />
+        </div>
 
         {/* Header */}
         <div className="space-y-3">
@@ -30,15 +34,15 @@ export default function TermsOfServicePage() {
         </div>
 
         {/* Content Body */}
-        <div className="paper-tag rounded-3xl p-6 sm:p-10 space-y-8 text-sm leading-relaxed text-ink/80">
-          
+        <div className="paper-tag rounded-3xl p-6 sm:p-10 space-y-8 text-sm leading-relaxed text-ink/90 border border-parchment md-elevation-1">
+
           <section className="space-y-3">
             <h2 className="text-xl font-serif font-bold text-ink flex items-center gap-2">
               <FileText className="w-5 h-5 text-ribbon" />
               1. Acceptance of Terms
             </h2>
             <p>
-              By accessing or using Wishlink (&quot;the Service&quot;), you agree to be bound by these Terms of Service. 
+              By accessing or using Wishlink (&quot;the Service&quot;), you agree to be bound by these Terms of Service.
               If you do not agree to all terms, please do not use the application.
             </p>
           </section>
@@ -50,7 +54,7 @@ export default function TermsOfServicePage() {
             </h2>
             <p>
               Wishlink provides a universal registry platform that allows users to organize items from online stores,
-              share links with family and friends, reserve gifts to prevent duplicates, and safely share shipping 
+              share links with family and friends, reserve gifts to prevent duplicates, and safely share shipping
               destinations without publicly exposing residential addresses.
             </p>
             <p>
@@ -74,12 +78,12 @@ export default function TermsOfServicePage() {
 
           <section className="space-y-3 border-t border-parchment pt-6">
             <h2 className="text-xl font-serif font-bold text-ink flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-amber-600" />
+              <AlertTriangle className="w-5 h-5 text-caramel" />
               4. Third-Party Products & Disclaimers
             </h2>
             <p>
               We make every effort to extract accurate titles, photos, and prices from product links. However, third-party merchants
-              frequently adjust prices, stock availability, and shipping terms. Wishlink does not guarantee the availability, 
+              frequently adjust prices, stock availability, and shipping terms. Wishlink does not guarantee the availability,
               pricing accuracy, or quality of items purchased from external retailers.
             </p>
           </section>
@@ -111,4 +115,3 @@ export default function TermsOfServicePage() {
     </main>
   )
 }
-

@@ -54,14 +54,14 @@ export default function SurpriseModeToggle({ userId, initialSurpriseMode }: Prop
           aria-label="Toggle surprise mode"
           className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all border cursor-pointer min-h-[38px] ${
             surpriseMode
-              ? 'bg-caramel-light dark:bg-[#192C21] text-caramel border-caramel/40 shadow-2xs'
-              : 'bg-white dark:bg-[#14251D] text-slate-muted hover:text-ink border-parchment hover:border-caramel/40 shadow-2xs'
+              ? 'bg-[#FFF8DF] dark:bg-[#2B2718] text-[#233C4B] dark:text-[#FAC846] border-[#FAC846]/70 shadow-2xs'
+              : 'bg-surface-paper text-slate-muted hover:text-ink border-parchment hover:border-[#5F9B8C] shadow-2xs'
           }`}
         >
           {loading ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
           ) : surpriseMode ? (
-            <EyeOff className="w-3.5 h-3.5 text-caramel" />
+            <EyeOff className="w-3.5 h-3.5 text-[#C84B06] dark:text-[#FAC846]" />
           ) : (
             <Eye className="w-3.5 h-3.5 text-slate-muted" />
           )}

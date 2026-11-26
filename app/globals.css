@@ -3,120 +3,88 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *, .dark, .dark *));
 
 :root {
-  /* Day Mode Foundations — Forest / Earth Theme */
-  /* Palette: #1D3B2F (Pine) | #7E8C69 (Sage) | #C7B48A (Sand) | #F4F0E5 (Linen) */
-  --color-cotton: #F4F0E5;           /* Stripe 4: Soft Cream / Warm Linen page background */
-  --color-parchment: #DFD7C2;        /* Subtle tactile divider & card border */
-  --color-parchment-light: #ECE5D6;  /* Soft elevated secondary surface */
+  /* ==========================================================================
+   * WISHLINK — COASTAL SLATE & BOTANICAL SUNLIGHT DESIGN SYSTEM (DAY MODE)
+   * Reference Swatch:
+   *   #233C4B (Blue Dianne) · #FF7D2D (Crusta) · #FAC846 (Bright Sun)
+   *   #A0C382 (Olivine)     · #5F9B8C (Patina)
+   * ========================================================================== */
 
-  --color-ink: #1D3B2F;              /* Stripe 1: Deep Forest Pine typography */
-  --color-ink-muted: #385547;        /* Medium Forest secondary text */
-  --color-slate-muted: #56685B;      /* Balanced neutral readable copy */
+  /* Swatch Primitives */
+  --swatch-dianne: #233C4B;
+  --swatch-crusta: #FF7D2D;
+  --swatch-sun: #FAC846;
+  --swatch-olivine: #A0C382;
+  --swatch-patina: #5F9B8C;
 
-  --color-ribbon: #C76B66;           /* Subtle warm berry accent */
-  --color-ribbon-hover: #B55752;
-  --color-ribbon-light: #FBF2F1;
+  /* Day Mode Surfaces & Dividers */
+  --color-cotton: #F6F8F7;           /* Crisp mineral alabaster canvas */
+  --color-parchment: #D3DFE0;        /* Hairline coastal slate border */
+  --color-parchment-light: #EAF0F0;  /* Elevated subtle secondary surface */
+  --surface-paper: #FFFFFF;          /* Crisp card surface */
 
-  --color-caramel: #7E8C69;          /* Stripe 2: Earthy Sage / Moss accent */
-  --color-caramel-hover: #6B7957;
-  --color-caramel-light: #EFF2EA;
+  /* Day Mode Typography (Blue Dianne ink scale) */
+  --color-ink: #233C4B;              /* Blue Dianne primary ink (11.5:1 on white) */
+  --color-ink-muted: #325062;        /* Deep coastal secondary ink */
+  --color-slate-muted: #4D6978;      /* Accessible slate body copy (5.8:1) */
 
-  --color-mocha: #1D3B2F;            /* Stripe 1: Deep Forest for primary badge & header elements */
-  --color-mocha-hover: #162E25;
-  --color-mocha-light: #E4ECE7;
+  /* Day Mode Action & Semantic Accents */
+  --color-ribbon: #C84B06;           /* WCAG AA Crusta deep for text/alert (4.7:1 on white) */
+  --color-ribbon-hover: #B04004;
+  --color-ribbon-light: #FFF1E8;     /* Soft Crusta tint */
 
-  --color-blush: #C7B48A;            /* Stripe 3: Warm Sand / Ochre supporting tone */
-  --color-blush-light: #F8F4EC;
+  --color-caramel: #2D685A;          /* Deep Patina for text & links on light (6.4:1) */
+  --color-caramel-hover: #235347;
+  --color-caramel-light: #E8F3F0;    /* Soft Patina tint */
 
-  --color-spruce: #1D3B2F;           /* Primary Forest Green */
-  --color-spruce-light: #E7EFEA;
+  --color-mocha: #233C4B;            /* Blue Dianne anchor badges & header buttons */
+  --color-mocha-hover: #1A2F3C;
+  --color-mocha-light: #E7EEF2;
 
-  /* Category Palette 01: Coral / Sunset */
-  --color-cat-coral-primary: #FF9A86;
-  --color-cat-coral-secondary: #FFB399;
-  --color-cat-coral-supporting: #FFD7A6;
-  --color-cat-coral-bg: #FFF0BD;
+  --color-blush: #FAC846;            /* Bright Sun highlight accent */
+  --color-blush-light: #FFF8DF;      /* Soft Bright Sun wash */
 
-  /* Category Palette 02: Blush / Rose */
-  --color-cat-rose-primary: #E2B4BE;
-  --color-cat-rose-secondary: #F7D6CF;
-  --color-cat-rose-bg: #FFF5F4;
-  --color-cat-rose-contrast: #4A4A4A;
+  --color-spruce: #2E6457;           /* Patina verified/success text on light (6.6:1) */
+  --color-spruce-light: #EAF4EC;     /* Soft Olivine/Patina success wash */
 
-  /* Category Palette 03: Forest / Earth */
-  --color-cat-earth-primary: #1D3B2F;
-  --color-cat-earth-secondary: #7E8C69;
-  --color-cat-earth-supporting: #C7B48A;
-  --color-cat-earth-bg: #F4F0E5;
-
-  /* Category Palette 04: Deep Teal / Emerald */
-  --color-cat-teal-primary: #0A2328;
-  --color-cat-teal-secondary: #125450;
-  --color-cat-teal-accent: #29835F;
-  --color-cat-teal-supporting: #8BBB93;
-
-  /* Surface & Elevation variables */
-  --surface-paper: #ffffff;
-  --shadow-ambient: rgba(29, 59, 47, 0.06);
-  --shadow-tint: rgba(126, 140, 105, 0.09);
+  /* Elevation & Depth */
+  --shadow-ambient: rgba(35, 60, 75, 0.06);
+  --shadow-tint: rgba(95, 155, 140, 0.09);
 }
 
 .dark, [data-theme="dark"] {
-  /* Night Mode Foundations (Deep Forest Pine Obsidian & Elevated Bio-surfaces) */
-  --color-cotton: #0E1A15;           /* Deep Forest canvas */
-  --color-parchment: #253D31;        /* Elevated card border */
-  --color-parchment-light: #1A3126;  /* Subtle dark surface */
+  /* ==========================================================================
+   * NIGHT MODE — DEEP BLUE DIANNE SLATE & LUMINOUS BOTANICAL ACCENTS
+   * ========================================================================== */
+  --color-cotton: #101D25;           /* Deep Blue Dianne abyssal canvas */
+  --color-parchment: #2D4A5B;        /* Crisp slate border */
+  --color-parchment-light: #1D3340;  /* Subtle elevated slate control surface */
+  --surface-paper: #172934;          /* Rich Blue Dianne card surface */
 
-  --color-ink: #F4F0E5;              /* Stripe 4: Soft Cream / Warm Linen typography */
-  --color-ink-muted: #E8E2D5;        /* Crisp readable light muted */
-  --color-slate-muted: #B8C9B9;      /* Bright, high-contrast readable sage copy (8.7:1) */
+  --color-ink: #F2F6F6;              /* Crisp porcelain ink (13.6:1 on card) */
+  --color-ink-muted: #DCE6E8;        /* High-contrast secondary text */
+  --color-slate-muted: #9CB4C0;      /* Accessible slate muted copy (6.9:1 on card) */
 
-  --color-ribbon: #E8838E;
-  --color-ribbon-hover: #F2959E;
-  --color-ribbon-light: #2A1719;
+  --color-ribbon: #FF7D2D;           /* Vivid Crusta (5.5:1+ on dark surfaces) */
+  --color-ribbon-hover: #FF9452;
+  --color-ribbon-light: #352116;     /* Warm amber-ember wash */
 
-  --color-caramel: #A9BC95;          /* Luminous Sage accent */
-  --color-caramel-hover: #BCD0A8;
-  --color-caramel-light: #192C21;
+  --color-caramel: #7DB9AA;          /* Luminous Patina for dark text & links (6.5:1) */
+  --color-caramel-hover: #96CCC0;
+  --color-caramel-light: #183236;    /* Deep Patina tint */
 
-  --color-mocha: #C7B48A;            /* Stripe 3: Sand highlight in dark mode */
-  --color-mocha-hover: #D8C7A0;
-  --color-mocha-light: #222E25;
+  --color-mocha: #FAC846;            /* Luminous Bright Sun highlight */
+  --color-mocha-hover: #FCD56B;
+  --color-mocha-light: #2D2A19;
 
-  --color-blush: #C7B48A;
-  --color-blush-light: #28241D;
+  --color-blush: #FAC846;            /* Bright Sun */
+  --color-blush-light: #2B2718;
 
-  --color-spruce: #67B68A;           /* Elevated Forest emerald */
-  --color-spruce-light: #14281E;
+  --color-spruce: #A0C382;           /* Exact Olivine swatch (8.6:1 on canvas) */
+  --color-spruce-light: #1A3027;     /* Deep Olivine wash */
 
-  /* Category Palette 01: Coral / Sunset (Dark Mode) */
-  --color-cat-coral-primary: #FFA896;
-  --color-cat-coral-secondary: #FFBEA8;
-  --color-cat-coral-supporting: #FFE0B5;
-  --color-cat-coral-bg: #3D221A;
-
-  /* Category Palette 02: Blush / Rose (Dark Mode) */
-  --color-cat-rose-primary: #EEC4CD;
-  --color-cat-rose-secondary: #F9DDD6;
-  --color-cat-rose-bg: #2C1920;
-  --color-cat-rose-contrast: #F0F0F0;
-
-  /* Category Palette 03: Forest / Earth (Dark Mode) */
-  --color-cat-earth-primary: #9BB085;
-  --color-cat-earth-secondary: #B1C49A;
-  --color-cat-earth-supporting: #DFD0AC;
-  --color-cat-earth-bg: #162720;
-
-  /* Category Palette 04: Deep Teal / Emerald (Dark Mode) */
-  --color-cat-teal-primary: #34A076;
-  --color-cat-teal-secondary: #44B98B;
-  --color-cat-teal-accent: #4EDAA5;
-  --color-cat-teal-supporting: #96C89E;
-
-  /* Surface & Elevation variables (Dark) */
-  --surface-paper: #14251D;          /* Rich elevated forest card */
-  --shadow-ambient: rgba(0, 0, 0, 0.55);
-  --shadow-tint: rgba(0, 0, 0, 0.45);
+  --shadow-ambient: rgba(5, 11, 15, 0.55);
+  --shadow-tint: rgba(5, 11, 15, 0.35);
 }
 
 @theme {
@@ -147,8 +115,15 @@
   --color-spruce: var(--color-spruce);
   --color-spruce-light: var(--color-spruce-light);
 
-  --font-serif: "Newsreader", "Playfair Display", "Iowan Old Style", "Apple Garamond", "Baskerville", "Times New Roman", serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-dianne: #233C4B;
+  --color-crusta: #FF7D2D;
+  --color-sun: #FAC846;
+  --color-olivine: #A0C382;
+  --color-patina: #5F9B8C;
+
+  --font-serif: var(--font-fraunces), "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
@@ -162,64 +137,72 @@
     -webkit-font-smoothing: antialiased;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #FF7D2D;
+    outline-offset: 2px;
+  }
 }
 
-/* Tactile Luxury Stationery & Paper Utilities */
+/* Crisp Architectural Surface Cards */
 .paper-tag {
   background-color: var(--surface-paper);
   border: 1px solid var(--color-parchment);
-  box-shadow: 0 1px 3px var(--shadow-ambient), 0 8px 24px -4px var(--shadow-tint);
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 1px 2px var(--shadow-ambient), 0 8px 24px -6px var(--shadow-tint);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Guarantee dark mode surface isolation for stationery cards */
 .dark .paper-tag,
 [data-theme="dark"] .paper-tag {
-  background-color: var(--surface-paper) !important;
+  background-color: var(--surface-paper);
   border-color: var(--color-parchment);
 }
 
-/* Material Design 3 Elevation Tiers */
+/* Elevation Tiers */
 .md-elevation-1 {
-  box-shadow: 0 1px 3px var(--shadow-ambient), 0 2px 6px -1px var(--shadow-tint);
+  box-shadow: 0 1px 3px var(--shadow-ambient), 0 4px 12px -2px var(--shadow-tint);
 }
 
 .md-elevation-2 {
-  box-shadow: 0 4px 14px -2px var(--shadow-ambient), 0 8px 24px -4px var(--shadow-tint);
+  box-shadow: 0 6px 18px -4px var(--shadow-ambient), 0 12px 28px -6px var(--shadow-tint);
 }
 
 .md-elevation-3 {
-  box-shadow: 0 10px 30px -4px var(--shadow-ambient), 0 16px 40px -8px var(--shadow-tint);
+  box-shadow: 0 12px 32px -6px var(--shadow-ambient), 0 20px 44px -10px var(--shadow-tint);
 }
 
 .md-elevation-4 {
-  box-shadow: 0 20px 48px -8px var(--shadow-ambient), 0 28px 64px -12px var(--shadow-tint);
+  box-shadow: 0 20px 50px -8px var(--shadow-ambient), 0 32px 64px -12px var(--shadow-tint);
 }
 
-.paper-perforation {
-  background-image: radial-gradient(circle at center, var(--color-parchment) 1.5px, transparent 1.5px);
-  background-size: 8px 8px;
+/* Subtle Architectural Dot Grid */
+.coastal-grid-bg {
+  background-image: radial-gradient(circle at 1px 1px, rgba(95, 155, 140, 0.18) 1px, transparent 0);
+  background-size: 24px 24px;
 }
 
-.posh-gradient-border {
-  border: 1px solid transparent;
-  background: linear-gradient(to bottom right, var(--surface-paper), var(--color-cotton)) padding-box,
-              linear-gradient(to bottom right, #7E8C69, #C7B48A) border-box;
+.dark .coastal-grid-bg,
+[data-theme="dark"] .coastal-grid-bg {
+  background-image: radial-gradient(circle at 1px 1px, rgba(95, 155, 140, 0.14) 1px, transparent 0);
 }
 
-/* Material State Layers and Buttons */
+/* Primary Action Button: Deep Blue Dianne in Day Mode, Vibrant Crusta in Night Mode */
 .posh-button-primary {
-  background: linear-gradient(135deg, #1D3B2F 0%, #152C23 100%);
-  color: #F4F0E5;
-  border: 1px solid rgba(199, 180, 138, 0.35);
-  box-shadow: 0 2px 6px rgba(29, 59, 47, 0.25), 0 10px 20px -5px rgba(29, 59, 47, 0.2);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  background-color: #233C4B;
+  color: #F6F8F7;
+  border: 1px solid rgba(95, 155, 140, 0.35);
+  box-shadow: 0 2px 6px rgba(35, 60, 75, 0.2), 0 8px 18px -6px rgba(35, 60, 75, 0.25);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .posh-button-primary:hover {
-  background: linear-gradient(135deg, #264C3D 0%, #1D3B2F 100%);
+  background-color: #1A2F3C;
   color: #FFFFFF;
-  box-shadow: 0 4px 14px rgba(29, 59, 47, 0.35);
+  box-shadow: 0 4px 14px rgba(35, 60, 75, 0.3);
   transform: translateY(-1px);
 }
 
@@ -228,53 +211,54 @@
 }
 
 .posh-button-primary:disabled {
-  background: var(--color-parchment-light) !important;
+  background-color: var(--color-parchment-light) !important;
   color: var(--color-slate-muted) !important;
   border-color: var(--color-parchment) !important;
   box-shadow: none !important;
-  opacity: 0.85 !important;
+  opacity: 0.78 !important;
   cursor: not-allowed;
   transform: none !important;
 }
 
-/* Night Mode Primary Button - High Contrast Earth/Sage with Dark Forest Text */
 .dark .posh-button-primary,
 [data-theme="dark"] .posh-button-primary {
-  background: linear-gradient(135deg, #7E8C69 0%, #687754 100%);
-  color: #0E1A15 !important;
-  border: 1px solid rgba(199, 180, 138, 0.4);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(126, 140, 105, 0.4);
-  font-weight: 600;
+  background-color: #FF7D2D;
+  color: #111E26 !important;
+  border: 1px solid rgba(250, 200, 70, 0.45);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  font-weight: 700;
 }
 
 .dark .posh-button-primary:hover,
 [data-theme="dark"] .posh-button-primary:hover {
-  background: linear-gradient(135deg, #91A07B 0%, #7E8C69 100%);
-  color: #08110D !important;
-  box-shadow: 0 4px 14px rgba(126, 140, 105, 0.4);
+  background-color: #FF914D;
+  color: #0B141A !important;
+  box-shadow: 0 6px 18px rgba(255, 125, 45, 0.3);
 }
 
 .dark .posh-button-primary:disabled,
 [data-theme="dark"] .posh-button-primary:disabled {
-  background: #182C22 !important;
-  color: #8EAA94 !important;
-  border: 1px solid #284436 !important;
+  background-color: #1D3340 !important;
+  color: #7D99A6 !important;
+  border-color: #2D4A5B !important;
   box-shadow: none !important;
-  opacity: 0.95 !important;
-  cursor: not-allowed;
-  transform: none !important;
+  opacity: 0.85 !important;
 }
 
+/* Vivid Crusta Action Button (Reserve Gift / High-Emphasis CTA) */
 .posh-button-rose {
-  background: linear-gradient(135deg, var(--color-ribbon) 0%, #A85450 100%);
-  color: #FFFFFF;
-  box-shadow: 0 2px 6px rgba(199, 107, 102, 0.25), 0 10px 20px -5px rgba(199, 107, 102, 0.3);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  background-color: #FF7D2D;
+  color: #142530;
+  border: 1px solid rgba(35, 60, 75, 0.18);
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(255, 125, 45, 0.25), 0 8px 18px -6px rgba(255, 125, 45, 0.3);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .posh-button-rose:hover {
-  background: linear-gradient(135deg, #B55752 0%, #994844 100%);
-  box-shadow: 0 4px 16px rgba(199, 107, 102, 0.4);
+  background-color: #FF8F4A;
+  color: #0E1B23;
+  box-shadow: 0 6px 18px rgba(255, 125, 45, 0.38);
   transform: translateY(-1px);
 }
 
@@ -282,42 +266,38 @@
   transform: translateY(0px) scale(0.99);
 }
 
-/* Material Surface Ripple / Active Touch Target */
+.posh-button-rose:disabled {
+  background-color: var(--color-parchment-light) !important;
+  color: var(--color-slate-muted) !important;
+  border-color: var(--color-parchment) !important;
+  box-shadow: none !important;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* Accessible Sun & Olivine Accent Utilities */
+.badge-sun {
+  background-color: #FAC846;
+  color: #233C4B;
+}
+
+.badge-olivine {
+  background-color: #A0C382;
+  color: #233C4B;
+}
+
 .md-tap-target {
   min-height: 44px;
   min-width: 44px;
 }
 
-.md-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.375rem 0.75rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  border: 1px solid var(--color-parchment);
-  background-color: var(--surface-paper);
-  transition: all 0.15s ease-in-out;
-  cursor: pointer;
+/* Scrollbar utilities */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
-
-.md-chip:hover {
-  background-color: var(--color-parchment-light);
-  border-color: var(--color-caramel);
-}
-
-.md-chip-active {
-  background-color: var(--color-mocha);
-  color: #F4F0E5;
-  border-color: var(--color-mocha);
-}
-
-.dark .md-chip-active,
-[data-theme="dark"] .md-chip-active {
-  background-color: var(--color-caramel);
-  color: #0E1A15;
-  border-color: var(--color-caramel);
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Universal Dark Form Inputs & Textareas */
@@ -327,7 +307,7 @@
 [data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
 [data-theme="dark"] select,
 [data-theme="dark"] textarea {
-  background-color: var(--surface-paper);
+  background-color: #111E26;
   color: var(--color-ink);
   border-color: var(--color-parchment);
 }
@@ -337,5 +317,14 @@
 [data-theme="dark"] input::placeholder,
 [data-theme="dark"] textarea::placeholder {
   color: var(--color-slate-muted);
-  opacity: 0.75;
+  opacity: 0.78;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

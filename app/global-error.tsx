@@ -38,30 +38,30 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body style={{ backgroundColor: '#F4F0E5', color: '#1D3B2F', fontFamily: 'system-ui, sans-serif' }}>
+      <body style={{ backgroundColor: '#F6F8F7', color: '#233C4B', fontFamily: 'system-ui, sans-serif' }}>
         <main style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-          <div style={{ maxWidth: '32rem', width: '100%', backgroundColor: '#ffffff', borderRadius: '1.5rem', padding: '2rem', border: '1px solid #DFD7C2', boxShadow: '0 4px 14px -2px rgba(29, 59, 47, 0.08)' }}>
+          <div style={{ maxWidth: '32rem', width: '100%', backgroundColor: '#ffffff', borderRadius: '1.5rem', padding: '2rem', border: '1px solid #D3DFE0', boxShadow: '0 8px 24px -4px rgba(35, 60, 75, 0.12)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
-              <div style={{ width: '3rem', height: '3rem', borderRadius: '1rem', backgroundColor: '#FBF2F1', border: '1px solid rgba(199, 107, 102, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#C76B66' }}>
+              <div style={{ width: '3rem', height: '3rem', borderRadius: '1rem', backgroundColor: 'rgba(255, 125, 45, 0.14)', border: '1px solid rgba(255, 125, 45, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#C84B06' }}>
                 {errorInfo.isDatabaseError ? <Database style={{ width: '1.5rem', height: '1.5rem' }} /> : <AlertOctagon style={{ width: '1.5rem', height: '1.5rem' }} />}
               </div>
               <div>
-                <span style={{ fontSize: '0.625rem', textTransform: 'uppercase', fontWeight: 'bold', letterSpacing: '0.05em', color: '#C76B66' }}>
+                <span style={{ fontSize: '0.625rem', textTransform: 'uppercase', fontWeight: 'bold', letterSpacing: '0.05em', color: '#C84B06' }}>
                   {errorInfo.isDatabaseError ? 'Database System Exception' : 'Application Exception'}
                 </span>
-                <h1 style={{ fontSize: '1.25rem', fontWeight: 'bold', margin: '0.25rem 0 0 0' }}>
+                <h1 style={{ fontSize: '1.25rem', fontWeight: 'bold', margin: '0.25rem 0 0 0', color: '#233C4B' }}>
                   {errorInfo.title}
                 </h1>
               </div>
             </div>
 
-            <div style={{ padding: '1rem', borderRadius: '1rem', backgroundColor: '#ECE5D6', border: '1px solid #DFD7C2', marginBottom: '1.5rem' }}>
-              <p style={{ fontSize: '0.875rem', lineHeight: '1.5', margin: 0 }}>
+            <div style={{ padding: '1rem', borderRadius: '1rem', backgroundColor: '#EAF0F0', border: '1px solid #D3DFE0', marginBottom: '1.5rem' }}>
+              <p style={{ fontSize: '0.875rem', lineHeight: '1.5', margin: 0, color: '#233C4B' }}>
                 {error.message || errorInfo.message}
               </p>
               {errorInfo.suggestion && (
-                <p style={{ fontSize: '0.75rem', color: '#1D3B2F', fontWeight: '600', marginTop: '0.5rem', marginBottom: 0 }}>
-                  💡 {errorInfo.suggestion}
+                <p style={{ fontSize: '0.75rem', color: '#325062', fontWeight: '600', marginTop: '0.5rem', marginBottom: 0 }}>
+                  {errorInfo.suggestion}
                 </p>
               )}
             </div>
@@ -73,8 +73,8 @@ export default function GlobalError({
                 style={{
                   flex: '1',
                   minHeight: '2.75rem',
-                  backgroundColor: '#1D3B2F',
-                  color: '#F4F0E5',
+                  backgroundColor: '#233C4B',
+                  color: '#F6F8F7',
                   border: 'none',
                   borderRadius: '0.875rem',
                   fontSize: '0.875rem',
@@ -86,7 +86,7 @@ export default function GlobalError({
                   gap: '0.5rem',
                 }}
               >
-                <RefreshCw style={{ width: '1rem', height: '1rem' }} />
+                <RefreshCw style={{ width: '1rem', height: '1rem', color: '#FAC846' }} />
                 <span>Reload Application</span>
               </button>
 
@@ -96,8 +96,8 @@ export default function GlobalError({
                 style={{
                   minHeight: '2.75rem',
                   backgroundColor: '#ffffff',
-                  color: '#385547',
-                  border: '1px solid #DFD7C2',
+                  color: '#325062',
+                  border: '1px solid #D3DFE0',
                   borderRadius: '0.875rem',
                   fontSize: '0.75rem',
                   fontWeight: '600',
@@ -108,7 +108,7 @@ export default function GlobalError({
                   gap: '0.375rem',
                 }}
               >
-                {copied ? <Check style={{ width: '0.875rem', height: '0.875rem', color: '#059669' }} /> : <Copy style={{ width: '0.875rem', height: '0.875rem' }} />}
+                {copied ? <Check style={{ width: '0.875rem', height: '0.875rem', color: '#2E6457' }} /> : <Copy style={{ width: '0.875rem', height: '0.875rem' }} />}
                 <span>{copied ? 'Copied' : 'Copy Report'}</span>
               </button>
             </div>

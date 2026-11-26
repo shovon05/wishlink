@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import {
   DndContext,
   closestCenter,
@@ -31,6 +32,7 @@ import {
   Lock,
   Globe2,
   AlertTriangle,
+  CheckCircle2,
 } from 'lucide-react'
 import MaterialErrorBanner from '@/components/MaterialErrorBanner'
 
@@ -60,9 +62,9 @@ export default function SortableAddresses({
   const [addresses, setAddresses] = useState<AddressItem[]>(initial)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<unknown | null>(null)
+  const [successMsg, setSuccessMsg] = useState('')
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
 
-  // Address entry state
   const [label, setLabel] = useState(LABELS[0])
   const [recipientName, setRecipientName] = useState('')
   const [street1, setStreet1] = useState('')
@@ -80,6 +82,11 @@ export default function SortableAddresses({
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   )
+
+  const flashSuccess = (msg: string) => {
+    setSuccessMsg(msg)
+    setTimeout(() => setSuccessMsg(''), 3200)
+  }
 
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event
@@ -102,10 +109,7 @@ export default function SortableAddresses({
           p_address_ids: newAddresses.map((a) => a.id),
         })
 
-        if (rpcError) {
-          throw rpcError
-        }
-
+        if (rpcError) throw rpcError
         router.refresh()
       } catch (err) {
         setAddresses(previousAddresses)
@@ -121,7 +125,6 @@ export default function SortableAddresses({
       return
     }
 
-    // Assemble formatted international address string
     const lines: string[] = []
     if (recipientName.trim()) lines.push(`Attn: ${recipientName.trim()}`)
     lines.push(street1.trim())
@@ -169,6 +172,7 @@ export default function SortableAddresses({
         setRegion('')
         setPostalCode('')
         setPhone('')
+        flashSuccess('Delivery destination saved securely.')
         router.refresh()
       }
     } catch (err) {
@@ -189,6 +193,7 @@ export default function SortableAddresses({
       const { error: delError } = await supabase.from('addresses').delete().eq('id', id)
       if (delError) throw delError
 
+      flashSuccess('Destination removed.')
       router.refresh()
     } catch (err) {
       setAddresses(prev)
@@ -208,6 +213,7 @@ export default function SortableAddresses({
 
       if (rpcError) throw rpcError
 
+      flashSuccess('Primary default destination updated.')
       router.refresh()
     } catch (err) {
       setAddresses(prev)
@@ -215,26 +221,32 @@ export default function SortableAddresses({
     }
   }
 
+  const isMfaError =
+    Boolean(error) &&
+    typeof error === 'object' &&
+    error !== null &&
+    (String((error as { code?: unknown }).code || '') === '42501' ||
+      String((error as { message?: unknown }).message || '').toLowerCase().includes('aal2') ||
+      String((error as { message?: unknown }).message || '').toLowerCase().includes('mfa'))
+
   return (
     <div className="space-y-6 transition-colors">
-      {/* Explicit Consent Privacy Guarantee Notice */}
-      <div className="paper-tag rounded-3xl p-5 sm:p-6 border border-parchment dark:border-[#253D31] bg-white dark:bg-[#14251D] space-y-3 md-elevation-1">
+      {/* Strict Consent Guarantee Notice */}
+      <div className="paper-tag rounded-3xl p-5 sm:p-6 border border-parchment bg-surface-paper space-y-3 md-elevation-1">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-spruce dark:text-[#8BBB93]" />
-              <h3 className="font-serif font-bold text-sm text-ink dark:text-[#F4F0E5]">
-                Strict Consent Guarantee
-              </h3>
+              <ShieldCheck className="w-4 h-4 text-spruce" />
+              <h3 className="font-serif font-bold text-sm text-ink">Strict Consent Guarantee</h3>
             </div>
-            <p className="text-xs text-slate-muted dark:text-[#B8C9B9] leading-relaxed">
+            <p className="text-xs text-slate-muted leading-relaxed">
               Your addresses are never disclosed automatically or displayed on your public wishlist.
               Each gifter must reserve an item, and you explicitly choose which destination to
               approve for every individual gift.
             </p>
           </div>
 
-          <div className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-spruce-light dark:bg-[#14261E] text-spruce dark:text-[#8BBB93] border border-spruce/30 shrink-0">
+          <div className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-spruce-light text-spruce border border-spruce/30 shrink-0">
             <Lock className="w-3.5 h-3.5" />
             <span>Per-Request Approval</span>
           </div>
@@ -244,40 +256,60 @@ export default function SortableAddresses({
       {/* Add New Address Card */}
       <form
         onSubmit={handleAdd}
-        className="paper-tag rounded-3xl p-6 sm:p-7 space-y-5 border border-parchment dark:border-[#253D31] bg-white dark:bg-[#14251D] md-elevation-1"
+        className="paper-tag rounded-3xl p-6 sm:p-7 space-y-5 border border-parchment bg-surface-paper md-elevation-1"
       >
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-base font-serif font-bold text-ink dark:text-[#F4F0E5]">
-              Add Delivery Address
-            </h3>
-            <p className="text-xs text-slate-muted dark:text-[#B8C9B9]">
+            <h3 className="text-base font-serif font-bold text-ink">Add Delivery Address</h3>
+            <p className="text-xs text-slate-muted">
               International destinations supported. Disclosed strictly upon your per-gift approval.
             </p>
           </div>
-          <Globe2 className="w-4 h-4 text-caramel/70" />
+          <Globe2 className="w-4 h-4 text-caramel/80" />
         </div>
 
         {Boolean(error) && (
-          <MaterialErrorBanner
-            error={error}
-            onDismiss={() => setError(null)}
-            fallbackMessage="Failed to update database delivery addresses."
-          />
+          <div className="space-y-2">
+            <MaterialErrorBanner
+              error={error}
+              onDismiss={() => setError(null)}
+              fallbackMessage="Failed to update database delivery addresses."
+            />
+            {isMfaError && (
+              <div className="px-4 py-2.5 rounded-xl bg-[#FFF8DF] dark:bg-[#2B2718] border border-[#FAC846]/60 text-xs flex items-center justify-between gap-3">
+                <span className="text-ink font-medium">
+                  Two-factor verification (AAL2) may be required for address changes.
+                </span>
+                <Link
+                  href="/mfa-challenge"
+                  className="font-bold text-ribbon underline shrink-0"
+                >
+                  Verify 2FA session
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
+
+        {successMsg && (
+          <div className="p-3.5 rounded-2xl bg-spruce-light border border-spruce/35 text-xs font-semibold text-spruce flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{successMsg}</span>
+          </div>
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="text-[11px] font-semibold text-slate-muted dark:text-[#B8C9B9] block mb-1">
+            <label className="text-[11px] font-semibold text-slate-muted block mb-1">
               Address Label
             </label>
             <select
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-parchment dark:border-[#253D31] rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel min-h-[44px]"
+              className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
             >
               {LABELS.map((l) => (
-                <option key={l} value={l} className="dark:bg-[#14251D] dark:text-[#F4F0E5]">
+                <option key={l} value={l}>
                   {l}
                 </option>
               ))}
@@ -285,23 +317,23 @@ export default function SortableAddresses({
           </div>
 
           <div className="sm:col-span-2">
-            <label className="text-[11px] font-semibold text-slate-muted dark:text-[#B8C9B9] block mb-1">
+            <label className="text-[11px] font-semibold text-slate-muted block mb-1">
               Recipient Name (Optional)
             </label>
             <input
               type="text"
               maxLength={100}
-              placeholder="e.g. Elena Vance"
+              placeholder="e.g. Jordan Patel"
               value={recipientName}
               onChange={(e) => setRecipientName(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-parchment dark:border-[#253D31] rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel min-h-[44px]"
+              className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
             />
           </div>
         </div>
 
         <div className="space-y-3">
           <div>
-            <label className="text-[11px] font-semibold text-slate-muted dark:text-[#B8C9B9] block mb-1">
+            <label className="text-[11px] font-semibold text-slate-muted block mb-1">
               Street Address Line 1 *
             </label>
             <input
@@ -311,12 +343,12 @@ export default function SortableAddresses({
               placeholder="e.g. 742 Evergreen Terrace or House 12, Road 5"
               value={street1}
               onChange={(e) => setStreet1(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-parchment dark:border-[#253D31] rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel min-h-[44px]"
+              className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
             />
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold text-slate-muted dark:text-[#B8C9B9] block mb-1">
+            <label className="text-[11px] font-semibold text-slate-muted block mb-1">
               Apartment, Suite, Unit, Building (Optional)
             </label>
             <input
@@ -325,13 +357,13 @@ export default function SortableAddresses({
               placeholder="e.g. Apt 4B or Block C"
               value={street2}
               onChange={(e) => setStreet2(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-parchment dark:border-[#253D31] rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel min-h-[44px]"
+              className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="text-[11px] font-semibold text-slate-muted dark:text-[#B8C9B9] block mb-1">
+              <label className="text-[11px] font-semibold text-slate-muted block mb-1">
                 City / Locality *
               </label>
               <input
@@ -341,12 +373,12 @@ export default function SortableAddresses({
                 placeholder="e.g. Springfield or Dhaka"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-parchment dark:border-[#253D31] rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel min-h-[44px]"
+                className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
               />
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-slate-muted dark:text-[#B8C9B9] block mb-1">
+              <label className="text-[11px] font-semibold text-slate-muted block mb-1">
                 State / Province / Region
               </label>
               <input
@@ -355,12 +387,12 @@ export default function SortableAddresses({
                 placeholder="e.g. OR or Dhaka Division"
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-parchment dark:border-[#253D31] rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel min-h-[44px]"
+                className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
               />
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-slate-muted dark:text-[#B8C9B9] block mb-1">
+              <label className="text-[11px] font-semibold text-slate-muted block mb-1">
                 Postal / ZIP Code
               </label>
               <input
@@ -369,14 +401,14 @@ export default function SortableAddresses({
                 placeholder="e.g. 97477 or 1212"
                 value={postalCode}
                 onChange={(e) => setPostalCode(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-parchment dark:border-[#253D31] rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel min-h-[44px]"
+                className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-semibold text-slate-muted dark:text-[#B8C9B9] block mb-1">
+              <label className="text-[11px] font-semibold text-slate-muted block mb-1">
                 Country *
               </label>
               <input
@@ -386,12 +418,12 @@ export default function SortableAddresses({
                 placeholder="e.g. United States, Bangladesh, Germany, Japan"
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-parchment dark:border-[#253D31] rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel min-h-[44px]"
+                className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
               />
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-slate-muted dark:text-[#B8C9B9] block mb-1">
+              <label className="text-[11px] font-semibold text-slate-muted block mb-1">
                 Phone Number (Courier only, optional)
               </label>
               <input
@@ -400,7 +432,7 @@ export default function SortableAddresses({
                 placeholder="e.g. +1 555-0199 or +880 1711-000000"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-parchment dark:border-[#253D31] rounded-xl text-xs bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel min-h-[44px]"
+                className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
               />
             </div>
           </div>
@@ -424,14 +456,14 @@ export default function SortableAddresses({
 
       {/* Saved Addresses List */}
       <div className="space-y-3">
-        <h3 className="text-sm font-serif font-bold text-ink dark:text-[#F4F0E5] px-1">
+        <h3 className="text-sm font-serif font-bold text-ink px-1">
           Saved Destinations ({addresses.length})
         </h3>
 
         {addresses.length === 0 ? (
-          <div className="p-8 text-center rounded-3xl paper-tag border border-parchment dark:border-[#253D31] bg-white dark:bg-[#14251D] space-y-2">
-            <MapPin className="w-8 h-8 text-caramel/40 mx-auto stroke-1" />
-            <p className="text-xs text-slate-muted dark:text-[#B8C9B9]">
+          <div className="p-8 text-center rounded-3xl paper-tag border border-parchment bg-surface-paper space-y-2">
+            <MapPin className="w-8 h-8 text-caramel/45 mx-auto stroke-1" />
+            <p className="text-xs text-slate-muted">
               No addresses saved yet. Add a destination above so you can select it when approving
               gift requests.
             </p>
@@ -496,14 +528,15 @@ function SortableAddressRow({
     <div
       ref={setNodeRef}
       style={style}
-      className="p-4 rounded-2xl paper-tag border border-parchment dark:border-[#253D31] bg-white dark:bg-[#14251D] flex flex-col sm:flex-row sm:items-center justify-between gap-3 group hover:border-caramel/40 transition-colors shadow-2xs"
+      className="p-4 rounded-2xl paper-tag border border-parchment bg-surface-paper flex flex-col sm:flex-row sm:items-center justify-between gap-3 group hover:border-[#5F9B8C] transition-colors shadow-2xs"
     >
       <div className="flex items-start sm:items-center gap-3 min-w-0">
         <button
           type="button"
           {...attributes}
           {...listeners}
-          className="cursor-grab active:cursor-grabbing p-1.5 text-slate-muted/50 hover:text-ink dark:text-[#B8C9B9] dark:hover:text-[#F4F0E5] rounded-lg hover:bg-parchment-light dark:hover:bg-[#1A3126] transition-colors mt-0.5 sm:mt-0"
+          aria-label="Drag to reorder destination"
+          className="cursor-grab active:cursor-grabbing p-1.5 text-slate-muted hover:text-ink rounded-lg hover:bg-parchment-light transition-colors mt-0.5 sm:mt-0"
           title="Drag to reorder preference"
         >
           <GripVertical className="w-4 h-4" />
@@ -511,16 +544,16 @@ function SortableAddressRow({
 
         <div className="min-w-0 space-y-0.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-semibold text-ink dark:text-[#F4F0E5] font-serif">
+            <span className="text-xs font-semibold text-ink font-serif">
               {address.label || 'Destination'}
             </span>
             {address.is_default && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-caramel/15 text-caramel border border-caramel/30">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold badge-sun border border-[#E5AE24]/40">
                 Primary Default
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-muted dark:text-[#B8C9B9] whitespace-pre-line font-sans">
+          <p className="text-xs text-slate-muted whitespace-pre-line font-sans">
             {address.full_address}
           </p>
         </div>
@@ -531,31 +564,29 @@ function SortableAddressRow({
           <button
             type="button"
             onClick={() => onSetDefault(address.id)}
-            className="p-2 text-slate-muted hover:text-caramel hover:bg-parchment-light dark:hover:bg-[#1A3126] rounded-xl transition-colors cursor-pointer text-xs flex items-center gap-1"
+            className="p-2 text-slate-muted hover:text-ink hover:bg-parchment-light rounded-xl transition-colors cursor-pointer text-xs flex items-center gap-1"
             title="Make primary default"
           >
-            <Star className="w-4 h-4 stroke-[1.8]" />
+            <Star className="w-4 h-4 stroke-[1.8] text-[#FAC846]" />
             <span className="text-[11px] sm:hidden font-medium">Make Default</span>
           </button>
         )}
 
         {isConfirming ? (
-          <div className="flex items-center gap-1.5 bg-rose-50 dark:bg-rose-950/40 p-1 rounded-xl border border-rose-200 dark:border-rose-900/60">
-            <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-            <span className="text-[11px] text-rose-700 dark:text-rose-300 font-semibold">
-              Delete?
-            </span>
+          <div className="flex items-center gap-1.5 bg-ribbon-light p-1 rounded-xl border border-ribbon/35">
+            <AlertTriangle className="w-3.5 h-3.5 text-ribbon" />
+            <span className="text-[11px] text-ribbon font-semibold">Delete?</span>
             <button
               type="button"
               onClick={() => onDelete(address.id)}
-              className="px-2 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold hover:bg-rose-700 cursor-pointer"
+              className="px-2 py-1 rounded-lg bg-[#FF7D2D] text-[#142530] text-[10px] font-bold hover:bg-[#FF8F4A] cursor-pointer"
             >
               Yes
             </button>
             <button
               type="button"
               onClick={() => setConfirmDeleteId(null)}
-              className="px-2 py-1 rounded-lg bg-white dark:bg-[#1A3126] text-ink dark:text-[#F4F0E5] text-[10px] font-semibold border border-stone-300 dark:border-[#253D31] cursor-pointer"
+              className="px-2 py-1 rounded-lg bg-surface-paper text-ink text-[10px] font-semibold border border-parchment cursor-pointer"
             >
               Cancel
             </button>
@@ -564,8 +595,9 @@ function SortableAddressRow({
           <button
             type="button"
             onClick={() => setConfirmDeleteId(address.id)}
-            className="p-2 text-slate-muted hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl transition-colors cursor-pointer"
+            className="p-2 text-slate-muted hover:text-ribbon hover:bg-ribbon-light rounded-xl transition-colors cursor-pointer"
             title="Delete destination"
+            aria-label="Delete destination"
           >
             <Trash2 className="w-4 h-4" />
           </button>

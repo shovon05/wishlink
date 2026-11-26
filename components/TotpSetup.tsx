@@ -5,18 +5,19 @@ import { createClient } from '@/lib/supabase/client'
 import MaterialErrorBanner from '@/components/MaterialErrorBanner'
 import { Copy, CheckCircle2, ShieldCheck, Check, KeyRound, Loader2 } from 'lucide-react'
 
-export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () => void; onCancel?: () => void } = {}) {
+export default function TotpSetup({
+  onComplete,
+  onCancel,
+}: { onComplete?: () => void; onCancel?: () => void } = {}) {
   const supabase = createClient()
   const [loading, setLoading] = useState(true)
   const [isEnrolled, setIsEnrolled] = useState(false)
   const [factorId, setFactorId] = useState('')
 
-  // Setup states
   const [qrCode, setQrCode] = useState('')
   const [secret, setSecret] = useState('')
   const [verifyCode, setVerifyCode] = useState('')
 
-  // UI states
   const [errorState, setErrorState] = useState<unknown>(null)
   const [successMsg, setSuccessMsg] = useState('')
   const [actionLoading, setActionLoading] = useState(false)
@@ -29,7 +30,7 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
       try {
         const { data } = await supabase.auth.mfa.listFactors()
         if (!ignore && data && data.totp.length > 0) {
-          const verifiedFactor = data.totp.find(f => f.status === 'verified')
+          const verifiedFactor = data.totp.find((f) => f.status === 'verified')
           if (verifiedFactor) {
             setIsEnrolled(true)
             setFactorId(verifiedFactor.id)
@@ -87,7 +88,7 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
       const verify = await supabase.auth.mfa.verify({
         factorId,
         challengeId: challenge.data.id,
-        code: verifyCode
+        code: verifyCode,
       })
 
       if (verify.error) throw verify.error
@@ -137,21 +138,22 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
 
   if (loading) {
     return (
-      <div className="paper-tag rounded-3xl p-6 text-xs text-slate-muted dark:text-[#B8C9B9] bg-white dark:bg-[#14251D] border border-parchment dark:border-[#253D31]">
+      <div className="paper-tag rounded-3xl p-6 text-xs text-slate-muted bg-surface-paper border border-parchment">
         Checking Two-Factor Authentication status...
       </div>
     )
   }
 
   return (
-    <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-5 bg-white dark:bg-[#14251D] border border-parchment dark:border-[#253D31]">
+    <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-5 bg-surface-paper border border-parchment">
       <div>
-        <h2 className="text-base font-serif font-bold text-ink dark:text-[#F4F0E5] flex items-center gap-2">
+        <h2 className="text-base font-serif font-bold text-ink flex items-center gap-2">
           <ShieldCheck className="w-5 h-5 text-caramel stroke-[2.2]" />
           <span>Authenticator App (TOTP 2FA)</span>
         </h2>
-        <p className="text-xs text-slate-muted dark:text-[#B8C9B9] mt-1 leading-relaxed">
-          Standard RFC 6238 time-based one-time passcodes compatible with Google Authenticator, 1Password, Bitwarden, and Aegis.
+        <p className="text-xs text-slate-muted mt-1 leading-relaxed">
+          Standard RFC 6238 time-based one-time passcodes compatible with Google Authenticator,
+          1Password, Bitwarden, and Aegis.
         </p>
       </div>
 
@@ -165,36 +167,38 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
       )}
 
       {successMsg && (
-        <div className="p-3.5 rounded-2xl bg-spruce-light dark:bg-[#14261E] border border-spruce/30 text-spruce dark:text-[#8BBB93] text-xs font-semibold flex items-center gap-2">
+        <div className="p-3.5 rounded-2xl bg-spruce-light border border-spruce/30 text-spruce text-xs font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{successMsg}</span>
         </div>
       )}
 
       {isEnrolled ? (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-spruce-light/40 dark:bg-[#14261E]/40 border border-spruce/30">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-spruce-light/70 border border-spruce/30">
           <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="w-4 h-4 text-spruce dark:text-[#8BBB93]" />
+            <CheckCircle2 className="w-4 h-4 text-spruce shrink-0" />
             <div>
-              <p className="text-xs font-semibold text-spruce dark:text-[#8BBB93]">Active & Verified</p>
-              <p className="text-[11px] text-slate-muted dark:text-[#B8C9B9]">Your account is secured with 6-digit codes.</p>
+              <p className="text-xs font-semibold text-spruce">Active & Verified</p>
+              <p className="text-[11px] text-slate-muted">
+                Your account is secured with 6-digit codes.
+              </p>
             </div>
           </div>
           {confirmDisable ? (
-            <div className="flex items-center gap-1.5 bg-rose-50 dark:bg-rose-950/40 p-1.5 rounded-xl border border-rose-200 dark:border-rose-900/50">
-              <span className="text-[11px] text-rose-700 dark:text-rose-300 font-semibold px-1">Disable 2FA?</span>
+            <div className="flex items-center gap-1.5 bg-ribbon-light p-1.5 rounded-xl border border-ribbon/35">
+              <span className="text-[11px] text-ribbon font-semibold px-1">Disable 2FA?</span>
               <button
                 type="button"
                 onClick={handleDisable}
                 disabled={actionLoading}
-                className="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold hover:bg-rose-700 cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-[#FF7D2D] text-[#142530] text-[11px] font-bold hover:bg-[#FF8F4A] cursor-pointer"
               >
                 {actionLoading ? 'Removing...' : 'Yes, Disable'}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmDisable(false)}
-                className="px-2 py-1 rounded-lg bg-white dark:bg-[#1A3126] text-ink dark:text-[#F4F0E5] text-[11px] font-semibold border border-parchment dark:border-[#253D31] cursor-pointer"
+                className="px-2 py-1 rounded-lg bg-surface-paper text-ink text-[11px] font-semibold border border-parchment cursor-pointer"
               >
                 Cancel
               </button>
@@ -204,19 +208,19 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
               onClick={() => setConfirmDisable(true)}
               disabled={actionLoading}
               type="button"
-              className="text-xs font-semibold text-ribbon hover:text-red-700 dark:hover:text-rose-400 transition-colors cursor-pointer self-start sm:self-auto"
+              className="text-xs font-semibold text-ribbon hover:text-ribbon-hover transition-colors cursor-pointer self-start sm:self-auto"
             >
               Disable 2FA
             </button>
           )}
         </div>
       ) : qrCode ? (
-        <div className="space-y-4 max-w-sm mx-auto p-5 rounded-2xl bg-parchment-light/60 dark:bg-[#1A3126] border border-parchment dark:border-[#253D31] flex flex-col items-center">
-          <p className="text-xs font-semibold text-ink dark:text-[#F4F0E5] text-center">
+        <div className="space-y-4 max-w-sm mx-auto p-5 rounded-2xl bg-parchment-light border border-parchment flex flex-col items-center">
+          <p className="text-xs font-semibold text-ink text-center">
             Scan this QR code with your authenticator app
           </p>
 
-          <div className="p-3 bg-white rounded-2xl border border-parchment dark:border-[#253D31] shadow-2xs">
+          <div className="p-3 bg-white rounded-2xl border border-parchment shadow-2xs">
             {qrCode.startsWith('data:image') ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -240,25 +244,25 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
           </div>
 
           <div className="w-full space-y-1">
-            <span className="text-[10px] font-semibold text-slate-muted dark:text-[#B8C9B9] uppercase tracking-wider block">
+            <span className="text-[10px] font-semibold text-slate-muted uppercase tracking-wider block">
               Manual Setup Key
             </span>
-            <div className="flex items-center gap-2 bg-white dark:bg-[#14251D] border border-parchment dark:border-[#253D31] p-2 rounded-xl">
-              <code className="flex-1 text-xs text-ink dark:text-[#F4F0E5] font-mono break-all">{secret}</code>
+            <div className="flex items-center gap-2 bg-surface-paper border border-parchment p-2 rounded-xl">
+              <code className="flex-1 text-xs text-ink font-mono break-all">{secret}</code>
               <button
                 onClick={copySecret}
                 type="button"
-                className="p-1.5 text-slate-muted hover:text-ink dark:text-[#B8C9B9] dark:hover:text-[#F4F0E5] bg-parchment-light dark:bg-[#1A3126] rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 text-slate-muted hover:text-ink bg-parchment-light rounded-lg transition-colors cursor-pointer"
                 title="Copy secret key"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-spruce dark:text-[#8BBB93]" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? <Check className="w-3.5 h-3.5 text-spruce" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
             </div>
           </div>
 
           <div className="w-full space-y-3 pt-2">
             <div>
-              <label className="block text-xs font-semibold text-ink dark:text-[#F4F0E5] mb-1.5 text-center">
+              <label className="block text-xs font-semibold text-ink mb-1.5 text-center">
                 Enter 6-digit confirmation code
               </label>
               <input
@@ -268,7 +272,7 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
                 value={verifyCode}
                 onChange={(e) => setVerifyCode(e.target.value.replace(/[^0-9]/g, ''))}
                 placeholder="000000"
-                className="w-full text-center text-2xl font-mono tracking-[0.3em] py-2.5 border border-parchment dark:border-[#253D31] rounded-xl bg-white dark:bg-[#14251D] text-ink dark:text-[#F4F0E5] focus:outline-none focus:border-caramel focus:ring-1 focus:ring-caramel shadow-2xs"
+                className="w-full text-center text-2xl font-mono tracking-[0.3em] py-2.5 border border-parchment rounded-xl bg-surface-paper text-ink focus:outline-none focus:border-caramel shadow-2xs"
               />
             </div>
             <div className="flex items-center gap-2 pt-1">
@@ -276,7 +280,7 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-muted hover:text-ink dark:text-[#B8C9B9] dark:hover:text-[#F4F0E5] transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-muted hover:text-ink transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -307,7 +311,7 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
               </>
             ) : (
               <>
-                <KeyRound className="w-3.5 h-3.5 stroke-[2.2] text-blush" />
+                <KeyRound className="w-3.5 h-3.5 stroke-[2.2] text-[#FAC846] dark:text-[#142530]" />
                 <span>Enable Authenticator 2FA</span>
               </>
             )}
@@ -316,7 +320,7 @@ export default function TotpSetup({ onComplete, onCancel }: { onComplete?: () =>
             <button
               type="button"
               onClick={onCancel}
-              className="px-4 py-2 text-xs font-semibold text-slate-muted hover:text-ink dark:text-[#B8C9B9] dark:hover:text-[#F4F0E5] transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-slate-muted hover:text-ink transition-colors cursor-pointer"
             >
               Cancel
             </button>
