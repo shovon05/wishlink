@@ -11,18 +11,29 @@ export interface WelcomeEmailParams {
   locale?: 'en' | 'bn' | string
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 export function generateWelcomeEmail(params: WelcomeEmailParams): {
   subject: string
   html: string
   text: string
 } {
   const isBangla = params.locale === 'bn'
-  const name = (params.name || params.displayName)?.trim() || (isBangla ? 'বন্ধু' : 'there')
+  const rawName = (params.name || params.displayName)?.trim() || (isBangla ? 'বন্ধু' : 'there')
+  const safeHtmlName = escapeHtml(rawName)
   const dashboardUrl = params.dashboardUrl
+  const safeHtmlDashboardUrl = escapeHtml(dashboardUrl)
 
   if (isBangla) {
     const subject = 'উইশলিংকে স্বাগতম — আপনার ইউনিভার্সাল উইশলিস্ট শুরু করুন!'
-    const text = `স্বাগতম ${name}!
+    const text = `স্বাগতম ${rawName}!
 
 আপনার পছন্দের উপহারগুলো পাওয়ার এক আধুনিক ও গোপনীয় উপায়।
 
@@ -43,7 +54,7 @@ Wishlink টিম`
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${subject}</title>
+  <title>${escapeHtml(subject)}</title>
 </head>
 <body style="font-family: system-ui, -apple-system, sans-serif; background-color: #F6F8F7; color: #233C4B; margin: 0; padding: 24px; line-height: 1.6;">
   <div style="max-width: 560px; margin: 0 auto; background: #FFFFFF; border-radius: 24px; border: 1px solid #D3DFE0; overflow: hidden; box-shadow: 0 4px 16px rgba(35,60,75,0.06);">
@@ -52,7 +63,7 @@ Wishlink টিম`
       <div style="margin-bottom: 24px;">
         <span style="font-family: Georgia, serif; font-size: 24px; font-weight: bold; color: #233C4B;">Wishlink</span>
       </div>
-      <h1 style="font-family: Georgia, serif; font-size: 22px; color: #233C4B; margin-top: 0;">স্বাগতম ${name}!</h1>
+      <h1 style="font-family: Georgia, serif; font-size: 22px; color: #233C4B; margin-top: 0;">স্বাগতম ${safeHtmlName}!</h1>
       <p style="font-size: 14px; color: #325062;">আপনার পছন্দের উপহারগুলো পাওয়ার এক আধুনিক ও গোপনীয় উপায়।</p>
       <div style="background-color: #EAF0F0; border-radius: 16px; padding: 20px; margin: 24px 0; border: 1px solid #D3DFE0;">
         <h3 style="font-size: 14px; margin-top: 0; color: #233C4B;">সহজ ৩টি ধাপ:</h3>
@@ -63,7 +74,7 @@ Wishlink টিম`
         </ol>
       </div>
       <div style="text-align: center; margin: 32px 0;">
-        <a href="${dashboardUrl}" style="background-color: #233C4B; color: #F6F8F7; padding: 14px 28px; border-radius: 14px; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-block; border: 1px solid rgba(95,155,140,0.4);">উইশলিস্ট ড্যাশবোর্ড খুলুন</a>
+        <a href="${safeHtmlDashboardUrl}" style="background-color: #233C4B; color: #F6F8F7; padding: 14px 28px; border-radius: 14px; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-block; border: 1px solid rgba(95,155,140,0.4);">উইশলিস্ট ড্যাশবোর্ড খুলুন</a>
       </div>
       <hr style="border: none; border-top: 1px solid #D3DFE0; margin: 24px 0;">
       <p style="font-size: 11px; color: #4D6978; text-align: center; margin: 0;">© Wishlink · জিরো-অ্যাড্রেস লিক গ্যারান্টি</p>
@@ -77,7 +88,7 @@ Wishlink টিম`
 
   // Default: English
   const subject = 'Welcome to Wishlink — Your universal wishlist starts here!'
-  const text = `Welcome to Wishlink, ${name}!
+  const text = `Welcome to Wishlink, ${rawName}!
 
 Your favorite things deserve a better way to be gifted.
 
@@ -101,7 +112,7 @@ The Wishlink Team`
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${subject}</title>
+  <title>${escapeHtml(subject)}</title>
 </head>
 <body style="font-family: system-ui, -apple-system, sans-serif; background-color: #F6F8F7; color: #233C4B; margin: 0; padding: 24px; line-height: 1.6;">
   <div style="max-width: 560px; margin: 0 auto; background: #FFFFFF; border-radius: 24px; border: 1px solid #D3DFE0; overflow: hidden; box-shadow: 0 4px 16px rgba(35,60,75,0.06);">
@@ -110,7 +121,7 @@ The Wishlink Team`
       <div style="margin-bottom: 24px;">
         <span style="font-family: Georgia, serif; font-size: 24px; font-weight: bold; color: #233C4B; letter-spacing: -0.5px;">Wishlink</span>
       </div>
-      <h1 style="font-family: Georgia, serif; font-size: 22px; color: #233C4B; margin-top: 0;">Welcome, ${name}!</h1>
+      <h1 style="font-family: Georgia, serif; font-size: 22px; color: #233C4B; margin-top: 0;">Welcome, ${safeHtmlName}!</h1>
       <p style="font-size: 14px; color: #325062;">Your favorite things deserve a better way to be gifted. Create an organized wishlist with items from any shop in the world, without publicly exposing your home address.</p>
 
       <div style="background-color: #EAF0F0; border-radius: 16px; padding: 20px; margin: 24px 0; border: 1px solid #D3DFE0;">
@@ -123,7 +134,7 @@ The Wishlink Team`
       </div>
 
       <div style="text-align: center; margin: 32px 0;">
-        <a href="${dashboardUrl}" style="background-color: #233C4B; color: #F6F8F7; padding: 14px 28px; border-radius: 14px; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-block; border: 1px solid rgba(95,155,140,0.4);">Open My Dashboard</a>
+        <a href="${safeHtmlDashboardUrl}" style="background-color: #233C4B; color: #F6F8F7; padding: 14px 28px; border-radius: 14px; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-block; border: 1px solid rgba(95,155,140,0.4);">Open My Dashboard</a>
       </div>
 
       <hr style="border: none; border-top: 1px solid #D3DFE0; margin: 24px 0;">

@@ -16,7 +16,7 @@ import {
   Check,
   Sparkles,
   Layers,
-  ArrowLeft
+  ArrowLeft,
 } from 'lucide-react'
 
 interface DemoItem {
@@ -48,7 +48,7 @@ const INITIAL_DEMO_ITEMS: DemoItem[] = [
     title: 'Botanical Silk Sleep Mask & Rose Hydrating Mist',
     price: '$85.00',
     currency: 'USD',
-    category: 'Beauty & Wellness',
+    category: 'Beauty & Skincare',
     paletteName: 'Palette 02 · Bright Sun',
     imageUrl: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&q=80&w=800',
     productUrl: 'https://apothecary.co/silk-mask-set',
@@ -59,7 +59,7 @@ const INITIAL_DEMO_ITEMS: DemoItem[] = [
     title: 'Enamelled Cast Iron Dutch Oven & Linen Apron',
     price: '$175.00',
     currency: 'USD',
-    category: 'Home & Kitchen',
+    category: 'Kitchenware & Dining',
     paletteName: 'Palette 03 · Olivine Sage',
     imageUrl: 'https://images.unsplash.com/photo-1590794056226-79ef3a8147e1?auto=format&fit=crop&q=80&w=800',
     productUrl: 'https://linencompany.com/dutch-oven',
@@ -70,7 +70,7 @@ const INITIAL_DEMO_ITEMS: DemoItem[] = [
     title: 'Spatial Studio Wireless Reference Headphones',
     price: '$249.00',
     currency: 'USD',
-    category: 'Tech & Audio',
+    category: 'Audio & Tech',
     paletteName: 'Palette 04 · Patina Teal',
     imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&q=80&w=800',
     productUrl: 'https://soundcraft.fm/wireless-studio-phones',
@@ -110,6 +110,7 @@ export default function DemoProfilePage() {
     setActiveModalItem(item)
     setReservedSuccess(false)
     setSimulatedToken('')
+    setCopiedLink(false)
   }
 
   const handleConfirmReservation = (e: React.FormEvent) => {
@@ -122,6 +123,17 @@ export default function DemoProfilePage() {
     const token = 'sandbox_token_' + Math.random().toString(36).substring(2, 10)
     setSimulatedToken(token)
     setReservedSuccess(true)
+  }
+
+  const handleCopyDemoLink = async () => {
+    const demoUrl = `https://wishlink.me/reservations/demo#token=${simulatedToken}`
+    try {
+      await navigator.clipboard.writeText(demoUrl)
+    } catch {
+      // Clipboard fallback in restricted preview contexts
+    }
+    setCopiedLink(true)
+    setTimeout(() => setCopiedLink(false), 2000)
   }
 
   return (
@@ -151,7 +163,7 @@ export default function DemoProfilePage() {
         {/* Navigation & Theme Switcher Bar */}
         <div className="flex items-center justify-between pb-6">
           <Link
-            href="/"
+            href="/?home=1"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-parchment-light border border-transparent hover:border-parchment"
           >
             <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
@@ -372,7 +384,12 @@ export default function DemoProfilePage() {
             if (e.target === e.currentTarget) setActiveModalItem(null)
           }}
         >
-          <div className="paper-tag rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 border border-parchment shadow-xl relative animate-in fade-in zoom-in-95 duration-200">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="demo-modal-heading"
+            className="paper-tag rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 border border-parchment shadow-xl relative transition-all"
+          >
             <button
               type="button"
               onClick={() => setActiveModalItem(null)}
@@ -388,7 +405,7 @@ export default function DemoProfilePage() {
                   <span className="text-[11px] font-semibold text-caramel bg-caramel-light border border-caramel/30 px-2.5 py-0.5 rounded-full uppercase tracking-wider inline-block">
                     Sandbox Interactive Reservation
                   </span>
-                  <h3 className="text-xl font-serif font-bold text-ink">
+                  <h3 id="demo-modal-heading" className="text-xl font-serif font-bold text-ink">
                     Reserve &ldquo;{activeModalItem.title}&rdquo;
                   </h3>
                   <p className="text-xs text-slate-muted leading-relaxed">
@@ -466,7 +483,7 @@ export default function DemoProfilePage() {
                 </div>
 
                 <div className="space-y-1">
-                  <h3 className="text-xl font-serif font-bold text-ink">
+                  <h3 id="demo-modal-heading" className="text-xl font-serif font-bold text-ink">
                     Gift Reserved in Sandbox!
                   </h3>
                   <p className="text-xs text-slate-muted max-w-sm mx-auto leading-relaxed">
@@ -479,10 +496,7 @@ export default function DemoProfilePage() {
                     <span className="font-semibold text-ink">Simulated Tracker URL:</span>
                     <button
                       type="button"
-                      onClick={() => {
-                        setCopiedLink(true)
-                        setTimeout(() => setCopiedLink(false), 2000)
-                      }}
+                      onClick={handleCopyDemoLink}
                       className="inline-flex items-center gap-1 text-[11px] text-caramel hover:text-ink cursor-pointer font-semibold"
                     >
                       {copiedLink ? <Check className="w-3 h-3 text-spruce" /> : <Copy className="w-3 h-3" />}

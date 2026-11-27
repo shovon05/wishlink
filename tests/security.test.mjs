@@ -4,6 +4,13 @@ import { isPrivateOrReservedIP } from '../lib/network-security.mjs'
 import { resolveTokenFromUrl } from '../lib/token-utils.mjs'
 import { parsePriceString, formatCurrencyAmount } from '../lib/currency.ts'
 import { generateWelcomeEmail } from '../lib/email/templates.ts'
+import {
+  RESERVED_HANDLES,
+  isReservedHandle,
+  validateHandleCandidate,
+  isValidUuid,
+  escapeSqlLikePattern,
+} from '../lib/username-utils.ts'
 
 describe('Wishlink Engineering & Security Test Suite', () => {
 
@@ -11,6 +18,7 @@ describe('Wishlink Engineering & Security Test Suite', () => {
     it('should block IPv4 loopback addresses', () => {
       assert.equal(isPrivateOrReservedIP('127.0.0.1'), true)
       assert.equal(isPrivateOrReservedIP('127.1.2.3'), true)
+      assert.equal(isPrivateOrReservedIP('0.0.0.0'), true)
     })
 
     it('should block AWS / Cloud instance metadata endpoints', () => {
@@ -18,33 +26,42 @@ describe('Wishlink Engineering & Security Test Suite', () => {
       assert.equal(isPrivateOrReservedIP('169.254.1.1'), true)
     })
 
-    it('should block RFC 1918 private subnets', () => {
+    it('should block RFC 1918 and CGNAT private subnets', () => {
       assert.equal(isPrivateOrReservedIP('10.0.0.1'), true)
       assert.equal(isPrivateOrReservedIP('10.255.255.255'), true)
       assert.equal(isPrivateOrReservedIP('192.168.1.1'), true)
       assert.equal(isPrivateOrReservedIP('172.16.0.1'), true)
       assert.equal(isPrivateOrReservedIP('172.31.255.255'), true)
-      // Ensure 172.32 is NOT blocked (public IP)
+      assert.equal(isPrivateOrReservedIP('100.64.0.1'), true)
+      // Ensure 172.32 and 100.128 are NOT blocked (public IPs)
       assert.equal(isPrivateOrReservedIP('172.32.0.1'), false)
+      assert.equal(isPrivateOrReservedIP('100.128.0.1'), false)
     })
 
-    it('should block IPv6 loopback and link-local', () => {
+    it('should block IPv6 loopback, link-local (full fe80::/10), ULA (fc00::/7), and brackets', () => {
       assert.equal(isPrivateOrReservedIP('::1'), true)
+      assert.equal(isPrivateOrReservedIP('[::1]'), true)
       assert.equal(isPrivateOrReservedIP('fe80::1'), true)
+      assert.equal(isPrivateOrReservedIP('fe90::1'), true)
+      assert.equal(isPrivateOrReservedIP('febf::1'), true)
       assert.equal(isPrivateOrReservedIP('fc00::1'), true)
-      assert.equal(isPrivateOrReservedIP('fd00::1'), true)
+      assert.equal(isPrivateOrReservedIP('fd12:3456::1'), true)
     })
 
-    it('should block IPv4-mapped IPv6 bypass attempts', () => {
+    it('should block IPv4-mapped IPv6 bypass attempts (dotted and hex forms)', () => {
       assert.equal(isPrivateOrReservedIP('::ffff:127.0.0.1'), true)
+      assert.equal(isPrivateOrReservedIP('[::ffff:127.0.0.1]'), true)
       assert.equal(isPrivateOrReservedIP('::ffff:169.254.169.254'), true)
       assert.equal(isPrivateOrReservedIP('::ffff:10.0.0.1'), true)
+      assert.equal(isPrivateOrReservedIP('::ffff:7f00:1'), true)
+      assert.equal(isPrivateOrReservedIP('::ffff:a9fe:a9fe'), true)
     })
 
-    it('should allow legitimate public internet addresses', () => {
+    it('should allow legitimate public IPv4 and IPv6 addresses', () => {
       assert.equal(isPrivateOrReservedIP('8.8.8.8'), false)
       assert.equal(isPrivateOrReservedIP('1.1.1.1'), false)
       assert.equal(isPrivateOrReservedIP('142.250.190.46'), false)
+      assert.equal(isPrivateOrReservedIP('2606:4700:4700::1111'), false)
     })
   })
 
@@ -59,9 +76,19 @@ describe('Wishlink Engineering & Security Test Suite', () => {
       assert.equal(token, 'secret_hex_9988')
     })
 
-    it('should properly URL-decode complex or percent-encoded tokens', () => {
+    it('should require exact token parameter name boundaries', () => {
+      assert.equal(resolveTokenFromUrl('#my_token=wrong&token=right', ''), 'right')
+      assert.equal(resolveTokenFromUrl('', '?foo_token=wrong'), null)
+    })
+
+    it('should properly URL-decode complex tokens and tolerate malformed percent encoding', () => {
       const token = resolveTokenFromUrl('#token=abc%2Bdef%3D123', '')
       assert.equal(token, 'abc+def=123')
+
+      assert.doesNotThrow(() => {
+        const malformed = resolveTokenFromUrl('#token=%E0%A4%A', '')
+        assert.equal(malformed, '%E0%A4%A')
+      })
     })
 
     it('should prioritize fragment over query string to prevent log leakage', () => {
@@ -76,6 +103,7 @@ describe('Wishlink Engineering & Security Test Suite', () => {
 
     it('should return null when token is missing or empty', () => {
       assert.equal(resolveTokenFromUrl('', ''), null)
+      assert.equal(resolveTokenFromUrl('#token=', ''), null)
       assert.equal(resolveTokenFromUrl('#other=123', '?foo=bar'), null)
       assert.equal(resolveTokenFromUrl(undefined, undefined), null)
     })
@@ -122,25 +150,35 @@ describe('Wishlink Engineering & Security Test Suite', () => {
     })
   })
 
-  describe('Username Validation & Reserved Handles', () => {
-    const RESERVED_LIST = ['admin', 'support', 'demo', 'api', 'system', 'dashboard', 'onboarding']
-
-    it('should flag reserved system handles', () => {
-      for (const word of RESERVED_LIST) {
-        assert.equal(RESERVED_LIST.includes(word.toLowerCase()), true)
+  describe('Username Validation, UUID Guards & Reserved Handles', () => {
+    it('should flag all reserved system handles case-insensitively', () => {
+      for (const word of RESERVED_HANDLES) {
+        assert.equal(isReservedHandle(word), true)
+        assert.equal(isReservedHandle(word.toUpperCase()), true)
+        assert.equal(validateHandleCandidate(word).valid, false)
       }
+      assert.equal(isReservedHandle('public'), true)
     })
 
-    it('should allow legitimate public handles', () => {
+    it('should allow legitimate public handles and reject invalid formats', () => {
       const allowed = ['elena_vance', 'shovon05', 'artisan_crafts', 'gift_lover_99']
       for (const handle of allowed) {
-        assert.equal(RESERVED_LIST.includes(handle), false)
-        assert.equal(/^[a-zA-Z0-9_]{3,30}$/.test(handle), true)
+        assert.equal(validateHandleCandidate(handle).valid, true)
       }
+
+      assert.equal(validateHandleCandidate('ab').valid, false)
+      assert.equal(validateHandleCandidate('user-name').valid, false)
+      assert.equal(validateHandleCandidate('user_12345').valid, false)
+    })
+
+    it('should validate UUID strings and escape SQL LIKE wildcards', () => {
+      assert.equal(isValidUuid('550e8400-e29b-41d4-a716-446655440000'), true)
+      assert.equal(isValidUuid('not-a-uuid'), false)
+      assert.equal(escapeSqlLikePattern('user%_\\name'), 'user\\%\\_\\\\name')
     })
   })
 
-  describe('Welcome Email Generation & Localization', () => {
+  describe('Welcome Email Generation, Localization & XSS Escaping', () => {
     it('should generate English welcome email with plain-text fallback', () => {
       const email = generateWelcomeEmail({
         recipientEmail: 'elena@example.com',
@@ -165,6 +203,18 @@ describe('Wishlink Engineering & Security Test Suite', () => {
       assert.ok(email.subject.includes('উইশলিংকে স্বাগতম'))
       assert.ok(email.text.includes('তানজিম'))
       assert.ok(email.html.includes('জিরো-অ্যাড্রেস লিক'))
+    })
+
+    it('should HTML-escape unsafe displayName values in email HTML body', () => {
+      const email = generateWelcomeEmail({
+        recipientEmail: 'test@example.com',
+        displayName: '<script>alert(1)</script>',
+        dashboardUrl: 'https://wishlink.me/dashboard',
+        locale: 'en',
+      })
+
+      assert.equal(email.html.includes('<script>alert(1)</script>'), false)
+      assert.ok(email.html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'))
     })
   })
 

@@ -1,8 +1,8 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
+import SafeProductImage from '@/components/SafeProductImage'
 import { getCategoryTheme } from '@/lib/category-theme'
 import { formatCurrencyAmount } from '@/lib/currency'
 import { Gift, CheckCircle2, PackageOpen, Search, Layers, X } from 'lucide-react'
@@ -215,20 +215,13 @@ export default function PublicWishlistCatalog({
                 }`}
               >
                 <div className="relative aspect-square w-full bg-parchment-light overflow-hidden">
-                  {displayImage ? (
-                    <Image
-                      src={displayImage}
-                      alt={displayTitle}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover transition-transform duration-500 hover:scale-105"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center text-slate-muted gap-2 text-xs">
-                      <PackageOpen className="w-10 h-10 text-caramel/40 stroke-[1.2]" />
-                      <span>{surpriseMode && isReserved ? 'Hidden for unboxing' : 'No product photo'}</span>
-                    </div>
-                  )}
+                  <SafeProductImage
+                    src={displayImage}
+                    alt={displayTitle}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-500 hover:scale-105"
+                    fallbackLabel={surpriseMode && isReserved ? 'Hidden for unboxing' : 'No product photo'}
+                  />
 
                   <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
                     {item.category && item.category !== 'All Gifts' && (

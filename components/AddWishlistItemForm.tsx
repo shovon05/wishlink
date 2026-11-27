@@ -44,6 +44,18 @@ function normalizeHttpUrl(raw: string): string {
   return trimmed
 }
 
+function validateHttpUrl(raw: string): string | null {
+  const normalized = normalizeHttpUrl(raw)
+  if (!normalized) return ''
+  try {
+    const parsed = new URL(normalized)
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null
+    return parsed.toString()
+  } catch {
+    return null
+  }
+}
+
 export default function AddWishlistItemForm({ userId }: { userId: string }) {
   const router = useRouter()
   const supabase = createClient()
@@ -54,6 +66,7 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
   const [formError, setFormError] = useState<unknown | null>(null)
   const [infoNotice, setInfoNotice] = useState('')
   const [successNotice, setSuccessNotice] = useState('')
+  const [previewImgError, setPreviewImgError] = useState(false)
   const [preview, setPreview] = useState<{
     productUrl: string
     title: string
@@ -72,6 +85,7 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
     setFormError(null)
     setInfoNotice('')
     setSuccessNotice('')
+    setPreviewImgError(false)
 
     try {
       const res = await fetch('/api/extract-metadata', {
@@ -130,7 +144,7 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
         image: data.image || data.image_url || '',
         price: formattedPrice,
         currency: CURRENCIES.includes(detectedCurrency) ? detectedCurrency : 'USD',
-        category: data.category || 'Home & Bedding',
+        category: data.category || 'All Gifts',
       })
 
       if (!rawTitle || data.isFallbackMetadata) {
@@ -157,6 +171,7 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
     setFormError(null)
     setInfoNotice('')
     setSuccessNotice('')
+    setPreviewImgError(false)
     setPreview({
       productUrl: normalizeHttpUrl(url),
       title: '',
@@ -175,7 +190,20 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
       return
     }
 
-    const resolvedProductUrl = normalizeHttpUrl(preview.productUrl) || 'https://wishlink.me'
+    const validatedProductUrl = validateHttpUrl(preview.productUrl)
+    if (validatedProductUrl === null) {
+      setFormError(new Error('Please enter a valid http:// or https:// store link.'))
+      return
+    }
+    const resolvedProductUrl = validatedProductUrl || 'https://wishlink.me'
+
+    const validatedImageUrl = validateHttpUrl(preview.image)
+    if (validatedImageUrl === null) {
+      setFormError(new Error('Please enter a valid http:// or https:// image URL.'))
+      return
+    }
+    const resolvedImageUrl = validatedImageUrl || null
+
     const sanitizedPrice = preview.price.trim()
     const parsedPrice = parsePriceString(sanitizedPrice)
     const priceAmount =
@@ -205,7 +233,7 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
         user_id: userId,
         product_url: resolvedProductUrl,
         title: sanitizedTitle,
-        image_url: normalizeHttpUrl(preview.image) || null,
+        image_url: resolvedImageUrl,
         price: sanitizedPrice || null,
         price_amount: priceAmount,
         price_currency: finalCurrency,
@@ -220,7 +248,7 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
           body: JSON.stringify({
             product_url: resolvedProductUrl,
             title: sanitizedTitle,
-            image_url: normalizeHttpUrl(preview.image) || null,
+            image_url: resolvedImageUrl,
             price: sanitizedPrice || null,
             price_amount: priceAmount,
             price_currency: finalCurrency,
@@ -238,6 +266,7 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
       setPreview(null)
       setUrl('')
       setInfoNotice('')
+      setPreviewImgError(false)
       setSuccessNotice(`"${sanitizedTitle}" was added to your wishlist.`)
       setTimeout(() => setSuccessNotice(''), 3500)
       router.refresh()
@@ -327,15 +356,16 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
       )}
 
       {preview && (
-        <div className="paper-tag rounded-3xl p-5 sm:p-6 space-y-4 bg-surface-paper border border-parchment md-elevation-1 animate-in fade-in duration-200">
+        <div className="paper-tag rounded-3xl p-5 sm:p-6 space-y-4 bg-surface-paper border border-parchment md-elevation-1 transition-all">
           <div className="flex items-start gap-4">
             <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-parchment-light relative shrink-0 border border-parchment">
-              {preview.image ? (
+              {preview.image && !previewImgError ? (
                 <Image
                   src={preview.image}
                   alt="Item preview"
                   fill
                   sizes="96px"
+                  onError={() => setPreviewImgError(true)}
                   className="object-cover"
                 />
               ) : (
@@ -399,7 +429,7 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-[11px] font-semibold text-slate-muted">
-                  Category & Color Tag
+                  Category &amp; Color Tag
                 </label>
                 {activeCategoryTheme && (
                   <span
@@ -432,7 +462,8 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
                 Store Product Link (optional)
               </label>
               <input
-                type="url"
+                type="text"
+                inputMode="url"
                 placeholder="https://store.example.com/item"
                 value={preview.productUrl}
                 onChange={(e) => setPreview({ ...preview, productUrl: e.target.value })}
@@ -445,10 +476,14 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
                 Image URL (optional)
               </label>
               <input
-                type="url"
+                type="text"
+                inputMode="url"
                 placeholder="https://...image.jpg"
                 value={preview.image}
-                onChange={(e) => setPreview({ ...preview, image: e.target.value })}
+                onChange={(e) => {
+                  setPreviewImgError(false)
+                  setPreview({ ...preview, image: e.target.value })
+                }}
                 className="w-full px-3.5 py-2 border border-parchment rounded-xl text-xs sm:text-sm bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[40px]"
               />
             </div>
@@ -462,6 +497,7 @@ export default function AddWishlistItemForm({ userId }: { userId: string }) {
                 setUrl('')
                 setFormError(null)
                 setInfoNotice('')
+                setPreviewImgError(false)
               }}
               className="px-4 py-2 text-xs font-semibold text-slate-muted hover:text-ink transition-colors cursor-pointer"
             >

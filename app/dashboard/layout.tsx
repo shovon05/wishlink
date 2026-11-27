@@ -24,11 +24,11 @@ export default async function DashboardLayout({
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('username')
+    .select('username, onboarding_completed')
     .eq('id', user.id)
-    .single()
+    .maybeSingle()
 
-  if (!profile || profile.username?.startsWith('user_')) {
+  if (!profile || profile.username?.startsWith('user_') || profile.onboarding_completed === false) {
     redirect('/onboarding')
   }
 

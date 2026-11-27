@@ -7,12 +7,21 @@ import { AlertOctagon, RefreshCw, Copy, Check, Database } from 'lucide-react'
 export default function GlobalError({
   error,
   reset,
+  retry,
 }: {
-  error: Error & { digest?: string }
-  reset: () => void
+  error: unknown
+  reset?: () => void
+  retry?: () => void
 }) {
   const [copied, setCopied] = useState(false)
   const errorInfo = parseAppError(error)
+  const errObj = error instanceof Error ? error : null
+  const displayMessage = errObj?.message || errorInfo.message
+  const digest =
+    error && typeof error === 'object' && 'digest' in error && (error as { digest?: unknown }).digest
+      ? String((error as { digest?: unknown }).digest)
+      : undefined
+  const stack = errObj?.stack
 
   useEffect(() => {
     console.error('Wishlink Root Level Error:', error)
@@ -21,10 +30,10 @@ export default function GlobalError({
   const handleCopy = async () => {
     const report = {
       title: errorInfo.title,
-      message: error.message || errorInfo.message,
-      digest: error.digest,
+      message: displayMessage,
+      digest,
       code: errorInfo.code,
-      stack: error.stack,
+      stack,
       timestamp: new Date().toISOString(),
     }
     try {
@@ -33,6 +42,14 @@ export default function GlobalError({
       setTimeout(() => setCopied(false), 2000)
     } catch {
       // Fallback
+    }
+  }
+
+  const handleReload = () => {
+    if (retry) {
+      retry()
+    } else if (reset) {
+      reset()
     }
   }
 
@@ -57,7 +74,7 @@ export default function GlobalError({
 
             <div style={{ padding: '1rem', borderRadius: '1rem', backgroundColor: '#EAF0F0', border: '1px solid #D3DFE0', marginBottom: '1.5rem' }}>
               <p style={{ fontSize: '0.875rem', lineHeight: '1.5', margin: 0, color: '#233C4B' }}>
-                {error.message || errorInfo.message}
+                {displayMessage}
               </p>
               {errorInfo.suggestion && (
                 <p style={{ fontSize: '0.75rem', color: '#325062', fontWeight: '600', marginTop: '0.5rem', marginBottom: 0 }}>
@@ -69,7 +86,7 @@ export default function GlobalError({
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               <button
                 type="button"
-                onClick={() => reset()}
+                onClick={handleReload}
                 style={{
                   flex: '1',
                   minHeight: '2.75rem',

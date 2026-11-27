@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useSyncExternalStore } from 'react'
 import {
   DndContext,
   closestCenter,
@@ -56,6 +56,48 @@ export interface WishlistItem {
   created_at?: string
 }
 
+const HIDE_GIFTED_KEY = 'wishlink_hide_gifted_pref'
+const HIDE_GIFTED_EVENT = 'wishlink:hide-gifted-change'
+
+function subscribeHideGifted(callback: () => void) {
+  if (typeof window === 'undefined') return () => {}
+  const onStorage = (e: StorageEvent) => {
+    if (!e.key || e.key === HIDE_GIFTED_KEY) callback()
+  }
+  window.addEventListener('storage', onStorage)
+  window.addEventListener(HIDE_GIFTED_EVENT, callback)
+  return () => {
+    window.removeEventListener('storage', onStorage)
+    window.removeEventListener(HIDE_GIFTED_EVENT, callback)
+  }
+}
+
+function getHideGiftedSnapshot(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    return localStorage.getItem(HIDE_GIFTED_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
+function getHideGiftedServerSnapshot(): boolean {
+  return false
+}
+
+function normalizeAndValidateHttpUrl(raw: string): string | null {
+  const trimmed = raw.trim()
+  if (!trimmed) return ''
+  const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+  try {
+    const parsed = new URL(withScheme)
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null
+    return parsed.toString()
+  } catch {
+    return null
+  }
+}
+
 export default function SortableWishlist({
   items: initialItems,
   surpriseMode = false,
@@ -76,14 +118,12 @@ export default function SortableWishlist({
   const [dbError, setDbError] = useState<unknown | null>(null)
   const [statusNotice, setStatusNotice] = useState('')
 
-  const [hideGifted, setHideGifted] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false
-    try {
-      return localStorage.getItem('wishlink_hide_gifted_pref') === 'true'
-    } catch {
-      return false
-    }
-  })
+  // SSR-safe localStorage sync prevents hydration mismatches
+  const hideGifted = useSyncExternalStore(
+    subscribeHideGifted,
+    getHideGiftedSnapshot,
+    getHideGiftedServerSnapshot
+  )
 
   const [hiddenItemIds, setHiddenItemIds] = useState<string[]>([])
 
@@ -123,9 +163,9 @@ export default function SortableWishlist({
 
   const toggleHideGifted = () => {
     const nextVal = !hideGifted
-    setHideGifted(nextVal)
     try {
-      localStorage.setItem('wishlink_hide_gifted_pref', String(nextVal))
+      localStorage.setItem(HIDE_GIFTED_KEY, String(nextVal))
+      window.dispatchEvent(new Event(HIDE_GIFTED_EVENT))
     } catch {
       // Ignore storage errors
     }
@@ -203,9 +243,9 @@ export default function SortableWishlist({
     try {
       const { error: delError } = await supabase.from('wishlist_items').delete().eq('id', itemId)
       if (delError) {
-        const serverRes = await fetch(`/api/wishlist/item?id=${itemId}`, { method: 'DELETE' }).catch(
-          () => null
-        )
+        const serverRes = await fetch(`/api/wishlist/item?id=${encodeURIComponent(itemId)}`, {
+          method: 'DELETE',
+        }).catch(() => null)
         if (serverRes && serverRes.ok) {
           router.refresh()
           return
@@ -230,19 +270,19 @@ export default function SortableWishlist({
       return
     }
 
-    const trimmedUrl = editProductUrl.trim()
-    const resolvedUrl = trimmedUrl
-      ? /^https?:\/\//i.test(trimmedUrl)
-        ? trimmedUrl
-        : `https://${trimmedUrl}`
-      : 'https://wishlink.me'
+    const validatedProductUrl = normalizeAndValidateHttpUrl(editProductUrl)
+    if (validatedProductUrl === null) {
+      setDbError('Please enter a valid http:// or https:// store link.')
+      return
+    }
+    const resolvedUrl = validatedProductUrl || 'https://wishlink.me'
 
-    const trimmedImage = editImageUrl.trim()
-    const resolvedImage = trimmedImage
-      ? /^https?:\/\//i.test(trimmedImage)
-        ? trimmedImage
-        : `https://${trimmedImage}`
-      : null
+    const validatedImageUrl = normalizeAndValidateHttpUrl(editImageUrl)
+    if (validatedImageUrl === null) {
+      setDbError('Please enter a valid http:// or https:// image URL.')
+      return
+    }
+    const resolvedImage = validatedImageUrl || null
 
     const parsedPrice = parsePriceString(editPrice)
     const priceAmount =
@@ -306,13 +346,28 @@ export default function SortableWishlist({
 
   const giftedCount = items.filter((i) => i.status === 'gifted').length
   const reservedCount = items.filter((i) => i.status === 'reserved').length
-  const availableCount = items.filter((i) => i.status === 'available').length
+  const rawAvailableCount = items.filter((i) => i.status === 'available').length
+  // When Surprise Mode is enabled, treat ungifted reserved items as available in counts and filters so surprises aren't spoiled
+  const displayedAvailableCount = surpriseMode ? rawAvailableCount + reservedCount : rawAvailableCount
+  const displayedGiftedTabCount = surpriseMode ? giftedCount : giftedCount + reservedCount
 
   const visibleItems = items.filter((item) => {
     if (hiddenItemIds.includes(item.id)) return false
     if (hideGifted && item.status === 'gifted') return false
-    if (filterMode === 'available' && item.status !== 'available') return false
-    if (filterMode === 'gifted' && item.status !== 'gifted' && item.status !== 'reserved') return false
+    if (filterMode === 'available') {
+      if (surpriseMode) {
+        if (item.status === 'gifted') return false
+      } else if (item.status !== 'available') {
+        return false
+      }
+    }
+    if (filterMode === 'gifted') {
+      if (surpriseMode) {
+        if (item.status !== 'gifted') return false
+      } else if (item.status !== 'gifted' && item.status !== 'reserved') {
+        return false
+      }
+    }
     if (categoryFilter !== 'all' && item.category !== categoryFilter) return false
     return true
   })
@@ -360,7 +415,7 @@ export default function SortableWishlist({
                   : 'text-slate-muted hover:text-ink'
               }`}
             >
-              Available ({availableCount})
+              Available ({displayedAvailableCount})
             </button>
             <button
               type="button"
@@ -371,7 +426,9 @@ export default function SortableWishlist({
                   : 'text-slate-muted hover:text-ink'
               }`}
             >
-              Gifted & Reserved ({giftedCount + reservedCount})
+              {surpriseMode
+                ? `Received / Gifted (${displayedGiftedTabCount})`
+                : `Gifted & Reserved (${displayedGiftedTabCount})`}
             </button>
           </div>
 
@@ -504,7 +561,7 @@ export default function SortableWishlist({
             aria-modal="true"
             aria-labelledby="edit-item-heading"
             onClick={(e) => e.stopPropagation()}
-            className="paper-tag rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5 border border-parchment md-elevation-4 animate-in fade-in zoom-in-95 duration-150"
+            className="paper-tag rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5 border border-parchment md-elevation-4 transition-all"
           >
             <div className="flex items-center justify-between">
               <h3 id="edit-item-heading" className="text-lg font-serif font-bold text-ink">
@@ -567,7 +624,7 @@ export default function SortableWishlist({
 
               <div>
                 <label className="text-[11px] font-semibold text-slate-muted block mb-1">
-                  Category & Color Tag
+                  Category &amp; Color Tag
                 </label>
                 <select
                   value={editCategory}
@@ -591,7 +648,8 @@ export default function SortableWishlist({
                   Store Product Link (optional)
                 </label>
                 <input
-                  type="url"
+                  type="text"
+                  inputMode="url"
                   value={editProductUrl}
                   onChange={(e) => setEditProductUrl(e.target.value)}
                   placeholder="https://store.example.com/product"
@@ -604,7 +662,8 @@ export default function SortableWishlist({
                   Image URL (optional)
                 </label>
                 <input
-                  type="url"
+                  type="text"
+                  inputMode="url"
                   value={editImageUrl}
                   onChange={(e) => setEditImageUrl(e.target.value)}
                   placeholder="https://...image.jpg"
@@ -665,6 +724,13 @@ function SortableItem({
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
   })
+  const [imgError, setImgError] = useState(false)
+  const [prevImgUrl, setPrevImgUrl] = useState(item.image_url)
+
+  if (prevImgUrl !== item.image_url) {
+    setPrevImgUrl(item.image_url)
+    setImgError(false)
+  }
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -702,12 +768,13 @@ function SortableItem({
       </button>
 
       <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-parchment-light relative shrink-0 border border-parchment">
-        {item.image_url ? (
+        {item.image_url && !imgError ? (
           <Image
             src={item.image_url}
             alt={item.title || 'Product'}
             fill
             sizes="80px"
+            onError={() => setImgError(true)}
             className="object-cover"
           />
         ) : (
@@ -716,7 +783,7 @@ function SortableItem({
           </div>
         )}
         {isGifted && (
-          <div className="absolute inset-0 bg-[#233C4B]/45 backdrop-blur-2xs flex items-center justify-center">
+          <div className="absolute inset-0 bg-[#233C4B]/45 backdrop-blur-xs flex items-center justify-center">
             <span className="text-[10px] font-bold badge-olivine px-2 py-0.5 rounded-full uppercase tracking-wider">
               Gifted
             </span>
@@ -736,10 +803,11 @@ function SortableItem({
               Gifted
             </span>
           )}
-          {isReserved && !isGifted && (
+          {/* Hide reservation status pill when Surprise Mode is active so surprises aren't spoiled */}
+          {isReserved && !isGifted && !surpriseMode && (
             <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-ribbon bg-ribbon-light px-2 py-0.5 rounded-full border border-ribbon/35">
               <Sparkles className="w-3 h-3 text-ribbon" />
-              <span>{surpriseMode ? 'Surprise Reserved' : 'Reserved'}</span>
+              <span>Reserved</span>
             </span>
           )}
         </div>
@@ -797,7 +865,9 @@ function SortableItem({
 
         {confirmDeleteId === item.id ? (
           <div className="flex items-center gap-1 bg-ribbon-light p-1 rounded-xl border border-ribbon/35">
-            <span className="text-[10px] text-ribbon font-semibold px-1">Delete?</span>
+            <span className="text-[10px] text-ribbon font-semibold px-1 max-w-[170px] leading-tight">
+              {isReserved ? 'Active gifter reservation will be cancelled. Delete?' : 'Delete?'}
+            </span>
             <button
               type="button"
               onClick={() => onDelete(item.id)}

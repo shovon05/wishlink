@@ -1,13 +1,15 @@
 import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 import ShareProfileButton from '@/components/ShareProfileButton'
 import ThemeToggle from '@/components/ThemeToggle'
 import PublicWishlistCatalog from '@/components/PublicWishlistCatalog'
+import MyGiftReservations from '@/components/MyGiftReservations'
+import SafeProductImage from '@/components/SafeProductImage'
+import { escapeSqlLikePattern } from '@/lib/username-utils'
 import { cache } from 'react'
-import { ShieldCheck, Gift, Sparkles, User, ArrowLeft } from 'lucide-react'
+import { ShieldCheck, Gift, Sparkles, ArrowLeft } from 'lucide-react'
 
 type Props = {
   params: Promise<{ username: string }>
@@ -18,7 +20,7 @@ const getProfile = cache(async (username: string) => {
   const { data: profile } = await supabase
     .from('profiles')
     .select('*')
-    .ilike('username', username.replace(/[\\%_]/g, '\\$&'))
+    .ilike('username', escapeSqlLikePattern(username))
     .maybeSingle()
 
   return profile
@@ -77,37 +79,33 @@ export default async function PublicProfilePage({ params }: Props) {
     <main className="min-h-screen bg-cotton pb-20 selection:bg-blush/40 selection:text-ink transition-colors">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-12">
 
-        {/* Back Link to Home */}
-        <div className="flex items-center justify-between pb-4">
+        {/* Back Link to Home & Gifter Controls */}
+        <div className="flex items-center justify-between gap-2 pb-4 flex-wrap">
           <Link
-            href="/"
+            href="/?home=1"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-parchment-light border border-transparent hover:border-parchment"
           >
             <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
             <span>Wishlink Home</span>
           </Link>
 
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <MyGiftReservations />
+            <ThemeToggle />
+          </div>
         </div>
 
         {/* Profile Registry Header */}
         <header className="paper-tag rounded-3xl p-6 sm:p-8 mb-8 text-center sm:text-left flex flex-col sm:flex-row items-center sm:items-start gap-6 relative overflow-hidden border border-parchment md-elevation-1">
-          <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-parchment-light border border-parchment shrink-0 shadow-xs flex items-center justify-center">
-            {avatarUrl ? (
-              <Image
-                src={avatarUrl}
-                alt={petName}
-                width={112}
-                height={112}
-                className="w-full h-full object-cover"
-                unoptimized
-                referrerPolicy="no-referrer"
-              />
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-parchment-light to-parchment text-slate-muted">
-                <User className="w-10 h-10 stroke-[1.8]" />
-              </div>
-            )}
+          <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-parchment-light border border-parchment shrink-0 shadow-xs">
+            <SafeProductImage
+              src={avatarUrl}
+              alt={petName}
+              sizes="112px"
+              fallbackType="avatar"
+              unoptimized
+              referrerPolicy="no-referrer"
+            />
           </div>
 
           <div className="flex-1 space-y-2">

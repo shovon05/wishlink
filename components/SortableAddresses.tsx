@@ -47,6 +47,13 @@ export interface AddressItem {
 
 const LABELS = ['Primary Residence', 'Office / Studio', 'Family Home', 'PO Box', 'Other']
 
+function normalizeAddressList(list?: AddressItem[]): AddressItem[] {
+  return (list || []).map((addr) => ({
+    ...addr,
+    priority: typeof addr.priority === 'number' ? addr.priority : 0,
+  }))
+}
+
 export default function SortableAddresses({
   addresses: propAddresses,
   initialAddresses,
@@ -55,11 +62,17 @@ export default function SortableAddresses({
   initialAddresses?: AddressItem[]
   userId?: string
 }) {
-  const initial = (initialAddresses || propAddresses || []).map((addr) => ({
-    ...addr,
-    priority: typeof addr.priority === 'number' ? addr.priority : 0,
-  }))
-  const [addresses, setAddresses] = useState<AddressItem[]>(initial)
+  const sourceAddresses = initialAddresses ?? propAddresses
+  const [addresses, setAddresses] = useState<AddressItem[]>(() =>
+    normalizeAddressList(sourceAddresses)
+  )
+  const [prevSourceAddresses, setPrevSourceAddresses] = useState(sourceAddresses)
+
+  if (prevSourceAddresses !== sourceAddresses) {
+    setPrevSourceAddresses(sourceAddresses)
+    setAddresses(normalizeAddressList(sourceAddresses))
+  }
+
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<unknown | null>(null)
   const [successMsg, setSuccessMsg] = useState('')
@@ -281,7 +294,7 @@ export default function SortableAddresses({
                   Two-factor verification (AAL2) may be required for address changes.
                 </span>
                 <Link
-                  href="/mfa-challenge"
+                  href="/mfa-challenge?next=/dashboard/addresses"
                   className="font-bold text-ribbon underline shrink-0"
                 >
                   Verify 2FA session

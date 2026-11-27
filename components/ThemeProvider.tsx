@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react'
+import React, { createContext, useContext, useEffect, useSyncExternalStore } from 'react'
 
 export type ThemePreference = 'light' | 'dark' | 'system'
 export type ResolvedTheme = 'light' | 'dark'
@@ -14,8 +14,22 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
 const STORAGE_KEY = 'wishlink-theme-pref'
+const THEME_EVENT = 'wishlink:theme-pref-change'
 
-function getInitialTheme(): ThemePreference {
+function subscribeStoredTheme(callback: () => void) {
+  if (typeof window === 'undefined') return () => {}
+  const onStorage = (e: StorageEvent) => {
+    if (!e.key || e.key === STORAGE_KEY) callback()
+  }
+  window.addEventListener('storage', onStorage)
+  window.addEventListener(THEME_EVENT, callback)
+  return () => {
+    window.removeEventListener('storage', onStorage)
+    window.removeEventListener(THEME_EVENT, callback)
+  }
+}
+
+function getStoredThemeSnapshot(): ThemePreference {
   if (typeof window === 'undefined') return 'system'
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
@@ -25,6 +39,10 @@ function getInitialTheme(): ThemePreference {
   } catch {
     // Storage access might fail in restricted/private contexts
   }
+  return 'system'
+}
+
+function getStoredThemeServerSnapshot(): ThemePreference {
   return 'system'
 }
 
@@ -45,7 +63,12 @@ function getSystemDarkServerSnapshot(): boolean {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<ThemePreference>(getInitialTheme)
+  // Using useSyncExternalStore guarantees deterministic SSR hydration while immediately reflecting client storage
+  const theme = useSyncExternalStore(
+    subscribeStoredTheme,
+    getStoredThemeSnapshot,
+    getStoredThemeServerSnapshot
+  )
   const isSystemDark = useSyncExternalStore(
     subscribeSystemDark,
     getSystemDarkSnapshot,
@@ -70,9 +93,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [resolvedTheme])
 
   const setTheme = (newTheme: ThemePreference) => {
-    setThemeState(newTheme)
     try {
       localStorage.setItem(STORAGE_KEY, newTheme)
+      window.dispatchEvent(new Event(THEME_EVENT))
     } catch {
       // Ignore storage errors
     }

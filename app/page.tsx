@@ -15,20 +15,27 @@ import {
   EyeOff,
 } from 'lucide-react'
 
-export default async function Home() {
+type HomeProps = {
+  searchParams?: Promise<{ home?: string }>
+}
+
+export default async function Home({ searchParams }: HomeProps) {
+  const resolvedSearchParams = searchParams ? await searchParams : {}
+  const allowSignedInHome = resolvedSearchParams?.home === '1'
+
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
 
-  if (user) {
+  if (user && !allowSignedInHome) {
     const { data: profile } = await supabase
       .from('profiles')
-      .select('username')
+      .select('username, onboarding_completed')
       .eq('id', user.id)
       .maybeSingle()
 
-    if (!profile || profile.username?.startsWith('user_')) {
+    if (!profile || profile.username?.startsWith('user_') || profile.onboarding_completed === false) {
       redirect('/onboarding')
     } else {
       redirect('/dashboard')
@@ -109,18 +116,29 @@ export default async function Home() {
 
             <ThemeToggle />
 
-            <Link
-              href="/login"
-              className="hidden sm:inline-flex px-3 py-2 text-xs font-semibold text-slate-muted hover:text-ink transition-colors"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/login"
-              className="posh-button-primary px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
-            >
-              Start Free List
-            </Link>
+            {user ? (
+              <Link
+                href="/dashboard"
+                className="posh-button-primary px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+              >
+                Open Studio
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="hidden sm:inline-flex px-3 py-2 text-xs font-semibold text-slate-muted hover:text-ink transition-colors"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/login"
+                  className="posh-button-primary px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+                >
+                  Start Free List
+                </Link>
+              </>
+            )}
           </nav>
         </div>
       </header>
@@ -152,10 +170,10 @@ export default async function Home() {
 
               <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-2.5">
                 <Link
-                  href="/login"
+                  href={user ? '/dashboard' : '/login'}
                   className="posh-button-primary inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-sm font-semibold cursor-pointer min-h-[46px]"
                 >
-                  <span>Claim Your Wishlink</span>
+                  <span>{user ? 'Go to My Studio' : 'Claim Your Wishlink'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <a
@@ -299,7 +317,7 @@ export default async function Home() {
                   <span>{faq.question}</span>
                   <ChevronDown className="w-4 h-4 text-caramel shrink-0 transition-transform duration-200 group-open:rotate-180" />
                 </summary>
-                <div className="px-5 pb-5 pt-0 text-xs sm:text-sm text-slate-muted leading-relaxed border-t border-parchment/50 mt-0 pt-3">
+                <div className="px-5 pb-5 text-xs sm:text-sm text-slate-muted leading-relaxed border-t border-parchment/50 mt-0 pt-3">
                   {faq.answer}
                 </div>
               </details>
@@ -326,10 +344,10 @@ export default async function Home() {
           </div>
 
           <Link
-            href="/login"
+            href={user ? '/dashboard' : '/login'}
             className="posh-button-rose inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-sm font-semibold cursor-pointer shrink-0 min-h-[48px]"
           >
-            <span>Get Started Free</span>
+            <span>{user ? 'Open Studio' : 'Get Started Free'}</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -354,8 +372,11 @@ export default async function Home() {
             <Link href="/terms" className="hover:text-ink transition-colors">
               Terms
             </Link>
-            <Link href="/login" className="hover:text-ink transition-colors font-semibold text-ink">
-              Sign In
+            <Link
+              href={user ? '/dashboard' : '/login'}
+              className="hover:text-ink transition-colors font-semibold text-ink"
+            >
+              {user ? 'Dashboard' : 'Sign In'}
             </Link>
           </div>
         </div>

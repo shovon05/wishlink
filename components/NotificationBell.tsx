@@ -22,7 +22,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
     fetchCount()
 
     const handleReadSync = () => {
-      setUnreadCount(0)
+      fetchCount()
     }
     window.addEventListener('wishlink:notifications-read', handleReadSync)
 

@@ -12,7 +12,7 @@ export default function PrivacyPolicyPage() {
     <main className="min-h-screen bg-cotton py-12 px-4 sm:px-6 selection:bg-blush/40 selection:text-ink transition-colors">
       <div className="max-w-3xl mx-auto space-y-8">
         <div className="flex items-center justify-between pb-2">
-          <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-parchment-light border border-transparent hover:border-parchment">
+          <Link href="/?home=1" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-parchment-light border border-transparent hover:border-parchment">
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Wishlink</span>
           </Link>
@@ -54,7 +54,7 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-3 border-t border-parchment pt-6">
             <h2 className="text-xl font-serif font-bold text-ink flex items-center gap-2">
               <Key className="w-5 h-5 text-ribbon" />
-              2. Cryptographic Token Hashing & Address Access
+              2. Cryptographic Token Hashing &amp; Address Access
             </h2>
             <p>
               When a friend reserves a gift on your wishlist, our server generates a high-entropy 256-bit cryptographically
@@ -68,10 +68,10 @@ export default function PrivacyPolicyPage() {
                 <strong className="text-ink">Fragment-Based URLs:</strong> Access tokens are passed via URL fragments (<code>#token=...</code>) so they are never transmitted in HTTP headers or recorded in proxy logs.
               </li>
               <li>
-                <strong className="text-ink">Explicit Approval:</strong> Your address is only unlocked when you explicitly choose which address to share for that reservation, or when you opt into auto-sharing your designated default address.
+                <strong className="text-ink">Explicit Per-Request Approval:</strong> Your address is only unlocked when you explicitly review and select which saved destination to approve for that individual reservation. Addresses are never auto-disclosed without your approval.
               </li>
               <li>
-                <strong className="text-ink">Auto-Revocation:</strong> When a reservation is completed, cancelled, or reaches its 14-day expiration window, the address linkage is permanently expunged.
+                <strong className="text-ink">Auto-Revocation:</strong> When a reservation is completed, cancelled, declined, or expires automatically (7-day unapproved hold / 14-day approved window), the address linkage is permanently expunged.
               </li>
             </ul>
           </section>
@@ -104,7 +104,7 @@ export default function PrivacyPolicyPage() {
 
           <section className="space-y-3 border-t border-parchment pt-6">
             <h2 className="text-xl font-serif font-bold text-ink">
-              5. Your Rights & Deletion
+              5. Your Rights &amp; Deletion
             </h2>
             <p>
               You have the right to inspect, edit, or delete your addresses, items, and account at any time. When you remove an address or delete your registry, the data is purged immediately from active database tables.
@@ -117,8 +117,8 @@ export default function PrivacyPolicyPage() {
             </h2>
             <p className="text-xs sm:text-sm text-slate-muted">
               If you have privacy inquiries or security disclosures, reach out directly to{' '}
-              <a href="mailto:privacy@wishlink.app" className="text-ribbon font-semibold hover:underline">
-                privacy@wishlink.app
+              <a href="mailto:privacy@wishlink.me" className="text-ribbon font-semibold hover:underline">
+                privacy@wishlink.me
               </a>.
             </p>
           </section>

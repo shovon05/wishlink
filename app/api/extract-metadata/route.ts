@@ -16,8 +16,19 @@ const rateLimitMap = new Map<string, { count: number; timestamp: number }>()
  * Validates a target hostname against DNS rebinding and private IP access.
  */
 async function validateHostname(hostname: string): Promise<boolean> {
-  const normalized = hostname.toLowerCase().trim()
-  if (normalized === 'localhost' || normalized.endsWith('.local') || normalized.endsWith('.internal')) {
+  const normalized = hostname.toLowerCase().trim().replace(/^\[|\]$/g, '')
+  if (
+    !normalized ||
+    normalized === 'localhost' ||
+    normalized.endsWith('.localhost') ||
+    normalized.endsWith('.local') ||
+    normalized.endsWith('.internal')
+  ) {
+    return false
+  }
+
+  // If hostname is already a restricted IP literal, reject immediately without DNS lookup
+  if (isRestrictedIP(normalized)) {
     return false
   }
 
@@ -50,10 +61,9 @@ async function isSafeUrl(rawUrl: string): Promise<{ valid: boolean; error?: stri
       return { valid: false, error: 'Only HTTP and HTTPS URLs are supported.' }
     }
 
-    // Direct IP or Hostname checks
-    const hostname = parsed.hostname.toLowerCase()
+    // Strip URL brackets on IPv6 literals before IP/DNS checks
+    const hostname = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '')
 
-    // Block numeric or local patterns
     if (isRestrictedIP(hostname)) {
       return { valid: false, error: 'Target host is restricted or invalid.' }
     }
@@ -178,14 +188,10 @@ export async function POST(req: Request) {
     )
   }
 
-  // 1. User & IP Rate Limiting
-  const ip =
-    req.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
-    req.headers.get('x-real-ip') ||
-    '127.0.0.1'
-
+  // 1. Authenticated User Rate Limiting (keyed by verified user.id, immune to spoofed forwarded headers)
+  const rateLimitKey = user.id
   const now = Date.now()
-  const userRate = rateLimitMap.get(ip)
+  const userRate = rateLimitMap.get(rateLimitKey)
 
   if (userRate) {
     if (now - userRate.timestamp < RATE_LIMIT_WINDOW) {
@@ -197,10 +203,10 @@ export async function POST(req: Request) {
       }
       userRate.count++
     } else {
-      rateLimitMap.set(ip, { count: 1, timestamp: now })
+      rateLimitMap.set(rateLimitKey, { count: 1, timestamp: now })
     }
   } else {
-    rateLimitMap.set(ip, { count: 1, timestamp: now })
+    rateLimitMap.set(rateLimitKey, { count: 1, timestamp: now })
   }
 
   // Periodic cleanup of stale rate limits

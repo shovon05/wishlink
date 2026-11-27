@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { parseAppError } from '@/lib/error-utils'
 import Link from 'next/link'
 import {
@@ -10,20 +11,34 @@ import {
   Terminal,
   Copy,
   Check,
-  Database
+  Database,
 } from 'lucide-react'
 
 export default function ErrorPage({
   error,
   reset,
+  retry,
 }: {
-  error: Error & { digest?: string }
-  reset: () => void
+  error: unknown
+  reset?: () => void
+  retry?: () => void
 }) {
+  const pathname = usePathname()
   const [copied, setCopied] = useState(false)
   const [showTechnical, setShowTechnical] = useState(false)
 
   const errorInfo = parseAppError(error)
+  const errObj = error instanceof Error ? error : null
+  const displayMessage = errObj?.message || errorInfo.message
+  const digest =
+    error && typeof error === 'object' && 'digest' in error && (error as { digest?: unknown }).digest
+      ? String((error as { digest?: unknown }).digest)
+      : undefined
+  const stack = errObj?.stack
+
+  const isDashboard = pathname?.startsWith('/dashboard')
+  const homeHref = isDashboard ? '/dashboard' : '/?home=1'
+  const homeLabel = isDashboard ? 'Return to Studio' : 'Return to Wishlink'
 
   useEffect(() => {
     console.error('Wishlink Application Error:', error)
@@ -32,10 +47,10 @@ export default function ErrorPage({
   const handleCopy = async () => {
     const report = {
       title: errorInfo.title,
-      message: error.message || errorInfo.message,
-      digest: error.digest,
+      message: displayMessage,
+      digest,
       code: errorInfo.code,
-      stack: error.stack,
+      stack,
       url: typeof window !== 'undefined' ? window.location.href : '',
       timestamp: new Date().toISOString(),
     }
@@ -45,6 +60,14 @@ export default function ErrorPage({
       setTimeout(() => setCopied(false), 2000)
     } catch {
       // Fallback
+    }
+  }
+
+  const handleTryAgain = () => {
+    if (retry) {
+      retry()
+    } else if (reset) {
+      reset()
     }
   }
 
@@ -81,7 +104,7 @@ export default function ErrorPage({
         {/* User-friendly explanation */}
         <div className="p-4 rounded-2xl bg-parchment-light/60 border border-parchment space-y-2">
           <p className="text-xs sm:text-sm text-slate-muted leading-relaxed">
-            {error.message || errorInfo.message}
+            {displayMessage}
           </p>
           {errorInfo.suggestion && (
             <p className="text-xs text-ink font-semibold">
@@ -94,7 +117,7 @@ export default function ErrorPage({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <button
             type="button"
-            onClick={() => reset()}
+            onClick={handleTryAgain}
             className="posh-button-primary inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs font-semibold cursor-pointer shadow-xs min-h-[44px]"
           >
             <RefreshCw className="w-4 h-4" />
@@ -102,11 +125,11 @@ export default function ErrorPage({
           </button>
 
           <Link
-            href="/dashboard"
+            href={homeHref}
             className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs font-semibold bg-surface-paper border border-parchment text-ink hover:bg-parchment-light transition-colors min-h-[44px] shadow-2xs"
           >
             <Home className="w-4 h-4 text-caramel" />
-            <span>Return to Studio</span>
+            <span>{homeLabel}</span>
           </Link>
         </div>
 
@@ -143,9 +166,9 @@ export default function ErrorPage({
 
           {showTechnical && (
             <div className="rounded-2xl bg-surface-paper p-4 border border-parchment font-mono text-[11px] space-y-2 text-ink/90 overflow-x-auto max-h-56">
-              {error.digest && (
+              {digest && (
                 <div>
-                  <strong className="text-ribbon">Digest:</strong> {error.digest}
+                  <strong className="text-ribbon">Digest:</strong> {digest}
                 </div>
               )}
               {errorInfo.code && (
@@ -153,9 +176,9 @@ export default function ErrorPage({
                   <strong className="text-caramel">Code:</strong> {errorInfo.code}
                 </div>
               )}
-              {error.stack && (
+              {stack && (
                 <div className="pt-2 border-t border-parchment/60 whitespace-pre text-[10px] leading-tight text-slate-muted">
-                  {error.stack}
+                  {stack}
                 </div>
               )}
             </div>

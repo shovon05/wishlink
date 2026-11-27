@@ -2,17 +2,17 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import Image from 'next/image'
 import Link from 'next/link'
+import SafeProductImage from '@/components/SafeProductImage'
 import {
   Bell,
   MapPin,
   CheckCircle2,
-  PackageOpen,
   Gift,
   EyeOff,
   Loader2,
   X,
+  Check,
 } from 'lucide-react'
 import MaterialErrorBanner from '@/components/MaterialErrorBanner'
 import { formatCurrencyAmount } from '@/lib/currency'
@@ -57,6 +57,7 @@ export default function NotificationsPage() {
   const [actionError, setActionError] = useState<unknown | null>(null)
   const [actionSuccess, setActionSuccess] = useState('')
   const [busyReservationId, setBusyReservationId] = useState<string | null>(null)
+  const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null)
 
   const [shareModalResId, setShareModalResId] = useState<string | null>(null)
   const [selectedAddressId, setSelectedAddressId] = useState<string>('')
@@ -167,12 +168,7 @@ export default function NotificationsPage() {
             .single()
 
           if (data) {
-            await supabase
-              .from('notifications')
-              .update({ read_at: new Date().toISOString() })
-              .eq('id', data.id)
-            window.dispatchEvent(new Event('wishlink:notifications-read'))
-
+            // Leave realtime notifications unread until the user acknowledges them
             const formatted = { ...data, isNew: true } as unknown as NotificationRecord
             setNotifications((prev) => [formatted, ...prev])
           }
@@ -184,6 +180,24 @@ export default function NotificationsPage() {
       supabase.removeChannel(channel)
     }
   }, [userId, supabase])
+
+  const handleMarkNotificationRead = async (notificationId: string) => {
+    const timestamp = new Date().toISOString()
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === notificationId ? { ...n, read_at: timestamp, isNew: false } : n))
+    )
+    try {
+      const { error: updateErr } = await supabase
+        .from('notifications')
+        .update({ read_at: timestamp })
+        .eq('id', notificationId)
+      if (!updateErr) {
+        window.dispatchEvent(new Event('wishlink:notifications-read'))
+      }
+    } catch {
+      // Non-blocking UI acknowledgement
+    }
+  }
 
   const handleApproveDisclosure = async () => {
     if (!shareModalResId || !selectedAddressId || approvingModal) return
@@ -294,6 +308,7 @@ export default function NotificationsPage() {
     newStatus: string
   ) => {
     setActionError(null)
+    setConfirmCancelId(null)
     setBusyReservationId(reservationId)
     try {
       const { error: rpcError } = await supabase.rpc(rpcName, { p_reservation_id: reservationId })
@@ -358,7 +373,10 @@ export default function NotificationsPage() {
               <span className="text-ink font-medium">
                 Approving address sharing requires an AAL2 verified session when 2FA is active.
               </span>
-              <Link href="/mfa-challenge" className="font-bold text-ribbon underline shrink-0">
+              <Link
+                href="/mfa-challenge?next=/dashboard/notifications"
+                className="font-bold text-ribbon underline shrink-0"
+              >
                 Verify 2FA session
               </Link>
             </div>
@@ -393,8 +411,11 @@ export default function NotificationsPage() {
           {notifications.map((n) => {
             const res = n.gift_reservations
             const item = res?.wishlist_items
-            const isUnread = !n.read_at || n.isNew
+            const isUnread = !n.read_at || Boolean(n.isNew)
             const isBusy = Boolean(res?.id && busyReservationId === res.id)
+            const gifterLabel = res?.is_anonymous
+              ? 'Anonymous gifter'
+              : res?.gifter_contact?.trim() || 'A friend'
 
             const itemPrice =
               item?.price_amount != null && item.price_amount > 0
@@ -417,37 +438,42 @@ export default function NotificationsPage() {
                           Surprise
                         </span>
                       </div>
-                    ) : item?.image_url ? (
-                      <Image
-                        src={item.image_url}
-                        alt={item.title || 'Gift item'}
-                        fill
-                        sizes="64px"
-                        className="object-cover"
-                      />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-slate-muted">
-                        <PackageOpen className="w-5 h-5 stroke-1" />
-                      </div>
+                      <SafeProductImage
+                        src={item?.image_url}
+                        alt={item?.title || 'Gift item'}
+                        sizes="64px"
+                      />
                     )}
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                      <div className="flex items-center gap-2">
-                        {n.isNew && (
-                          <span className="bg-[#FF7D2D] text-[#142530] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {isUnread && (
+                          <span className="bg-[#FF7D2D] text-[#142530] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase shrink-0">
                             New
                           </span>
                         )}
                         <p className="font-serif font-bold text-sm text-ink truncate">
-                          {res?.is_anonymous ? 'Anonymous gifter' : res?.gifter_contact} requested
-                          to send this gift
+                          {gifterLabel} requested to send this gift
                         </p>
                       </div>
-                      <span className="text-[11px] text-slate-muted font-mono">
-                        {new Date(n.created_at).toLocaleDateString()}
-                      </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {isUnread && (
+                          <button
+                            type="button"
+                            onClick={() => handleMarkNotificationRead(n.id)}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-spruce hover:underline cursor-pointer"
+                          >
+                            <Check className="w-3 h-3" />
+                            <span>Mark read</span>
+                          </button>
+                        )}
+                        <span className="text-[11px] text-slate-muted font-mono">
+                          {new Date(n.created_at).toLocaleDateString()}
+                        </span>
+                      </div>
                     </div>
 
                     <div className="text-xs text-slate-muted mt-1 flex items-center gap-2 flex-wrap">
@@ -506,7 +532,7 @@ export default function NotificationsPage() {
                               </button>
                             </div>
 
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 flex-wrap">
                               <button
                                 onClick={() =>
                                   handleRpcAction('complete_gift_reservation', res.id, 'completed')
@@ -517,16 +543,40 @@ export default function NotificationsPage() {
                               >
                                 Mark received
                               </button>
-                              <button
-                                onClick={() =>
-                                  handleRpcAction('cancel_gift_reservation', res.id, 'cancelled')
-                                }
-                                disabled={isBusy}
-                                type="button"
-                                className="px-2.5 py-2 rounded-xl text-xs font-medium text-slate-muted hover:text-ribbon transition-colors cursor-pointer min-h-[36px]"
-                              >
-                                Cancel
-                              </button>
+
+                              {confirmCancelId === res.id ? (
+                                <div className="flex items-center gap-1 bg-ribbon-light p-1 rounded-xl border border-ribbon/35">
+                                  <span className="text-[11px] text-ribbon font-semibold px-1.5">
+                                    Cancel reservation?
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleRpcAction('cancel_gift_reservation', res.id, 'cancelled')
+                                    }
+                                    disabled={isBusy}
+                                    className="px-2 py-1 rounded-lg bg-[#FF7D2D] text-[#142530] text-[10px] font-bold hover:bg-[#FF8F4A] cursor-pointer"
+                                  >
+                                    Yes
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmCancelId(null)}
+                                    className="px-2 py-1 rounded-lg bg-surface-paper text-ink text-[10px] font-semibold border border-parchment cursor-pointer"
+                                  >
+                                    No
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  onClick={() => setConfirmCancelId(res.id)}
+                                  disabled={isBusy}
+                                  type="button"
+                                  className="px-2.5 py-2 rounded-xl text-xs font-medium text-slate-muted hover:text-ribbon transition-colors cursor-pointer min-h-[36px]"
+                                >
+                                  Cancel
+                                </button>
+                              )}
                             </div>
                           </div>
                         )}
@@ -542,6 +592,12 @@ export default function NotificationsPage() {
                     {res?.status === 'cancelled' && (
                       <span className="inline-block mt-3 text-xs font-medium text-ribbon bg-ribbon-light px-3 py-1 rounded-full border border-ribbon/30">
                         Request Declined / Cancelled
+                      </span>
+                    )}
+
+                    {res?.status === 'expired' && (
+                      <span className="inline-block mt-3 text-xs font-medium text-slate-muted bg-parchment-light px-3 py-1 rounded-full border border-parchment">
+                        Reservation Hold Expired
                       </span>
                     )}
                   </div>
@@ -563,7 +619,7 @@ export default function NotificationsPage() {
             aria-modal="true"
             aria-labelledby="approve-address-heading"
             onClick={(e) => e.stopPropagation()}
-            className="paper-tag rounded-3xl p-6 sm:p-7 max-w-md w-full md-elevation-4 space-y-4 border border-parchment animate-in fade-in zoom-in-95 duration-150"
+            className="paper-tag rounded-3xl p-6 sm:p-7 max-w-md w-full md-elevation-4 space-y-4 border border-parchment transition-all"
           >
             <div className="flex items-start justify-between gap-2">
               <div>

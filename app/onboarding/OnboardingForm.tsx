@@ -4,13 +4,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { Check, X, Loader2, ArrowRight } from 'lucide-react'
-
-const RESERVED_WORDS = [
-  'api', 'auth', 'login', 'logout', 'signup', 'register',
-  'settings', 'admin', 'administrator', 'root', 'security', 'system', 'demo',
-  'dashboard', 'onboarding', 'wishlist', 'help', 'support', 'about', 'privacy',
-  'terms', 'contact', 'notifications', 'reservations', 'mfa-challenge'
-]
+import { validateHandleCandidate, escapeSqlLikePattern } from '@/lib/username-utils'
 
 export default function OnboardingForm({ userId, petName }: { userId: string, petName: string | null }) {
   const router = useRouter()
@@ -34,45 +28,43 @@ export default function OnboardingForm({ userId, petName }: { userId: string, pe
   }, [petName])
 
   useEffect(() => {
+    let active = true
+
     const checkAvailability = async () => {
       if (!username) {
-        setIsAvailable(null)
+        if (active) {
+          setIsAvailable(null)
+          setError('')
+        }
+        return
+      }
+
+      const validation = validateHandleCandidate(username)
+      if (!validation.valid) {
+        if (active) {
+          setError(validation.error || 'Invalid handle.')
+          setIsAvailable(null)
+        }
+        return
+      }
+
+      if (active) {
         setError('')
-        return
+        setIsChecking(true)
       }
 
-      // Format validation: 3-30 letters, numbers, underscores
-      const isValidFormat = /^[a-zA-Z0-9_]{3,30}$/.test(username)
-      if (!isValidFormat) {
-        setError('Username must be 3-30 characters (letters, numbers, underscores only).')
-        setIsAvailable(null)
-        return
-      }
-
-      // Guard against reserved user_* prefix
-      if (username.toLowerCase().startsWith('user_')) {
-        setError('Usernames cannot begin with "user_" as that prefix is reserved.')
-        setIsAvailable(null)
-        return
-      }
-
-      // Check against reserved route keywords
-      if (RESERVED_WORDS.includes(username.toLowerCase())) {
-        setError('This handle is a reserved system word. Please choose another.')
-        setIsAvailable(null)
-        return
-      }
-
-      setError('')
-      setIsChecking(true)
-
-      const { data } = await supabase
+      const { data, error: queryError } = await supabase
         .from('profiles')
         .select('id')
-        .ilike('username', username.replace(/[\\%_]/g, '\\$&'))
+        .ilike('username', escapeSqlLikePattern(validation.normalized))
         .maybeSingle()
 
-      if (data) {
+      if (!active) return
+
+      if (queryError) {
+        setError('Unable to check handle availability right now. Please try again.')
+        setIsAvailable(null)
+      } else if (data && data.id !== userId) {
         setIsAvailable(false)
       } else {
         setIsAvailable(true)
@@ -84,17 +76,26 @@ export default function OnboardingForm({ userId, petName }: { userId: string, pe
       checkAvailability()
     }, 400)
 
-    return () => clearTimeout(timeoutId)
-  }, [username, supabase])
+    return () => {
+      active = false
+      clearTimeout(timeoutId)
+    }
+  }, [username, userId, supabase])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!isAvailable || error || isSubmitting) return
 
+    const validation = validateHandleCandidate(username)
+    if (!validation.valid) {
+      setError(validation.error || 'Invalid handle.')
+      return
+    }
+
     setIsSubmitting(true)
     const { error: updateError } = await supabase
       .from('profiles')
-      .update({ username: username.toLowerCase().trim(), onboarding_completed: true })
+      .update({ username: validation.normalized, onboarding_completed: true })
       .eq('id', userId)
 
     if (updateError) {

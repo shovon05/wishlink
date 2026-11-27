@@ -1,8 +1,10 @@
 import { createClient } from '@/lib/supabase/server'
+import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import Image from 'next/image'
 import GiftReservationForm from '@/components/GiftReservationForm'
 import ThemeToggle from '@/components/ThemeToggle'
+import SafeProductImage from '@/components/SafeProductImage'
+import { isValidUuid } from '@/lib/username-utils'
 import { getCategoryTheme } from '@/lib/category-theme'
 import { formatCurrencyAmount } from '@/lib/currency'
 import { ExternalLink, ShieldCheck, ArrowLeft, PackageOpen } from 'lucide-react'
@@ -13,6 +15,10 @@ type Props = {
 
 export default async function GiftPage({ params }: Props) {
   const { username, itemId } = await params
+  if (!isValidUuid(itemId)) {
+    notFound()
+  }
+
   const supabase = await createClient()
 
   // Fetch item and owner profile
@@ -20,12 +26,17 @@ export default async function GiftPage({ params }: Props) {
     .from('wishlist_items')
     .select('*, profiles:user_id (username, pet_name)')
     .eq('id', itemId)
-    .single()
+    .maybeSingle()
 
-  const petName = (item?.profiles as { username?: string; pet_name?: string } | null)?.pet_name || username
+  const ownerProfile = item?.profiles as { username?: string; pet_name?: string } | null
+  if (!item || !ownerProfile?.username || ownerProfile.username.toLowerCase() !== username.toLowerCase()) {
+    notFound()
+  }
+
+  const petName = ownerProfile.pet_name || ownerProfile.username
 
   // Unavailable item state
-  if (!item || item.status !== 'available') {
+  if (item.status !== 'available') {
     return (
       <main className="min-h-screen bg-cotton flex items-center justify-center p-4 selection:bg-blush/40 selection:text-ink transition-colors">
         <div className="max-w-md w-full paper-tag rounded-3xl p-8 text-center space-y-4 border border-parchment">
@@ -40,7 +51,7 @@ export default async function GiftPage({ params }: Props) {
           </p>
           <div className="pt-2">
             <Link
-              href={`/${username}`}
+              href={`/${ownerProfile.username}`}
               className="posh-button-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -66,7 +77,7 @@ export default async function GiftPage({ params }: Props) {
         {/* Back navigation & Theme Toggle */}
         <div className="flex items-center justify-between gap-2">
           <Link
-            href={`/${username}`}
+            href={`/${ownerProfile.username}`}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-parchment-light border border-transparent hover:border-parchment"
           >
             <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
@@ -76,7 +87,7 @@ export default async function GiftPage({ params }: Props) {
           <div className="flex items-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-spruce bg-spruce-light px-3 py-1 rounded-full border border-spruce/30">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Private & Encrypted</span>
+              <span>Private &amp; Encrypted</span>
             </span>
             <ThemeToggle />
           </div>
@@ -85,19 +96,12 @@ export default async function GiftPage({ params }: Props) {
         {/* Item Summary Card with Category Accent */}
         <section className={`paper-tag rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5 border border-parchment shadow-xs ${categoryTheme.borderAccentClass}`}>
           <div className="w-28 h-28 sm:w-32 sm:h-32 shrink-0 bg-parchment-light rounded-2xl overflow-hidden relative border border-parchment shadow-2xs">
-            {item.image_url ? (
-              <Image
-                src={item.image_url}
-                alt={item.title || 'Product'}
-                fill
-                sizes="128px"
-                className="object-cover"
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-slate-muted text-xs">
-                No image
-              </div>
-            )}
+            <SafeProductImage
+              src={item.image_url}
+              alt={item.title || 'Product'}
+              sizes="128px"
+              fallbackLabel="No image"
+            />
           </div>
 
           <div className="flex-1 text-center sm:text-left space-y-2">
@@ -140,7 +144,7 @@ export default async function GiftPage({ params }: Props) {
           <GiftReservationForm
             itemId={item.id}
             itemTitle={item.title || 'Gift Item'}
-            username={username}
+            username={ownerProfile.username}
             petName={petName}
           />
         </section>

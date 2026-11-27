@@ -12,7 +12,7 @@ export default function TermsOfServicePage() {
     <main className="min-h-screen bg-cotton py-12 px-4 sm:px-6 selection:bg-blush/40 selection:text-ink transition-colors">
       <div className="max-w-3xl mx-auto space-y-8">
         <div className="flex items-center justify-between pb-2">
-          <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-parchment-light border border-transparent hover:border-parchment">
+          <Link href="/?home=1" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-3 py-1.5 rounded-full hover:bg-parchment-light border border-transparent hover:border-parchment">
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Wishlink</span>
           </Link>
@@ -65,7 +65,7 @@ export default function TermsOfServicePage() {
 
           <section className="space-y-3 border-t border-parchment pt-6">
             <h2 className="text-xl font-serif font-bold text-ink">
-              3. User Responsibilities & Acceptable Use
+              3. User Responsibilities &amp; Acceptable Use
             </h2>
             <p>When using Wishlink, you agree not to:</p>
             <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-muted">
@@ -79,7 +79,7 @@ export default function TermsOfServicePage() {
           <section className="space-y-3 border-t border-parchment pt-6">
             <h2 className="text-xl font-serif font-bold text-ink flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 text-caramel" />
-              4. Third-Party Products & Disclaimers
+              4. Third-Party Products &amp; Disclaimers
             </h2>
             <p>
               We make every effort to extract accurate titles, photos, and prices from product links. However, third-party merchants
@@ -103,8 +103,8 @@ export default function TermsOfServicePage() {
             </h2>
             <p className="text-xs sm:text-sm text-slate-muted">
               Questions regarding these Terms of Service may be sent to{' '}
-              <a href="mailto:support@wishlink.app" className="text-ribbon font-semibold hover:underline">
-                support@wishlink.app
+              <a href="mailto:support@wishlink.me" className="text-ribbon font-semibold hover:underline">
+                support@wishlink.me
               </a>.
             </p>
           </section>

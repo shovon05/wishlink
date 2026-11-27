@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { parsePriceString } from '@/lib/currency'
+import { isValidUuid } from '@/lib/username-utils'
 
 /**
  * Server-authenticated API route for creating, updating, and deleting wishlist items.
@@ -139,8 +140,8 @@ export async function PATCH(req: Request) {
     }
 
     const body = (await req.json().catch(() => null)) as WishlistItemPayload | null
-    if (!body || !body.id || typeof body.id !== 'string') {
-      return NextResponse.json({ error: 'Item ID is required.' }, { status: 400 })
+    if (!body || !body.id || typeof body.id !== 'string' || !isValidUuid(body.id)) {
+      return NextResponse.json({ error: 'Valid item ID is required.' }, { status: 400 })
     }
 
     if (!body.title || typeof body.title !== 'string' || !body.title.trim()) {
@@ -213,8 +214,8 @@ export async function DELETE(req: Request) {
     const { searchParams } = new URL(req.url)
     const itemId = searchParams.get('id')
 
-    if (!itemId) {
-      return NextResponse.json({ error: 'Item ID is required.' }, { status: 400 })
+    if (!itemId || !isValidUuid(itemId)) {
+      return NextResponse.json({ error: 'Valid item ID is required.' }, { status: 400 })
     }
 
     const { error: delError } = await supabase

@@ -1,14 +1,16 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import MaterialErrorBanner from '@/components/MaterialErrorBanner'
 import { Copy, CheckCircle2, ShieldCheck, Check, KeyRound, Loader2 } from 'lucide-react'
 
 export default function TotpSetup({
   onComplete,
+  onDisable,
   onCancel,
-}: { onComplete?: () => void; onCancel?: () => void } = {}) {
+}: { onComplete?: () => void; onDisable?: () => void; onCancel?: () => void } = {}) {
   const supabase = createClient()
   const [loading, setLoading] = useState(true)
   const [isEnrolled, setIsEnrolled] = useState(false)
@@ -19,6 +21,7 @@ export default function TotpSetup({
   const [verifyCode, setVerifyCode] = useState('')
 
   const [errorState, setErrorState] = useState<unknown>(null)
+  const [needsAal2, setNeedsAal2] = useState(false)
   const [successMsg, setSuccessMsg] = useState('')
   const [actionLoading, setActionLoading] = useState(false)
   const [confirmDisable, setConfirmDisable] = useState(false)
@@ -49,6 +52,7 @@ export default function TotpSetup({
   const handleEnable = async () => {
     setActionLoading(true)
     setErrorState(null)
+    setNeedsAal2(false)
     try {
       const { data: existing } = await supabase.auth.mfa.listFactors()
       for (const f of existing?.all ?? []) {
@@ -79,6 +83,7 @@ export default function TotpSetup({
 
     setActionLoading(true)
     setErrorState(null)
+    setNeedsAal2(false)
     setSuccessMsg('')
 
     try {
@@ -110,6 +115,7 @@ export default function TotpSetup({
     setConfirmDisable(false)
     setActionLoading(true)
     setErrorState(null)
+    setNeedsAal2(false)
 
     try {
       const { error: unenrollError } = await supabase.auth.mfa.unenroll({ factorId })
@@ -118,8 +124,13 @@ export default function TotpSetup({
       setIsEnrolled(false)
       setFactorId('')
       setSuccessMsg('Two-Factor Authentication has been disabled.')
+      if (onDisable) onDisable()
       setTimeout(() => setSuccessMsg(''), 4000)
     } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err)
+      if (/aal2|insufficient/i.test(msg)) {
+        setNeedsAal2(true)
+      }
       setErrorState(err)
     } finally {
       setActionLoading(false)
@@ -146,24 +157,54 @@ export default function TotpSetup({
 
   return (
     <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-5 bg-surface-paper border border-parchment">
-      <div>
-        <h2 className="text-base font-serif font-bold text-ink flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-caramel stroke-[2.2]" />
-          <span>Authenticator App (TOTP 2FA)</span>
-        </h2>
-        <p className="text-xs text-slate-muted mt-1 leading-relaxed">
-          Standard RFC 6238 time-based one-time passcodes compatible with Google Authenticator,
-          1Password, Bitwarden, and Aegis.
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-base font-serif font-bold text-ink flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-caramel stroke-[2.2]" />
+            <span>Authenticator App (TOTP 2FA)</span>
+          </h2>
+          <p className="text-xs text-slate-muted mt-1 leading-relaxed">
+            Standard RFC 6238 time-based one-time passcodes compatible with Google Authenticator,
+            1Password, Bitwarden, and Aegis.
+          </p>
+        </div>
+
+        {onCancel && isEnrolled && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="text-xs font-semibold text-slate-muted hover:text-ink px-2.5 py-1 rounded-lg border border-parchment hover:bg-parchment-light transition-colors cursor-pointer shrink-0"
+          >
+            Close
+          </button>
+        )}
       </div>
 
       {Boolean(errorState) && (
-        <MaterialErrorBanner
-          error={errorState}
-          onDismiss={() => setErrorState(null)}
-          onRetry={qrCode ? handleVerify : handleEnable}
-          fallbackMessage="Failed to process authenticator 2FA request."
-        />
+        <div className="space-y-2">
+          <MaterialErrorBanner
+            error={errorState}
+            onDismiss={() => {
+              setErrorState(null)
+              setNeedsAal2(false)
+            }}
+            onRetry={isEnrolled ? undefined : qrCode ? handleVerify : handleEnable}
+            fallbackMessage="Failed to process authenticator 2FA request."
+          />
+          {needsAal2 && (
+            <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 flex items-center justify-between gap-3 text-xs">
+              <span className="text-amber-900 dark:text-amber-200 font-medium">
+                Verify your 6-digit code first to elevate your session (AAL2) before disabling 2FA.
+              </span>
+              <Link
+                href="/mfa-challenge?next=/dashboard/security"
+                className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold shrink-0 transition-colors"
+              >
+                Verify 2FA Code
+              </Link>
+            </div>
+          )}
+        </div>
       )}
 
       {successMsg && (
@@ -178,7 +219,7 @@ export default function TotpSetup({
           <div className="flex items-center gap-2.5">
             <CheckCircle2 className="w-4 h-4 text-spruce shrink-0" />
             <div>
-              <p className="text-xs font-semibold text-spruce">Active & Verified</p>
+              <p className="text-xs font-semibold text-spruce">Active &amp; Verified</p>
               <p className="text-[11px] text-slate-muted">
                 Your account is secured with 6-digit codes.
               </p>

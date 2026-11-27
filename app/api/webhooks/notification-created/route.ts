@@ -1,3 +1,4 @@
+import crypto from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { Resend } from 'resend'
@@ -12,10 +13,24 @@ function escapeHtml(str: string) {
     .replace(/'/g, '&#39;')
 }
 
+// Constant-time string comparison using SHA-256 digests so length differences do not leak
+function timingSafeEqualSecret(provided: string | null, expected: string | undefined): boolean {
+  if (!provided || !expected) return false
+  const digestA = crypto.createHash('sha256').update(provided).digest()
+  const digestB = crypto.createHash('sha256').update(expected).digest()
+  return crypto.timingSafeEqual(digestA, digestB)
+}
+
 export async function POST(req: Request) {
   try {
+    const expectedSecret = process.env.WEBHOOK_SECRET
+    if (!expectedSecret) {
+      console.error('Webhook Error: WEBHOOK_SECRET is not configured')
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
     const secret = req.headers.get('x-webhook-secret')
-    if (secret !== process.env.WEBHOOK_SECRET) {
+    if (!timingSafeEqualSecret(secret, expectedSecret)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
@@ -60,8 +75,11 @@ export async function POST(req: Request) {
 
     const isSurprise = Boolean(userProfile?.surprise_mode)
     const rawTitle = reservationData.wishlist_items?.title || 'an item'
-    const itemTitle = isSurprise ? 'a mystery gift' : escapeHtml(String(rawTitle))
-    const gifterName = reservationData.is_anonymous ? 'Someone' : escapeHtml(String(reservationData.gifter_contact || 'Someone'))
+    const itemTitleHtml = isSurprise ? 'a mystery gift' : escapeHtml(String(rawTitle))
+    const rawGifterName = reservationData.is_anonymous
+      ? 'Someone'
+      : String(reservationData.gifter_contact?.trim() || 'Someone')
+    const gifterNameHtml = escapeHtml(rawGifterName)
 
     const appUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://wishlink.me'
     const fromEmail = process.env.RESEND_FROM_EMAIL || 'Wishlink <notifications@wishlink.me>'
@@ -70,20 +88,20 @@ export async function POST(req: Request) {
       from: fromEmail,
       to: userData.user.email,
       subject: 'Someone reserved a gift on your Wishlink!',
-      text: `Great news! ${gifterName} just reserved ${isSurprise ? 'a gift' : `"${rawTitle}"`} from your wishlist! Visit your dashboard to approve delivery directions: ${appUrl}/dashboard/notifications`,
+      text: `Great news! ${rawGifterName} just reserved ${isSurprise ? 'a gift' : `"${rawTitle}"`} from your wishlist! Visit your dashboard to approve delivery directions: ${appUrl}/dashboard/notifications`,
       html: `
         <div style="font-family: system-ui, -apple-system, sans-serif; max-width: 560px; margin: 0 auto; color: #233C4B; background: #FFFFFF; border-radius: 20px; border: 1px solid #D3DFE0; overflow: hidden;">
           <div style="height: 4px; background: linear-gradient(90deg, #233C4B, #5F9B8C, #A0C382, #FAC846, #FF7D2D);"></div>
           <div style="padding: 24px;">
             <h2 style="font-family: Georgia, serif; font-size: 20px; margin-top: 0; color: #233C4B;">Someone reserved a gift!</h2>
             <p style="font-size: 14px; line-height: 1.6; color: #325062;">
-              <strong>${gifterName}</strong> just reserved <strong>${isSurprise ? 'a mystery gift' : `"${itemTitle}"`}</strong> from your wishlist.
+              <strong>${gifterNameHtml}</strong> just reserved <strong>${isSurprise ? 'a mystery gift' : `"${itemTitleHtml}"`}</strong> from your wishlist.
             </p>
             <p style="font-size: 13px; color: #4D6978; line-height: 1.5;">
               ${isSurprise ? 'Surprise Mode is active on your registry, so the item name stays secret until unboxing.' : 'They are requesting delivery directions so they can ship the gift.'}
             </p>
             <div style="margin-top: 24px;">
-              <a href="${appUrl}/dashboard/notifications"
+              <a href="${escapeHtml(appUrl)}/dashboard/notifications"
                  style="background-color: #233C4B; color: #F6F8F7; padding: 12px 24px; text-decoration: none; border-radius: 12px; font-weight: 600; font-size: 13px; display: inline-block; border: 1px solid rgba(95,155,140,0.4);">
                 View Request & Select Address
               </a>

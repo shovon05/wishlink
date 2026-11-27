@@ -13,7 +13,7 @@ export default function AboutPage() {
       {/* Navigation Header */}
       <header className="border-b border-parchment bg-surface-paper/95 backdrop-blur-md sticky top-0 z-30 shadow-2xs">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 group">
+          <Link href="/?home=1" className="flex items-center gap-2.5 group">
             <div className="w-8 h-8 rounded-xl bg-mocha text-[#FAC846] dark:text-[#101D25] flex items-center justify-center shadow-xs border border-caramel/20 group-hover:scale-105 transition-transform">
               <Gift className="w-4 h-4 stroke-[2.2]" />
             </div>
@@ -188,7 +188,7 @@ export default function AboutPage() {
           </div>
 
           <div className="flex items-center gap-4">
-            <Link href="/" className="hover:text-ink transition-colors">Home</Link>
+            <Link href="/?home=1" className="hover:text-ink transition-colors">Home</Link>
             <Link href="/about" className="hover:text-ink transition-colors">About</Link>
             <Link href="/privacy" className="hover:text-ink transition-colors">Privacy</Link>
             <Link href="/terms" className="hover:text-ink transition-colors">Terms</Link>

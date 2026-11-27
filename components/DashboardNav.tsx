@@ -18,7 +18,7 @@ export function DashboardDesktopNav() {
     <div className="border-t border-parchment bg-cotton/85 backdrop-blur-xs">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 flex items-center gap-1.5 overflow-x-auto py-2 scrollbar-none">
         <Link
-          href="/"
+          href="/?home=1"
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-muted hover:text-ink hover:bg-surface-paper transition-all shrink-0 min-h-[36px]"
         >
           <Home className="w-3.5 h-3.5 text-caramel" />
@@ -70,7 +70,7 @@ export function DashboardMobileNav() {
       className="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-surface-paper/95 backdrop-blur-md border-t border-parchment px-2 py-1.5 flex items-center justify-around md-elevation-3 transition-colors"
     >
       <Link
-        href="/"
+        href="/?home=1"
         className="flex flex-col items-center justify-center gap-1 text-[10px] font-medium text-slate-muted hover:text-ink p-1.5 min-h-[48px] min-w-[54px] rounded-xl active:bg-parchment-light transition-colors"
       >
         <Home className="w-4 h-4 text-caramel" />

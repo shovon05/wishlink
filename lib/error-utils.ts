@@ -67,7 +67,7 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
         title: 'Database Permission Denied (RLS)',
         message: 'Your current session does not have permission to execute this operation on the database. This usually means you need to sign in again or your user role lacks ownership of this record.',
         code: String(code || '42501'),
-        hint: hint || 'Check Supabase table Row-Level Security policies (RLS).',
+        hint: hint || 'Check database Row-Level Security policies (RLS).',
         details: details || rawMessage,
         isDatabaseError: true,
         suggestion: 'Try signing out and signing back in to refresh your authentication tokens.',
@@ -122,25 +122,23 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
     ) {
       return {
         title: 'Database Connection Timeout',
-        message: 'Unable to reach the Supabase cloud database server. Please check your internet connection or verify your project status.',
+        message: 'Unable to reach the cloud database server. Please check your internet connection and try again.',
         code: code ? String(code) : 'NETWORK_OFFLINE',
-        hint: 'Request to https://*.supabase.co failed.',
         details: rawMessage,
         isDatabaseError: true,
-        suggestion: 'Check your internet connection and verify that your Supabase project is active.',
+        suggestion: 'Check your internet connection and refresh the page.',
       }
     }
 
     // 6. Supabase Missing Key / Config Error
     if (lowerMsg.includes('supabasekey is required') || lowerMsg.includes('supabaseurl is required')) {
       return {
-        title: 'Supabase Configuration Missing',
-        message: 'The Supabase API URL or Anon Key is missing from the environment variables.',
+        title: 'Service Configuration Missing',
+        message: 'Required backend environment configuration is missing for this deployment.',
         code: 'CONFIG_MISSING',
-        hint: 'Ensure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are set.',
         details: rawMessage,
         isDatabaseError: true,
-        suggestion: 'Check your environment variables in Vercel or your local .env file.',
+        suggestion: 'Verify deployment environment variables and reload the application.',
       }
     }
 
@@ -220,13 +218,13 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
         combinedMsg.includes('insecure')
       ) {
         return {
-          title: 'Passkey Domain Configuration Required',
+          title: 'Passkey Domain Configuration Mismatch',
           message: causeMsg || 'The WebAuthn Relying Party (RP ID) does not match this website domain.',
           code: 'WEBAUTHN_DOMAIN_MISMATCH',
           details: details || rawMessage,
-          hint: 'WebAuthn requires the Supabase Auth Site URL to match your website domain (e.g. https://wishlink-gamma.vercel.app).',
+          hint: 'Passkeys must be used on HTTPS or localhost matching the configured WebAuthn origin.',
           isDatabaseError: false,
-          suggestion: 'In your Supabase Dashboard, go to Authentication > URL Configuration and verify Site URL is set to https://wishlink-gamma.vercel.app.',
+          suggestion: 'Ensure you are visiting the canonical Wishlink HTTPS URL (e.g. https://wishlink.me) or sign in with Google or an email link.',
         }
       }
 
@@ -242,7 +240,7 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
           code: 'WEBAUTHN_OPERATION_ERROR',
           details: details || rawMessage,
           isDatabaseError: false,
-          suggestion: 'Make sure your finger is placed cleanly on Touch ID, or check that Brave / browser permissions allow WebAuthn.',
+          suggestion: 'Make sure your finger is placed cleanly on Touch ID, or check that your browser allows WebAuthn.',
         }
       }
 
@@ -254,24 +252,23 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
         combinedMsg.includes('404')
       ) {
         return {
-          title: 'Passkeys Configuration Required',
-          message: causeMsg || 'Passkey / WebAuthn authentication requires activation in your Supabase project configuration.',
+          title: 'Passkeys Unavailable',
+          message: causeMsg || 'Passkey / WebAuthn authentication is not currently active for this browser or authentication server.',
           code: 'WEBAUTHN_UNCONFIGURED',
-          hint: 'Go to Supabase Dashboard > Authentication > Security / Providers to enable Passkeys / WebAuthn.',
           details: details || rawMessage,
           isDatabaseError: false,
-          suggestion: 'Enable Passkeys in Supabase Auth settings, or use the Authenticator App (TOTP) below which is active right now.',
+          suggestion: 'You can continue using Authenticator App (TOTP 2FA) or email magic links right away.',
         }
       }
 
       // Fallback for any other WebAuthn issue
       return {
         title: 'Passkey Verification Notice',
-        message: causeMsg || rawMessage || 'Could not complete passkey enrollment.',
+        message: causeMsg || rawMessage || 'Could not complete passkey verification.',
         code: String(code || causeName || 'WEBAUTHN_NOTICE'),
         details: details || rawMessage,
         isDatabaseError: false,
-        suggestion: 'If using Brave, check that Brave Shields allows WebAuthn, or use the Authenticator App (TOTP) below.',
+        suggestion: 'Check that your browser allows WebAuthn, or use Authenticator App (TOTP) or email sign-in.',
       }
     }
 

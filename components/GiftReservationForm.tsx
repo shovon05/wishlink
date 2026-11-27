@@ -182,17 +182,25 @@ export default function GiftReservationForm({ itemId, itemTitle, username, petNa
         </p>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-3" role="radiogroup" aria-label="Gifter privacy preference">
         <label
-          onClick={() => setIsAnonymous(true)}
-          className={`flex items-start gap-3.5 p-4 rounded-2xl border transition-all cursor-pointer min-h-[48px] ${
+          className={`flex items-start gap-3.5 p-4 rounded-2xl border transition-all cursor-pointer min-h-[48px] focus-within:ring-2 focus-within:ring-caramel ${
             isAnonymous
               ? 'border-[#5F9B8C] bg-caramel-light/60 md-elevation-1'
               : 'border-parchment bg-surface-paper hover:bg-parchment-light/60 text-slate-muted'
           }`}
         >
+          <input
+            type="radio"
+            name="reservation-privacy"
+            value="anonymous"
+            checked={isAnonymous}
+            onChange={() => setIsAnonymous(true)}
+            className="sr-only"
+          />
           <div className="pt-0.5">
             <div
+              aria-hidden="true"
               className={`w-4 h-4 rounded-full border flex items-center justify-center ${
                 isAnonymous ? 'border-caramel bg-caramel' : 'border-slate-muted/50 bg-surface-paper'
               }`}
@@ -212,15 +220,23 @@ export default function GiftReservationForm({ itemId, itemTitle, username, petNa
         </label>
 
         <label
-          onClick={() => setIsAnonymous(false)}
-          className={`flex items-start gap-3.5 p-4 rounded-2xl border transition-all cursor-pointer min-h-[48px] ${
+          className={`flex items-start gap-3.5 p-4 rounded-2xl border transition-all cursor-pointer min-h-[48px] focus-within:ring-2 focus-within:ring-ribbon ${
             !isAnonymous
               ? 'border-[#FF7D2D] bg-ribbon-light/60 md-elevation-1'
               : 'border-parchment bg-surface-paper hover:bg-parchment-light/60 text-slate-muted'
           }`}
         >
+          <input
+            type="radio"
+            name="reservation-privacy"
+            value="identified"
+            checked={!isAnonymous}
+            onChange={() => setIsAnonymous(false)}
+            className="sr-only"
+          />
           <div className="pt-0.5">
             <div
+              aria-hidden="true"
               className={`w-4 h-4 rounded-full border flex items-center justify-center ${
                 !isAnonymous ? 'border-ribbon bg-ribbon' : 'border-slate-muted/50 bg-surface-paper'
               }`}

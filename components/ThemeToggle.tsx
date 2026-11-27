@@ -99,7 +99,7 @@ export function ThemeToggle({
         <div
           role="menu"
           aria-label="Theme selection"
-          className="absolute right-0 mt-2 w-40 rounded-2xl bg-surface-paper border border-parchment md-elevation-3 py-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-150"
+          className="absolute right-0 mt-2 w-40 rounded-2xl bg-surface-paper border border-parchment md-elevation-3 py-1.5 z-50 text-xs transition-opacity"
         >
           <button
             type="button"

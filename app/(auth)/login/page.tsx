@@ -1,16 +1,27 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { Suspense, useState, useEffect } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import MaterialErrorBanner from '@/components/MaterialErrorBanner'
 import ThemeToggle from '@/components/ThemeToggle'
 import { Gift, Lock, ArrowLeft, Fingerprint, Sparkles, Mail, CheckCircle2, Loader2 } from 'lucide-react'
 
-export default function LoginPage() {
+function getSafeNextPath(rawNext: string | null): string {
+  if (rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.startsWith('/\\')) {
+    return rawNext
+  }
+  return '/dashboard'
+}
+
+function LoginContent() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const supabase = createClient()
+
+  const nextPath = getSafeNextPath(searchParams.get('next'))
+  const authErrorParam = searchParams.get('error')
 
   const [activeTab, setActiveTab] = useState<'signin' | 'signup'>('signin')
   const [loadingGoogle, setLoadingGoogle] = useState(false)
@@ -18,32 +29,38 @@ export default function LoginPage() {
   const [loadingEmail, setLoadingEmail] = useState(false)
   const [email, setEmail] = useState('')
   const [emailSent, setEmailSent] = useState(false)
-  const [errorMsg, setErrorMsg] = useState<unknown>(null)
+  const [errorMsg, setErrorMsg] = useState<unknown>(() =>
+    authErrorParam === 'auth_callback_failed'
+      ? new Error('Sign-in link verification failed or expired. Please request a fresh sign-in link.')
+      : null
+  )
 
   useEffect(() => {
     let ignore = false
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (!ignore && user) {
-        router.replace('/dashboard')
+        router.replace(nextPath)
       }
     })
     return () => {
       ignore = true
     }
-  }, [router, supabase])
+  }, [router, supabase, nextPath])
 
   const handleGoogleLogin = async () => {
     setErrorMsg(null)
     setLoadingGoogle(true)
     try {
+      const callbackUrl = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: callbackUrl,
         },
       })
       if (error) {
         setErrorMsg(error)
+        setLoadingGoogle(false)
       }
     } catch (err) {
       setErrorMsg(err)
@@ -69,7 +86,7 @@ export default function LoginPage() {
       }
 
       if (data?.session) {
-        router.push('/dashboard')
+        router.push(nextPath)
       }
     } catch (err) {
       setErrorMsg(err)
@@ -91,10 +108,11 @@ export default function LoginPage() {
     setLoadingEmail(true)
 
     try {
+      const callbackUrl = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`
       const { error } = await supabase.auth.signInWithOtp({
         email: sanitizedEmail,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: callbackUrl,
         },
       })
 
@@ -122,7 +140,7 @@ export default function LoginPage() {
       {/* Top Header / Back Link & Theme Toggle */}
       <header className="w-full max-w-md flex items-center justify-between z-10">
         <Link
-          href="/"
+          href="/?home=1"
           className="inline-flex items-center gap-2 text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-3 py-2 rounded-full hover:bg-parchment-light border border-transparent hover:border-parchment min-h-[40px]"
         >
           <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
@@ -198,14 +216,14 @@ export default function LoginPage() {
             <MaterialErrorBanner
               error={errorMsg}
               onDismiss={() => setErrorMsg(null)}
-              onRetry={handlePasskeyLogin}
+              onRetry={activeTab === 'signin' ? handlePasskeyLogin : undefined}
               fallbackMessage="Authentication could not be completed."
             />
           )}
 
           {/* Email Magic Link Sent Feedback */}
           {emailSent ? (
-            <div className="p-5 rounded-2xl bg-spruce-light border border-spruce/30 text-center space-y-3 animate-in fade-in">
+            <div className="p-5 rounded-2xl bg-spruce-light border border-spruce/30 text-center space-y-3">
               <div className="w-10 h-10 rounded-full bg-spruce text-cotton flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-5 h-5" />
               </div>
@@ -228,18 +246,27 @@ export default function LoginPage() {
           ) : (
             /* Authentication Actions */
             <div className="space-y-3.5">
-              {/* 1. Primary Passkey / Passwordless Login Button */}
-              <button
-                onClick={handlePasskeyLogin}
-                disabled={loadingGoogle || loadingPasskey || loadingEmail}
-                type="button"
-                className="posh-button-primary w-full flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl text-sm font-semibold active:scale-98 disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel min-h-[48px] shadow-sm"
-              >
-                <Fingerprint className="w-5 h-5 text-[#FAC846] dark:text-[#101D25] stroke-[2.2]" />
-                <span>
-                  {loadingPasskey ? 'Waiting for Authenticator...' : 'Sign in with Passkey / Biometrics'}
-                </span>
-              </button>
+              {/* Passkey sign-in applies only to existing accounts with registered passkeys */}
+              {activeTab === 'signin' ? (
+                <button
+                  onClick={handlePasskeyLogin}
+                  disabled={loadingGoogle || loadingPasskey || loadingEmail}
+                  type="button"
+                  className="posh-button-primary w-full flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl text-sm font-semibold active:scale-98 disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel min-h-[48px] shadow-sm"
+                >
+                  <Fingerprint className="w-5 h-5 text-[#FAC846] dark:text-[#101D25] stroke-[2.2]" />
+                  <span>
+                    {loadingPasskey ? 'Waiting for Authenticator...' : 'Sign in with Passkey / Biometrics'}
+                  </span>
+                </button>
+              ) : (
+                <div className="p-3 rounded-2xl bg-parchment-light/70 border border-parchment text-[11px] text-slate-muted flex items-start gap-2 leading-relaxed">
+                  <Fingerprint className="w-4 h-4 text-caramel shrink-0 mt-0.5" />
+                  <span>
+                    Create your account with Google or an encrypted Email Link first &mdash; add Passkeys &amp; 2FA afterward in Security Settings.
+                  </span>
+                </div>
+              )}
 
               {/* Google OAuth Button */}
               <button
@@ -265,7 +292,7 @@ export default function LoginPage() {
               <div className="relative py-1.5 flex items-center justify-center">
                 <div className="w-full border-t border-parchment" />
                 <span className="bg-surface-paper px-3 text-[10px] font-semibold text-caramel uppercase tracking-widest font-mono">
-                  or sign in with email link
+                  or {activeTab === 'signin' ? 'sign in' : 'register'} with email link
                 </span>
               </div>
 
@@ -323,5 +350,20 @@ export default function LoginPage() {
         <span>Wishlink &middot; Privacy-First Universal Registry</span>
       </footer>
     </main>
+  )
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen flex flex-col items-center justify-center bg-cotton text-slate-muted gap-2">
+          <Loader2 className="w-5 h-5 animate-spin text-ink" />
+          <span className="text-xs">Loading authentication...</span>
+        </main>
+      }
+    >
+      <LoginContent />
+    </Suspense>
   )
 }
