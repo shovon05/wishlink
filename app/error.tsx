@@ -27,22 +27,28 @@ export default function ErrorPage({
   const [copied, setCopied] = useState(false)
   const [showTechnical, setShowTechnical] = useState(false)
 
+  const isProd = process.env.NODE_ENV === 'production'
   const errorInfo = parseAppError(error)
   const errObj = error instanceof Error ? error : null
-  const displayMessage = errObj?.message || errorInfo.message
+  const displayMessage = isProd ? errorInfo.message : (errObj?.message || errorInfo.message)
   const digest =
     error && typeof error === 'object' && 'digest' in error && (error as { digest?: unknown }).digest
       ? String((error as { digest?: unknown }).digest)
       : undefined
-  const stack = errObj?.stack
+  const stack = !isProd ? errObj?.stack : undefined
+  const hasTechnical = Boolean(digest || errorInfo.code || stack)
 
   const isDashboard = pathname?.startsWith('/dashboard')
   const homeHref = isDashboard ? '/dashboard' : '/?home=1'
   const homeLabel = isDashboard ? 'Return to Studio' : 'Return to Wishlink'
 
   useEffect(() => {
-    console.error('Wishlink Application Error:', error)
-  }, [error])
+    if (isProd) {
+      console.error('Wishlink Application Error:', errorInfo.code || 'APP_ERROR', digest || '')
+    } else {
+      console.error('Wishlink Application Error:', error)
+    }
+  }, [error, isProd, errorInfo.code, digest])
 
   const handleCopy = async () => {
     const report = {
@@ -50,8 +56,8 @@ export default function ErrorPage({
       message: displayMessage,
       digest,
       code: errorInfo.code,
-      stack,
-      url: typeof window !== 'undefined' ? window.location.href : '',
+      ...(stack ? { stack } : {}),
+      path: typeof window !== 'undefined' ? window.location.pathname : '',
       timestamp: new Date().toISOString(),
     }
     try {
@@ -136,14 +142,18 @@ export default function ErrorPage({
         {/* Technical Diagnostics Accordion */}
         <div className="border-t border-parchment pt-4 space-y-3">
           <div className="flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => setShowTechnical(!showTechnical)}
-              className="text-xs text-slate-muted hover:text-ink font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer py-1"
-            >
-              <Terminal className="w-3.5 h-3.5 text-caramel" />
-              <span>{showTechnical ? 'Hide Technical Diagnostics' : 'Inspect Error Diagnostics'}</span>
-            </button>
+            {hasTechnical ? (
+              <button
+                type="button"
+                onClick={() => setShowTechnical(!showTechnical)}
+                className="text-xs text-slate-muted hover:text-ink font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer py-1"
+              >
+                <Terminal className="w-3.5 h-3.5 text-caramel" />
+                <span>{showTechnical ? 'Hide Technical Diagnostics' : 'Inspect Error Diagnostics'}</span>
+              </button>
+            ) : (
+              <span />
+            )}
 
             <button
               type="button"
@@ -164,7 +174,7 @@ export default function ErrorPage({
             </button>
           </div>
 
-          {showTechnical && (
+          {showTechnical && hasTechnical && (
             <div className="rounded-2xl bg-surface-paper p-4 border border-parchment font-mono text-[11px] space-y-2 text-ink/90 overflow-x-auto max-h-56">
               {digest && (
                 <div>

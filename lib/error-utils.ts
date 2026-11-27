@@ -11,9 +11,12 @@ export interface AppErrorInfo {
 /**
  * Universal error parser for Supabase database errors, network failures,
  * authentication errors, and application runtime exceptions.
- * Ensures the user and developer can immediately understand and diagnose any issue.
+ * Keeps full technical diagnostics in non-production environments while
+ * withholding raw database hints/internal stack details in production.
  */
 export function parseAppError(error: unknown, fallbackMessage = 'An unexpected issue occurred.'): AppErrorInfo {
+  const isProd = process.env.NODE_ENV === 'production'
+
   if (!error) {
     return {
       title: 'Unknown Error',
@@ -53,11 +56,14 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
         : (err.code || err.statusCode || err.status || undefined)
     ) as string | number | undefined
 
-    const hint = (err.hint as string | undefined) || undefined
+    const rawHint = (err.hint as string | undefined) || undefined
     const baseDetails = (err.details as string | undefined) || undefined
-    const details = causeMsg && causeMsg !== rawMessage
+    const rawDetails = causeMsg && causeMsg !== rawMessage
       ? `Underlying Cause (${causeName || 'Error'}): ${causeMsg}${baseDetails ? `\nDetails: ${baseDetails}` : ''}`
       : (baseDetails || (isPassthroughCode ? `Underlying Cause: ${causeName || 'Unknown'} - ${causeMsg || 'No cause message available'}` : rawMessage))
+
+    const hint = isProd ? undefined : rawHint
+    const details = isProd ? undefined : rawDetails
 
     const lowerMsg = rawMessage.toLowerCase()
 
@@ -67,8 +73,8 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
         title: 'Database Permission Denied (RLS)',
         message: 'Your current session does not have permission to execute this operation on the database. This usually means you need to sign in again or your user role lacks ownership of this record.',
         code: String(code || '42501'),
-        hint: hint || 'Check database Row-Level Security policies (RLS).',
-        details: details || rawMessage,
+        hint: isProd ? undefined : (rawHint || 'Check database Row-Level Security policies (RLS).'),
+        details: isProd ? undefined : (details || rawMessage),
         isDatabaseError: true,
         suggestion: 'Try signing out and signing back in to refresh your authentication tokens.',
       }
@@ -80,8 +86,8 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
         title: 'Duplicate Record Conflict',
         message: 'A record with this information already exists in the database (e.g. username taken, item already registered, or duplicate key).',
         code: '23505',
-        hint: hint || 'Unique database index constraint triggered.',
-        details: details || rawMessage,
+        hint: isProd ? undefined : (rawHint || 'Unique database index constraint triggered.'),
+        details: isProd ? undefined : (details || rawMessage),
         isDatabaseError: true,
         suggestion: 'Choose a different title, handle, or identifier and try again.',
       }
@@ -93,8 +99,8 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
         title: 'Referenced Record Not Found',
         message: 'The item, user account, or address referenced in this request is not available in the database.',
         code: '23503',
-        hint: hint || 'Foreign key reference failed.',
-        details: details || rawMessage,
+        hint: isProd ? undefined : (rawHint || 'Foreign key reference failed.'),
+        details: isProd ? undefined : (details || rawMessage),
         isDatabaseError: true,
         suggestion: 'Refresh the page to make sure you are working with the latest data.',
       }
@@ -106,8 +112,8 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
         title: 'Record Not Found',
         message: 'The requested profile, item, or reservation could not be found.',
         code: 'PGRST116',
-        hint: 'Query expected a single row but returned 0 rows.',
-        details: details || rawMessage,
+        hint: isProd ? undefined : 'Query expected a single row but returned 0 rows.',
+        details: isProd ? undefined : (details || rawMessage),
         isDatabaseError: true,
         suggestion: 'Verify the link or ID you are trying to access.',
       }
@@ -124,7 +130,7 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
         title: 'Database Connection Timeout',
         message: 'Unable to reach the cloud database server. Please check your internet connection and try again.',
         code: code ? String(code) : 'NETWORK_OFFLINE',
-        details: rawMessage,
+        details: isProd ? undefined : rawMessage,
         isDatabaseError: true,
         suggestion: 'Check your internet connection and refresh the page.',
       }
@@ -136,7 +142,7 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
         title: 'Service Configuration Missing',
         message: 'Required backend environment configuration is missing for this deployment.',
         code: 'CONFIG_MISSING',
-        details: rawMessage,
+        details: isProd ? undefined : rawMessage,
         isDatabaseError: true,
         suggestion: 'Verify deployment environment variables and reload the application.',
       }
@@ -148,7 +154,7 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
         title: 'Item Already Claimed',
         message: 'Another gifter has reserved this item moments ago to prevent double-gifting.',
         code: 'RESERVATION_LOCKED',
-        details: rawMessage,
+        details: isProd ? undefined : rawMessage,
         isDatabaseError: false,
         suggestion: 'Please pick another lovely item from this registry.',
       }
@@ -160,7 +166,7 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
         title: 'Authentication Failed',
         message: 'The email or password you entered is incorrect.',
         code: 'AUTH_INVALID_CREDENTIALS',
-        details: rawMessage,
+        details: isProd ? undefined : rawMessage,
         isDatabaseError: false,
         suggestion: 'Check your email spelling or use password reset.',
       }
@@ -171,7 +177,7 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
         title: 'Email Confirmation Required',
         message: 'Your account requires email verification before signing in. Please check your email inbox.',
         code: 'AUTH_EMAIL_UNCONFIRMED',
-        details: rawMessage,
+        details: isProd ? undefined : rawMessage,
         isDatabaseError: false,
         suggestion: 'Click the verification link sent to your email address.',
       }
@@ -203,7 +209,7 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
           title: 'Passkey Prompt Dismissed',
           message: causeMsg || 'The biometric prompt (Touch ID, Face ID, Windows Hello, or Security Key) was cancelled or timed out before completion.',
           code: 'WEBAUTHN_CANCELLED',
-          details: details || rawMessage,
+          details: isProd ? undefined : (details || rawMessage),
           isDatabaseError: false,
           suggestion: 'Click "Add New Passkey" again and touch the sensor or scan Face ID when prompted.',
         }
@@ -221,8 +227,8 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
           title: 'Passkey Domain Configuration Mismatch',
           message: causeMsg || 'The WebAuthn Relying Party (RP ID) does not match this website domain.',
           code: 'WEBAUTHN_DOMAIN_MISMATCH',
-          details: details || rawMessage,
-          hint: 'Passkeys must be used on HTTPS or localhost matching the configured WebAuthn origin.',
+          details: isProd ? undefined : (details || rawMessage),
+          hint: isProd ? undefined : 'Passkeys must be used on HTTPS or localhost matching the configured WebAuthn origin.',
           isDatabaseError: false,
           suggestion: 'Ensure you are visiting the canonical Wishlink HTTPS URL (e.g. https://wishlink.me) or sign in with Google or an email link.',
         }
@@ -238,7 +244,7 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
           title: 'Biometric Authenticator Notice',
           message: causeMsg || 'Your browser or device authenticator could not verify user presence.',
           code: 'WEBAUTHN_OPERATION_ERROR',
-          details: details || rawMessage,
+          details: isProd ? undefined : (details || rawMessage),
           isDatabaseError: false,
           suggestion: 'Make sure your finger is placed cleanly on Touch ID, or check that your browser allows WebAuthn.',
         }
@@ -255,7 +261,7 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
           title: 'Passkeys Unavailable',
           message: causeMsg || 'Passkey / WebAuthn authentication is not currently active for this browser or authentication server.',
           code: 'WEBAUTHN_UNCONFIGURED',
-          details: details || rawMessage,
+          details: isProd ? undefined : (details || rawMessage),
           isDatabaseError: false,
           suggestion: 'You can continue using Authenticator App (TOTP 2FA) or email magic links right away.',
         }
@@ -266,7 +272,7 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
         title: 'Passkey Verification Notice',
         message: causeMsg || rawMessage || 'Could not complete passkey verification.',
         code: String(code || causeName || 'WEBAUTHN_NOTICE'),
-        details: details || rawMessage,
+        details: isProd ? undefined : (details || rawMessage),
         isDatabaseError: false,
         suggestion: 'Check that your browser allows WebAuthn, or use Authenticator App (TOTP) or email sign-in.',
       }
@@ -279,7 +285,7 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
           title: 'Incorrect Verification Code',
           message: 'The 6-digit one-time code was not accepted. Codes expire every 30 seconds.',
           code: 'MFA_CODE_INVALID',
-          details: rawMessage,
+          details: isProd ? undefined : rawMessage,
           isDatabaseError: false,
           suggestion: 'Wait for a fresh 6-digit code in Google Authenticator or 1Password and re-enter it.',
         }
@@ -288,7 +294,7 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
         title: '2FA Authentication Notice',
         message: rawMessage || 'Failed to process Two-Factor Authentication.',
         code: code ? String(code) : 'MFA_NOTICE',
-        details: rawMessage,
+        details: isProd ? undefined : rawMessage,
         isDatabaseError: false,
       }
     }
@@ -304,7 +310,7 @@ export function parseAppError(error: unknown, fallbackMessage = 'An unexpected i
       )
       return {
         title: isDb ? `Database Error (${code})` : 'Operation Notice',
-        message: rawMessage,
+        message: isProd && isDb ? fallbackMessage : rawMessage,
         code: code ? String(code) : undefined,
         hint,
         details,

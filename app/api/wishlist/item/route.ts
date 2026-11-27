@@ -31,6 +31,25 @@ function isValidHttpUrl(stringUrl: string): boolean {
   }
 }
 
+function getSafeDbErrorMessage(
+  dbError: { code?: string; message?: string },
+  fallback: string
+): string {
+  if (dbError.code === '42501') {
+    return 'Permission denied for this wishlist operation.'
+  }
+  if (dbError.code === '23505') {
+    return 'A duplicate record conflict occurred.'
+  }
+  if (dbError.code === 'PGRST116') {
+    return 'Wishlist item not found.'
+  }
+  if (process.env.NODE_ENV !== 'production' && dbError.message) {
+    return dbError.message
+  }
+  return fallback
+}
+
 function normalizePriceAndCurrency(body: WishlistItemPayload) {
   const rawPrice = body.price ? String(body.price).trim().substring(0, 50) : null
   const explicitCurrency = (body.price_currency || body.currency || '').trim().toUpperCase().substring(0, 10)
@@ -109,16 +128,15 @@ export async function POST(req: Request) {
 
     if (insertError) {
       return NextResponse.json(
-        { error: insertError.message || 'Failed to insert wishlist item.' },
+        { error: getSafeDbErrorMessage(insertError, 'Failed to insert wishlist item.') },
         { status: 400 }
       )
     }
 
     return NextResponse.json({ success: true, item: data }, { status: 201 })
-  } catch (err: unknown) {
-    const error = err as Error
+  } catch {
     return NextResponse.json(
-      { error: error?.message || 'Server error processing wishlist item.' },
+      { error: 'Server error processing wishlist item.' },
       { status: 500 }
     )
   }
@@ -181,16 +199,15 @@ export async function PATCH(req: Request) {
 
     if (updateError) {
       return NextResponse.json(
-        { error: updateError.message || 'Failed to update wishlist item.' },
+        { error: getSafeDbErrorMessage(updateError, 'Failed to update wishlist item.') },
         { status: 400 }
       )
     }
 
     return NextResponse.json({ success: true, item: data }, { status: 200 })
-  } catch (err: unknown) {
-    const error = err as Error
+  } catch {
     return NextResponse.json(
-      { error: error?.message || 'Server error updating wishlist item.' },
+      { error: 'Server error updating wishlist item.' },
       { status: 500 }
     )
   }
@@ -226,16 +243,15 @@ export async function DELETE(req: Request) {
 
     if (delError) {
       return NextResponse.json(
-        { error: delError.message || 'Failed to delete wishlist item.' },
+        { error: getSafeDbErrorMessage(delError, 'Failed to delete wishlist item.') },
         { status: 400 }
       )
     }
 
     return NextResponse.json({ success: true }, { status: 200 })
-  } catch (err: unknown) {
-    const error = err as Error
+  } catch {
     return NextResponse.json(
-      { error: error?.message || 'Server error deleting wishlist item.' },
+      { error: 'Server error deleting wishlist item.' },
       { status: 500 }
     )
   }

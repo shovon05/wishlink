@@ -2,6 +2,7 @@ import crypto from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { Resend } from 'resend'
+import { isValidUuid } from '@/lib/username-utils'
 
 // Escape user-provided text before inserting into HTML email markup
 function escapeHtml(str: string) {
@@ -34,16 +35,33 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const payload = await req.json()
+    const payload = await req.json().catch(() => null)
+    if (!payload || typeof payload !== 'object') {
+      return NextResponse.json({ error: 'Invalid payload' }, { status: 400 })
+    }
 
     if (payload.type !== 'INSERT') {
       return NextResponse.json({ message: 'Ignored non-insert event' }, { status: 200 })
     }
 
-    const { user_id, reservation_id, notification_type } = payload.record
+    const record = payload.record as Record<string, unknown> | undefined
+    const user_id = typeof record?.user_id === 'string' ? record.user_id : ''
+    const reservation_id = typeof record?.reservation_id === 'string' ? record.reservation_id : ''
+    const notification_type =
+      typeof record?.notification_type === 'string' ? record.notification_type : ''
 
     if (notification_type !== 'gift_reserved') {
       return NextResponse.json({ message: 'Ignored non-gift notification' }, { status: 200 })
+    }
+
+    if (!isValidUuid(user_id) || !isValidUuid(reservation_id)) {
+      return NextResponse.json({ error: 'Invalid record identifiers' }, { status: 400 })
+    }
+
+    const resendApiKey = process.env.RESEND_API_KEY
+    if (!resendApiKey) {
+      console.error('Webhook Error: RESEND_API_KEY is not configured')
+      return NextResponse.json({ error: 'Service unavailable' }, { status: 500 })
     }
 
     const { data: userData, error: userError } = await supabaseAdmin.auth.admin.getUserById(user_id)
@@ -83,7 +101,7 @@ export async function POST(req: Request) {
 
     const appUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://wishlink.me'
     const fromEmail = process.env.RESEND_FROM_EMAIL || 'Wishlink <notifications@wishlink.me>'
-    const resend = new Resend(process.env.RESEND_API_KEY)
+    const resend = new Resend(resendApiKey)
     const { error: emailError } = await resend.emails.send({
       from: fromEmail,
       to: userData.user.email,

@@ -37,6 +37,7 @@ export default function MaterialErrorBanner({
   if (!error) return null
 
   const errorInfo: AppErrorInfo = parseAppError(error, fallbackMessage)
+  const hasDiagnostics = Boolean(errorInfo.code || errorInfo.hint || errorInfo.details)
 
   const handleCopy = async () => {
     const payload = JSON.stringify(
@@ -139,21 +140,23 @@ export default function MaterialErrorBanner({
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={() => setShowDetails(!showDetails)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-surface-paper hover:bg-parchment-light text-slate-muted hover:text-ink text-xs font-semibold border border-parchment transition-all cursor-pointer min-h-[36px]"
-            >
-              <Terminal className="w-3 h-3 text-caramel" />
-              <span>{showDetails ? 'Hide Diagnostics' : 'View Diagnostics'}</span>
-              {showDetails ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-            </button>
+            {hasDiagnostics && (
+              <button
+                type="button"
+                onClick={() => setShowDetails(!showDetails)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-surface-paper hover:bg-parchment-light text-slate-muted hover:text-ink text-xs font-semibold border border-parchment transition-all cursor-pointer min-h-[36px]"
+              >
+                <Terminal className="w-3 h-3 text-caramel" />
+                <span>{showDetails ? 'Hide Diagnostics' : 'View Diagnostics'}</span>
+                {showDetails ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+              </button>
+            )}
 
             <button
               type="button"
               onClick={handleCopy}
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface-paper hover:bg-parchment-light text-slate-muted hover:text-ink text-xs font-semibold border border-parchment transition-all cursor-pointer min-h-[36px]"
-              title="Copy full technical details for debugging"
+              title="Copy diagnostic summary"
             >
               {copied ? (
                 <>
@@ -171,11 +174,11 @@ export default function MaterialErrorBanner({
         </div>
       </div>
 
-      {showDetails && (
+      {showDetails && hasDiagnostics && (
         <div className="border-t border-ribbon/25 bg-surface-paper p-3.5 sm:p-4 text-xs font-mono space-y-2">
           <div className="flex items-center justify-between text-[11px] text-slate-muted font-sans border-b border-parchment pb-1.5">
-            <span className="font-semibold">Technical Error Stack & Diagnostics</span>
-            <span>UTF-8 Diagnostics</span>
+            <span className="font-semibold">Error Diagnostics</span>
+            <span>Summary</span>
           </div>
 
           <div className="space-y-1 text-[11px] leading-relaxed text-ink/90 overflow-x-auto max-h-48 p-2.5 rounded-lg bg-cotton border border-parchment whitespace-pre-wrap">

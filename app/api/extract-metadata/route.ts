@@ -237,7 +237,17 @@ export async function POST(req: Request) {
       const fetched = await fetchSafeHtml(targetUrl)
       html = fetched.html
     } catch (fetchErr: unknown) {
-      console.warn('Network fetch notice for URL:', targetUrl, fetchErr)
+      let safeHost = 'unknown-host'
+      try {
+        safeHost = new URL(targetUrl).hostname
+      } catch {
+        // Ignore malformed URL during logging
+      }
+      console.warn(
+        'Network fetch notice for host:',
+        safeHost,
+        fetchErr instanceof Error ? fetchErr.message : 'Fetch error'
+      )
     }
 
     const $ = cheerio.load(html || '')
@@ -487,12 +497,11 @@ export async function POST(req: Request) {
       displayPrice: formattedPrice || '',
       currency: currency || 'USD',
     })
-  } catch (err: unknown) {
-    const error = err as Error
+  } catch {
     return NextResponse.json(
       {
         success: false,
-        error: error?.message || 'Failed to extract product details from URL.',
+        error: 'Failed to extract product details from URL.',
         title: '',
         image_url: '',
         image: '',

@@ -133,6 +133,18 @@ export default function ReservationTrackerPage({ params }: Props) {
       let resolvedToken: string | null = null
       if (typeof window !== 'undefined') {
         resolvedToken = resolveTokenFromUrl(window.location.hash, window.location.search)
+
+        // Immediately migrate any legacy ?token= query param into #token= fragment
+        // so the secret is not persisted in browser history or HTTP Referer headers.
+        if (resolvedToken && window.location.search) {
+          const searchParams = new URLSearchParams(window.location.search)
+          if (searchParams.has('token')) {
+            searchParams.delete('token')
+            const remainingSearch = searchParams.toString()
+            const cleanUrl = `${window.location.pathname}${remainingSearch ? `?${remainingSearch}` : ''}#token=${encodeURIComponent(resolvedToken)}`
+            window.history.replaceState(null, '', cleanUrl)
+          }
+        }
       }
 
       if (!resolvedToken) {

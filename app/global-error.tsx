@@ -14,18 +14,23 @@ export default function GlobalError({
   retry?: () => void
 }) {
   const [copied, setCopied] = useState(false)
+  const isProd = process.env.NODE_ENV === 'production'
   const errorInfo = parseAppError(error)
   const errObj = error instanceof Error ? error : null
-  const displayMessage = errObj?.message || errorInfo.message
+  const displayMessage = isProd ? errorInfo.message : (errObj?.message || errorInfo.message)
   const digest =
     error && typeof error === 'object' && 'digest' in error && (error as { digest?: unknown }).digest
       ? String((error as { digest?: unknown }).digest)
       : undefined
-  const stack = errObj?.stack
+  const stack = !isProd ? errObj?.stack : undefined
 
   useEffect(() => {
-    console.error('Wishlink Root Level Error:', error)
-  }, [error])
+    if (isProd) {
+      console.error('Wishlink Root Level Error:', errorInfo.code || 'APP_ERROR', digest || '')
+    } else {
+      console.error('Wishlink Root Level Error:', error)
+    }
+  }, [error, isProd, errorInfo.code, digest])
 
   const handleCopy = async () => {
     const report = {
@@ -33,7 +38,7 @@ export default function GlobalError({
       message: displayMessage,
       digest,
       code: errorInfo.code,
-      stack,
+      ...(stack ? { stack } : {}),
       timestamp: new Date().toISOString(),
     }
     try {

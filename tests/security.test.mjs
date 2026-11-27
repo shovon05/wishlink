@@ -4,6 +4,7 @@ import { isPrivateOrReservedIP } from '../lib/network-security.mjs'
 import { resolveTokenFromUrl } from '../lib/token-utils.mjs'
 import { parsePriceString, formatCurrencyAmount } from '../lib/currency.ts'
 import { generateWelcomeEmail } from '../lib/email/templates.ts'
+import { parseAppError } from '../lib/error-utils.ts'
 import {
   RESERVED_HANDLES,
   isReservedHandle,
@@ -215,6 +216,45 @@ describe('Wishlink Engineering & Security Test Suite', () => {
 
       assert.equal(email.html.includes('<script>alert(1)</script>'), false)
       assert.ok(email.html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'))
+    })
+  })
+
+  describe('Production Error Sanitization', () => {
+    it('should withhold raw Postgres hints and internal details in production', () => {
+      const prevEnv = process.env.NODE_ENV
+      process.env.NODE_ENV = 'production'
+      try {
+        const parsed = parseAppError(
+          {
+            code: '42501',
+            message: 'new row violates row-level security policy for table "addresses"',
+            hint: 'internal schema hint',
+            details: 'secret internal details',
+          },
+          'Unable to complete request.'
+        )
+        assert.equal(parsed.code, '42501')
+        assert.equal(parsed.hint, undefined)
+        assert.equal(parsed.details, undefined)
+        assert.equal(parsed.message.includes('addresses'), false)
+
+        const genericDb = parseAppError(
+          {
+            code: '22P02',
+            message: 'invalid input syntax for type uuid in private.gift_reservation_secrets',
+            details: 'sensitive stack',
+          },
+          'Safe fallback message.'
+        )
+        assert.equal(genericDb.message, 'Safe fallback message.')
+        assert.equal(genericDb.details, undefined)
+      } finally {
+        if (prevEnv === undefined) {
+          delete process.env.NODE_ENV
+        } else {
+          process.env.NODE_ENV = prevEnv
+        }
+      }
     })
   })
 
