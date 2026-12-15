@@ -8,7 +8,7 @@ import { validateHandleCandidate } from '@/lib/username-utils'
 
 export default function OnboardingForm({ userId, petName }: { userId: string, petName: string | null }) {
   const router = useRouter()
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
 
   const [username, setUsername] = useState('')
   const [error, setError] = useState('')
@@ -61,8 +61,26 @@ export default function OnboardingForm({ userId, petName }: { userId: string, pe
       if (!active) return
 
       if (rpcError) {
-        setError('Unable to check handle availability right now. Please try again.')
-        setIsAvailable(null)
+        // Fallback if migration 009 (check_username_availability RPC) has not been applied yet
+        if (rpcError.code === 'PGRST202') {
+          const { data: existing, error: queryError } = await supabase
+            .from('profiles')
+            .select('id')
+            .eq('username', validation.normalized)
+            .maybeSingle()
+
+          if (!active) return
+
+          if (queryError) {
+            setError('Unable to check handle availability right now. Please try again.')
+            setIsAvailable(null)
+          } else {
+            setIsAvailable(!existing)
+          }
+        } else {
+          setError('Unable to check handle availability right now. Please try again.')
+          setIsAvailable(null)
+        }
       } else {
         setIsAvailable(Boolean(available))
       }
