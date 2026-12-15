@@ -1,8 +1,13 @@
 import { Resend } from 'resend'
-import { generateWelcomeEmail, WelcomeEmailParams } from './templates'
-import { SupabaseClient } from '@supabase/supabase-js'
+import {
+  generateWelcomeEmail,
+  generateReservationLifecycleEmail,
+  WelcomeEmailParams,
+  ReservationLifecycleEmailParams,
+} from './templates'
+import { supabaseAdmin } from '@/lib/supabase/admin'
 
-export interface SendWelcomeEmailResult {
+export interface SendEmailResult {
   sent: boolean
   skipped?: boolean
   error?: string
@@ -11,19 +16,20 @@ export interface SendWelcomeEmailResult {
 
 /**
  * Idempotently delivers a personalized welcome email to newly registered users.
- * Uses the email_events database table with a unique index on (user_id, event_type)
- * to guarantee that a user receives exactly one welcome email across all sessions and auth providers.
+ * Uses supabaseAdmin to insert/update email_events (never blocked by authenticated INSERT RLS).
  */
 export async function sendWelcomeEmailIdempotent(
-  supabase: SupabaseClient,
   userId: string,
   params: WelcomeEmailParams
-): Promise<SendWelcomeEmailResult> {
+): Promise<SendEmailResult> {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY || !process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    return { sent: false, skipped: true, error: 'Service role client not configured.' }
+  }
+
   const eventType = 'welcome_email'
 
   try {
-    // 1. Atomically register pending email event to claim sending rights
-    const { data: eventRecord, error: insertError } = await supabase
+    const { data: eventRecord, error: insertError } = await supabaseAdmin
       .from('email_events')
       .insert({
         user_id: userId,
@@ -38,7 +44,6 @@ export async function sendWelcomeEmailIdempotent(
       .select('id')
       .single()
 
-    // If duplicate event already exists (Postgres code 23505), skip delivery
     if (insertError) {
       if (
         insertError.code === '23505' ||
@@ -52,8 +57,7 @@ export async function sendWelcomeEmailIdempotent(
 
     const apiKey = process.env.RESEND_API_KEY
     if (!apiKey) {
-      // In development or environments without Resend configured, mark as skipped
-      await supabase
+      await supabaseAdmin
         .from('email_events')
         .update({
           status: 'skipped',
@@ -64,10 +68,7 @@ export async function sendWelcomeEmailIdempotent(
       return { sent: false, skipped: true, error: 'RESEND_API_KEY not configured.' }
     }
 
-    // 2. Generate localized content
     const { subject, html, text } = generateWelcomeEmail(params)
-
-    // 3. Sender identity configured via environment variable
     const fromAddress = process.env.RESEND_FROM_EMAIL || 'Wishlink <hello@wishlink.me>'
 
     const resend = new Resend(apiKey)
@@ -80,7 +81,7 @@ export async function sendWelcomeEmailIdempotent(
     })
 
     if (resendError) {
-      await supabase
+      await supabaseAdmin
         .from('email_events')
         .update({
           status: 'failed',
@@ -91,9 +92,8 @@ export async function sendWelcomeEmailIdempotent(
       return { sent: false, error: resendError.message }
     }
 
-    // 4. Mark successfully sent
     const messageId = resendResult?.id
-    await supabase
+    await supabaseAdmin
       .from('email_events')
       .update({
         status: 'sent',
@@ -106,5 +106,98 @@ export async function sendWelcomeEmailIdempotent(
   } catch (err: unknown) {
     const error = err as Error
     return { sent: false, error: error?.message || 'Unexpected error during welcome email delivery.' }
+  }
+}
+
+/**
+ * Idempotently delivers a reservation lifecycle email (keyed by (event_type, reservation_id)).
+ */
+export async function sendReservationEmailIdempotent(
+  reservationId: string,
+  ownerUserId: string | null,
+  params: ReservationLifecycleEmailParams
+): Promise<SendEmailResult> {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY || !process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    return { sent: false, skipped: true, error: 'Service role client not configured.' }
+  }
+
+  try {
+    const { data: eventRecord, error: insertError } = await supabaseAdmin
+      .from('email_events')
+      .insert({
+        user_id: ownerUserId,
+        reservation_id: reservationId,
+        event_type: params.type,
+        recipient: params.recipientEmail,
+        status: 'pending',
+        metadata: {
+          isSurprise: Boolean(params.isSurprise),
+        },
+      })
+      .select('id')
+      .single()
+
+    if (insertError) {
+      if (
+        insertError.code === '23505' ||
+        insertError.message?.includes('duplicate key') ||
+        insertError.message?.includes('unique')
+      ) {
+        return { sent: false, skipped: true }
+      }
+      return { sent: false, error: insertError.message }
+    }
+
+    const apiKey = process.env.RESEND_API_KEY
+    if (!apiKey) {
+      await supabaseAdmin
+        .from('email_events')
+        .update({
+          status: 'skipped',
+          error_message: 'RESEND_API_KEY environment variable is not configured.',
+        })
+        .eq('id', eventRecord.id)
+
+      return { sent: false, skipped: true, error: 'RESEND_API_KEY not configured.' }
+    }
+
+    const { subject, html, text } = generateReservationLifecycleEmail(params)
+    const fromAddress = process.env.RESEND_FROM_EMAIL || 'Wishlink <notifications@wishlink.me>'
+
+    const resend = new Resend(apiKey)
+    const { data: resendResult, error: resendError } = await resend.emails.send({
+      from: fromAddress,
+      to: params.recipientEmail,
+      subject,
+      html,
+      text,
+    })
+
+    if (resendError) {
+      await supabaseAdmin
+        .from('email_events')
+        .update({
+          status: 'failed',
+          error_message: resendError.message,
+        })
+        .eq('id', eventRecord.id)
+
+      return { sent: false, error: resendError.message }
+    }
+
+    const messageId = resendResult?.id
+    await supabaseAdmin
+      .from('email_events')
+      .update({
+        status: 'sent',
+        sent_at: new Date().toISOString(),
+        provider_message_id: messageId || null,
+      })
+      .eq('id', eventRecord.id)
+
+    return { sent: true, providerMessageId: messageId }
+  } catch (err: unknown) {
+    const error = err as Error
+    return { sent: false, error: error?.message || 'Unexpected error during email delivery.' }
   }
 }

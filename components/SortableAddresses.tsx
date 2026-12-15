@@ -35,12 +35,22 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import MaterialErrorBanner from '@/components/MaterialErrorBanner'
+import { compileFormattedAddress } from '@/lib/privacy'
 
 export interface AddressItem {
   id: string
   user_id: string
   label: string | null
   full_address: string
+  recipient_name?: string | null
+  street_line_1?: string | null
+  street_line_2?: string | null
+  city?: string | null
+  region?: string | null
+  postal_code?: string | null
+  country?: string | null
+  phone?: string | null
+  delivery_notes?: string | null
   is_default: boolean
   priority: number
 }
@@ -87,6 +97,7 @@ export default function SortableAddresses({
   const [postalCode, setPostalCode] = useState('')
   const [country, setCountry] = useState('United States')
   const [phone, setPhone] = useState('')
+  const [deliveryNotes, setDeliveryNotes] = useState('')
 
   const supabase = createClient()
   const router = useRouter()
@@ -138,19 +149,17 @@ export default function SortableAddresses({
       return
     }
 
-    const lines: string[] = []
-    if (recipientName.trim()) lines.push(`Attn: ${recipientName.trim()}`)
-    lines.push(street1.trim())
-    if (street2.trim()) lines.push(street2.trim())
-
-    const cityRegionPostal = [city.trim(), region.trim(), postalCode.trim()]
-      .filter(Boolean)
-      .join(', ')
-    if (cityRegionPostal) lines.push(cityRegionPostal)
-    lines.push(country.trim())
-    if (phone.trim()) lines.push(`Tel: ${phone.trim()}`)
-
-    const compiledAddress = lines.join('\n')
+    const compiledAddress = compileFormattedAddress({
+      recipient_name: recipientName,
+      street_line_1: street1,
+      street_line_2: street2,
+      city,
+      region,
+      postal_code: postalCode,
+      country,
+      phone,
+      delivery_notes: deliveryNotes,
+    })
 
     setLoading(true)
     setError(null)
@@ -169,6 +178,15 @@ export default function SortableAddresses({
           user_id: user.id,
           label,
           full_address: compiledAddress,
+          recipient_name: recipientName.trim() || null,
+          street_line_1: street1.trim(),
+          street_line_2: street2.trim() || null,
+          city: city.trim(),
+          region: region.trim() || null,
+          postal_code: postalCode.trim() || null,
+          country: country.trim(),
+          phone: phone.trim() || null,
+          delivery_notes: deliveryNotes.trim() || null,
           is_default: isFirst,
           priority: addresses.length,
         })
@@ -178,13 +196,15 @@ export default function SortableAddresses({
       if (insertError) throw insertError
 
       if (data) {
-        setAddresses((prev) => [...prev, data])
+        setAddresses((prev) => [...prev, data as AddressItem])
+        setRecipientName('')
         setStreet1('')
         setStreet2('')
         setCity('')
         setRegion('')
         setPostalCode('')
         setPhone('')
+        setDeliveryNotes('')
         flashSuccess('Delivery destination saved securely.')
         router.refresh()
       }
@@ -249,18 +269,18 @@ export default function SortableAddresses({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-spruce" />
-              <h3 className="font-serif font-bold text-sm text-ink">Strict Consent Guarantee</h3>
+              <ShieldCheck className="w-4 h-4 text-spruce" aria-hidden="true" />
+              <h2 className="font-serif font-bold text-sm text-ink">Strict Consent Protocol</h2>
             </div>
             <p className="text-xs text-slate-muted leading-relaxed">
               Your addresses are never disclosed automatically or displayed on your public wishlist.
-              Each gifter must reserve an item, and you explicitly choose which destination to
-              approve for every individual gift.
+              When approving a request, you choose which fields (name, phone, delivery notes) to
+              snapshot for that single gift.
             </p>
           </div>
 
           <div className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-spruce-light text-spruce border border-spruce/30 shrink-0">
-            <Lock className="w-3.5 h-3.5" />
+            <Lock className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Per-Request Approval</span>
           </div>
         </div>
@@ -273,12 +293,12 @@ export default function SortableAddresses({
       >
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-base font-serif font-bold text-ink">Add Delivery Address</h3>
+            <h2 className="text-base font-serif font-bold text-ink">Add Delivery Address</h2>
             <p className="text-xs text-slate-muted">
               International destinations supported. Disclosed strictly upon your per-gift approval.
             </p>
           </div>
-          <Globe2 className="w-4 h-4 text-caramel/80" />
+          <Globe2 className="w-4 h-4 text-caramel/80" aria-hidden="true" />
         </div>
 
         {Boolean(error) && (
@@ -305,18 +325,23 @@ export default function SortableAddresses({
         )}
 
         {successMsg && (
-          <div className="p-3.5 rounded-2xl bg-spruce-light border border-spruce/35 text-xs font-semibold text-spruce flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <div
+            role="status"
+            aria-live="polite"
+            className="p-3.5 rounded-2xl bg-spruce-light border border-spruce/35 text-xs font-semibold text-spruce flex items-center gap-2"
+          >
+            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{successMsg}</span>
           </div>
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+            <label htmlFor="addr-label" className="text-[11px] font-semibold text-slate-muted block mb-1">
               Address Label
             </label>
             <select
+              id="addr-label"
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
@@ -330,13 +355,15 @@ export default function SortableAddresses({
           </div>
 
           <div className="sm:col-span-2">
-            <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+            <label htmlFor="addr-recipient" className="text-[11px] font-semibold text-slate-muted block mb-1">
               Recipient Name (Optional)
             </label>
             <input
+              id="addr-recipient"
               type="text"
+              autoComplete="name"
               maxLength={100}
-              placeholder="e.g. Jordan Patel"
+              placeholder="e.g. Jordan Patel…"
               value={recipientName}
               onChange={(e) => setRecipientName(e.target.value)}
               className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
@@ -346,14 +373,16 @@ export default function SortableAddresses({
 
         <div className="space-y-3">
           <div>
-            <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+            <label htmlFor="addr-street1" className="text-[11px] font-semibold text-slate-muted block mb-1">
               Street Address Line 1 *
             </label>
             <input
+              id="addr-street1"
               type="text"
               required
+              autoComplete="address-line1"
               maxLength={150}
-              placeholder="e.g. 742 Evergreen Terrace or House 12, Road 5"
+              placeholder="e.g. 742 Evergreen Terrace or House 12, Road 5…"
               value={street1}
               onChange={(e) => setStreet1(e.target.value)}
               className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
@@ -361,13 +390,15 @@ export default function SortableAddresses({
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+            <label htmlFor="addr-street2" className="text-[11px] font-semibold text-slate-muted block mb-1">
               Apartment, Suite, Unit, Building (Optional)
             </label>
             <input
+              id="addr-street2"
               type="text"
+              autoComplete="address-line2"
               maxLength={100}
-              placeholder="e.g. Apt 4B or Block C"
+              placeholder="e.g. Apt 4B or Block C…"
               value={street2}
               onChange={(e) => setStreet2(e.target.value)}
               className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
@@ -376,14 +407,16 @@ export default function SortableAddresses({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+              <label htmlFor="addr-city" className="text-[11px] font-semibold text-slate-muted block mb-1">
                 City / Locality *
               </label>
               <input
+                id="addr-city"
                 type="text"
                 required
+                autoComplete="address-level2"
                 maxLength={80}
-                placeholder="e.g. Springfield or Dhaka"
+                placeholder="e.g. Springfield or Dhaka…"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
@@ -391,13 +424,15 @@ export default function SortableAddresses({
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+              <label htmlFor="addr-region" className="text-[11px] font-semibold text-slate-muted block mb-1">
                 State / Province / Region
               </label>
               <input
+                id="addr-region"
                 type="text"
+                autoComplete="address-level1"
                 maxLength={80}
-                placeholder="e.g. OR or Dhaka Division"
+                placeholder="e.g. OR or Dhaka Division…"
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
                 className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
@@ -405,13 +440,15 @@ export default function SortableAddresses({
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+              <label htmlFor="addr-postal" className="text-[11px] font-semibold text-slate-muted block mb-1">
                 Postal / ZIP Code
               </label>
               <input
+                id="addr-postal"
                 type="text"
+                autoComplete="postal-code"
                 maxLength={20}
-                placeholder="e.g. 97477 or 1212"
+                placeholder="e.g. 97477 or 1212…"
                 value={postalCode}
                 onChange={(e) => setPostalCode(e.target.value)}
                 className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
@@ -421,14 +458,16 @@ export default function SortableAddresses({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+              <label htmlFor="addr-country" className="text-[11px] font-semibold text-slate-muted block mb-1">
                 Country *
               </label>
               <input
+                id="addr-country"
                 type="text"
                 required
+                autoComplete="country-name"
                 maxLength={80}
-                placeholder="e.g. United States, Bangladesh, Germany, Japan"
+                placeholder="e.g. United States, Bangladesh, Germany…"
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
                 className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
@@ -436,18 +475,36 @@ export default function SortableAddresses({
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+              <label htmlFor="addr-phone" className="text-[11px] font-semibold text-slate-muted block mb-1">
                 Phone Number (Courier only, optional)
               </label>
               <input
+                id="addr-phone"
                 type="tel"
+                inputMode="tel"
+                autoComplete="tel"
                 maxLength={30}
-                placeholder="e.g. +1 555-0199 or +880 1711-000000"
+                placeholder="e.g. +1 555-0199 or +880 1711-000000…"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
               />
             </div>
+          </div>
+
+          <div>
+            <label htmlFor="addr-notes" className="text-[11px] font-semibold text-slate-muted block mb-1">
+              Delivery Instructions (Optional, toggleable per request)
+            </label>
+            <input
+              id="addr-notes"
+              type="text"
+              maxLength={300}
+              placeholder="e.g. Leave with building concierge or call upon arrival…"
+              value={deliveryNotes}
+              onChange={(e) => setDeliveryNotes(e.target.value)}
+              className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[44px]"
+            />
           </div>
         </div>
 
@@ -458,11 +515,11 @@ export default function SortableAddresses({
             className="posh-button-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold cursor-pointer min-h-[44px] disabled:opacity-50"
           >
             {loading ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
             ) : (
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             )}
-            <span>Save Delivery Destination</span>
+            <span>{loading ? 'Saving…' : 'Save Delivery Destination'}</span>
           </button>
         </div>
       </form>
@@ -475,7 +532,7 @@ export default function SortableAddresses({
 
         {addresses.length === 0 ? (
           <div className="p-8 text-center rounded-3xl paper-tag border border-parchment bg-surface-paper space-y-2">
-            <MapPin className="w-8 h-8 text-caramel/45 mx-auto stroke-1" />
+            <MapPin className="w-8 h-8 text-caramel/45 mx-auto stroke-1" aria-hidden="true" />
             <p className="text-xs text-slate-muted">
               No addresses saved yet. Add a destination above so you can select it when approving
               gift requests.
@@ -552,7 +609,7 @@ function SortableAddressRow({
           className="cursor-grab active:cursor-grabbing p-1.5 text-slate-muted hover:text-ink rounded-lg hover:bg-parchment-light transition-colors mt-0.5 sm:mt-0"
           title="Drag to reorder preference"
         >
-          <GripVertical className="w-4 h-4" />
+          <GripVertical className="w-4 h-4" aria-hidden="true" />
         </button>
 
         <div className="min-w-0 space-y-0.5">
@@ -579,15 +636,16 @@ function SortableAddressRow({
             onClick={() => onSetDefault(address.id)}
             className="p-2 text-slate-muted hover:text-ink hover:bg-parchment-light rounded-xl transition-colors cursor-pointer text-xs flex items-center gap-1"
             title="Make primary default"
+            aria-label="Make primary default"
           >
-            <Star className="w-4 h-4 stroke-[1.8] text-[#FAC846]" />
+            <Star className="w-4 h-4 stroke-[1.8] text-[#FAC846]" aria-hidden="true" />
             <span className="text-[11px] sm:hidden font-medium">Make Default</span>
           </button>
         )}
 
         {isConfirming ? (
           <div className="flex items-center gap-1.5 bg-ribbon-light p-1 rounded-xl border border-ribbon/35">
-            <AlertTriangle className="w-3.5 h-3.5 text-ribbon" />
+            <AlertTriangle className="w-3.5 h-3.5 text-ribbon" aria-hidden="true" />
             <span className="text-[11px] text-ribbon font-semibold">Delete?</span>
             <button
               type="button"
@@ -612,7 +670,7 @@ function SortableAddressRow({
             title="Delete destination"
             aria-label="Delete destination"
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
       </div>

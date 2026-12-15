@@ -7,13 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import MaterialErrorBanner from '@/components/MaterialErrorBanner'
 import ThemeToggle from '@/components/ThemeToggle'
 import { Gift, Lock, ArrowLeft, Fingerprint, Sparkles, Mail, CheckCircle2, Loader2 } from 'lucide-react'
-
-function getSafeNextPath(rawNext: string | null): string {
-  if (rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.startsWith('/\\')) {
-    return rawNext
-  }
-  return '/dashboard'
-}
+import { getSafeNextPath } from '@/lib/url-utils'
 
 function LoginContent() {
   const router = useRouter()
@@ -32,6 +26,8 @@ function LoginContent() {
   const [errorMsg, setErrorMsg] = useState<unknown>(() =>
     authErrorParam === 'auth_callback_failed'
       ? new Error('Sign-in link verification failed or expired. Please request a fresh sign-in link.')
+      : authErrorParam === 'session_timeout'
+      ? new Error('Session verification timed out. Please sign in again to continue.')
       : null
   )
 

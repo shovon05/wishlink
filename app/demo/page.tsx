@@ -218,8 +218,8 @@ export default function DemoProfilePage() {
                 {availableCount} {availableCount === 1 ? 'wish available' : 'wishes available'}
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-spruce-light border border-spruce/30 text-spruce font-semibold">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                Zero-leak delivery address protection
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                Per-request delivery address protection
               </span>
             </div>
           </div>
@@ -379,7 +379,7 @@ export default function DemoProfilePage() {
       {/* Reservation Simulation Modal */}
       {activeModalItem && (
         <div
-          className="fixed inset-0 z-50 bg-ink/60 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-ink/60 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overscroll-contain"
           onClick={(e) => {
             if (e.target === e.currentTarget) setActiveModalItem(null)
           }}

@@ -9,8 +9,8 @@ Wishlink is a privacy-first universal wishlist and gift registry platform. It al
 ## Key Features
 
 - **Universal Product Scraper:** Paste any store link. Wishlink extracts high-resolution imagery, titles, structured prices, and currencies using Schema.org JSON-LD and OpenGraph metadata, with graceful manual entry fallback.
-- **SSRF-Hardened Crawler:** Server-side fetches block IPv4/IPv6 loopback, RFC 1918 private subnets, cloud instance metadata endpoints (169.254.169.254), prevent DNS rebinding, follow manual redirects, and enforce a 4 MB streaming response abort limit.
-- **Zero-Leak Delivery Privacy:** Residential addresses are strictly kept in private tables protected by PostgreSQL Row Level Security (RLS). Addresses are never rendered in public profiles or returned in anonymous API payloads.
+- **IP-Pinned SSRF-Hardened Crawler:** Server-side fetches pin DNS-resolved public IPs at the socket layer, block IPv4/IPv6 loopback, RFC 1918 private subnets, and cloud instance metadata endpoints (`169.254.169.254`), validate `Content-Type` (`text/html`/`application/xhtml+xml`), follow manual redirects, and enforce an 8s total deadline + 4 MB response limit.
+- **Per-Request Delivery Privacy:** Residential addresses are isolated in private tables protected by PostgreSQL Row Level Security (RLS), never published on public profiles, and disclosed per gift via immutable owner-selected field snapshots.
 - **Hashed Token Access & Fragment URLs:** Secret gift reservation access tokens are hashed via SHA-256 (`token_hash`) before storage in an isolated `private` schema. Links pass the bearer token via URL fragments (`#token=...`) so tokens are never transmitted in HTTP headers, logged in proxies, or leaked in `Referer` headers.
 - **Atomic Duplicate Prevention:** Gifts are reserved using PostgreSQL row-level locks (`SELECT ... FOR UPDATE`), eliminating race conditions and duplicate gifts.
 - **Strict Per-Request Approval & Auto-Expiry:** Reservation holds expire automatically after 7 days without approval (or 14 days after approval), releasing held items back to available status and revoking address permissions.
@@ -48,7 +48,9 @@ NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
 RESEND_API_KEY=your-resend-api-key
+RESEND_FROM_EMAIL=Wishlink <notifications@yourdomain.com>
 WEBHOOK_SECRET=your-webhook-hmac-or-bearer-secret
+CRON_SECRET=your-cron-bearer-secret
 ```
 
 ### 3. Database Migrations
@@ -56,15 +58,18 @@ WEBHOOK_SECRET=your-webhook-hmac-or-bearer-secret
 Apply the versioned SQL migrations in order located in `supabase/migrations/`:
 
 ```
-supabase/migrations/
-  ├── 001_initial_schema.sql                  # Profiles, addresses, wishlist_items, RLS
-  ├── 002_reservation_system.sql              # Reservations, private secrets schema, atomic locks & RPCs
-  ├── 003_notifications.sql                   # Notifications table and triggers
-  ├── 004_security_hardening.sql              # Batch reorder RPC, auto-expiry sweeper, search_path security
-  ├── 005_fix_reservation_lifecycle.sql       # Per-request approval enforcement & 7-day/14-day expiry cleanup
-  ├── 006_grant_table_permissions.sql         # Table & function grants for authenticated/anon roles
-  ├── 007_security_and_lifecycle_hardening.sql# Reserved handles, AAL2 triggers, welcome email log
-  └── 008_fix_privileges_and_ticket_status.sql# Least-privilege table/column grants & ticket status RPC
+supabase/
+  ├── config.toml                                 # Canonical Supabase CLI local/project configuration
+  └── migrations/
+      ├── 001_initial_schema.sql                  # Profiles, addresses, wishlist_items, RLS
+      ├── 002_reservation_system.sql              # Reservations, private secrets schema, atomic locks & RPCs
+      ├── 003_notifications.sql                   # Notifications table and triggers
+      ├── 004_security_hardening.sql              # Batch reorder RPC, auto-expiry sweeper, search_path security
+      ├── 005_fix_reservation_lifecycle.sql       # Per-request approval enforcement & 7-day/14-day expiry cleanup
+      ├── 006_grant_table_permissions.sql         # Table & function grants for authenticated/anon roles
+      ├── 007_security_and_lifecycle_hardening.sql# Reserved handles, AAL2 triggers, welcome email log
+      ├── 008_fix_privileges_and_ticket_status.sql# Least-privilege table/column grants & ticket status RPC
+      └── 009_comprehensive_security_and_lifecycle.sql # Server redaction RPCs, IP rate limits, snapshots & sent_by_gifter
 ```
 
 You can apply them using the Supabase CLI:

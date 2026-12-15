@@ -6,10 +6,10 @@ Spec Reference: `WISHLINK_GEMINI_MASTER_SPEC.md` Section 12.5
 ---
 
 ## DEC-001: Single Canonical Migration Directory
-- **Date**: 2026-11-13
+- **Date**: 2026-11-13 (Updated 2026-12-15)
 - **Status**: Accepted
-- **Context**: The repository contained migration files under both `supabase/migrations/` and `lib/supabase/migrations/`.
-- **Decision**: `supabase/migrations/` is designated as the sole canonical migration source for all Supabase CLI operations, migrations, and local/remote staging deployments. `lib/supabase/migrations/` is kept purely as a legacy read mirror and must never diverge from `supabase/migrations/`. All new migrations must be numbered forward monotonically (e.g. `005_fix_reservation_lifecycle.sql`).
+- **Context**: The repository previously contained divergent migration files under both `supabase/migrations/` and `lib/supabase/migrations/`.
+- **Decision**: `supabase/migrations/` is the sole canonical migration source for all Supabase CLI operations (`supabase/config.toml` added). The divergent `lib/supabase/migrations/` directory has been removed to eliminate schema ambiguity. All new migrations must be numbered forward monotonically (e.g. `009_comprehensive_security_and_lifecycle.sql`).
 
 ---
 
@@ -50,3 +50,23 @@ Spec Reference: `WISHLINK_GEMINI_MASTER_SPEC.md` Section 12.5
   - `error`: `#BA1A1A`
   - `error-container`: `#FFDAD6`
   Implement M3 tokens directly in CSS variables in `globals.css` alongside Tailwind utilities. Ensure full mobile/desktop responsiveness and AA contrast.
+
+---
+
+## DEC-005: Strict Fragment-Only Tokens, Session-Scoped Storage & IP-Pinned Scraper
+- **Date**: 2026-12-15
+- **Status**: Accepted
+- **Decision**:
+  - `resolveTokenFromUrl` accepts `#token=` fragments only and strips/rejects `?token=` query params; legacy `private.gift_reservation_secrets.access_token` is dropped in migration 009.
+  - Guest ticket tokens are stored only in `sessionStorage` (`wishlink_session_reservations`) and any legacy `localStorage` `gift_reservations` entry is scrubbed.
+  - `/api/extract-metadata` resolves DNS once and pins the validated public IP via custom `node:http`/`node:https` socket lookup with a total deadline and `Content-Type` verification.
+
+---
+
+## DEC-006: Immutable Per-Request Address Snapshots & Gifter Dispatch State
+- **Date**: 2026-12-15
+- **Status**: Accepted
+- **Decision**:
+  - Pending reservations hold for 7 days; approval captures an immutable `address_snapshot` JSONB containing only owner-selected fields (`recipient_name`, `street_address`, `phone`, `delivery_notes`) for 3–30 days (default 14).
+  - Guest reservation creation (`POST /api/reservations`) and dispatch reporting (`POST /api/reservations/[id]/sent` -> `sent_by_gifter`) route through server APIs enforcing per-IP hashed rate limits and optional Turnstile verification.
+  - `reserve_gift` and `sweep_expired_reservations` are restricted to `service_role`.

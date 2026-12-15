@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
+import { getSafeSiteUrl } from '@/lib/url-utils'
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -22,7 +23,7 @@ const jetbrainsMono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://wishlink.me'),
+  metadataBase: getSafeSiteUrl(),
   title: {
     default: 'Wishlink | Universal Wishlists Without Public Addresses',
     template: '%s | Wishlink',

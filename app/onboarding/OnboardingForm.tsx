@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { Check, X, Loader2, ArrowRight } from 'lucide-react'
-import { validateHandleCandidate, escapeSqlLikePattern } from '@/lib/username-utils'
+import { validateHandleCandidate } from '@/lib/username-utils'
 
 export default function OnboardingForm({ userId, petName }: { userId: string, petName: string | null }) {
   const router = useRouter()
@@ -53,21 +53,18 @@ export default function OnboardingForm({ userId, petName }: { userId: string, pe
         setIsChecking(true)
       }
 
-      const { data, error: queryError } = await supabase
-        .from('profiles')
-        .select('id')
-        .ilike('username', escapeSqlLikePattern(validation.normalized))
-        .maybeSingle()
+      const { data: available, error: rpcError } = await supabase.rpc(
+        'check_username_availability',
+        { p_username: validation.normalized }
+      )
 
       if (!active) return
 
-      if (queryError) {
+      if (rpcError) {
         setError('Unable to check handle availability right now. Please try again.')
         setIsAvailable(null)
-      } else if (data && data.id !== userId) {
-        setIsAvailable(false)
       } else {
-        setIsAvailable(true)
+        setIsAvailable(Boolean(available))
       }
       setIsChecking(false)
     }
@@ -107,7 +104,7 @@ export default function OnboardingForm({ userId, petName }: { userId: string, pe
       }
       setIsSubmitting(false)
     } else {
-      router.push('/dashboard')
+      router.push('/dashboard/addresses')
       router.refresh()
     }
   }
@@ -127,24 +124,24 @@ export default function OnboardingForm({ userId, petName }: { userId: string, pe
             type="text"
             value={username}
             onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-zA-Z0-9_]/g, ''))}
-            placeholder="yourname"
+            placeholder="yourname…"
             autoComplete="off"
             autoCapitalize="none"
-            spellCheck="false"
+            spellCheck={false}
             className="flex-1 px-1 py-3 text-sm text-ink placeholder:text-slate-muted/50 focus:outline-none bg-transparent"
           />
 
           <div className="pr-3.5 flex items-center">
-            {isChecking && <Loader2 className="w-4 h-4 animate-spin text-caramel" />}
+            {isChecking && <Loader2 className="w-4 h-4 animate-spin text-caramel" aria-hidden="true" />}
             {!isChecking && isAvailable === true && (
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-spruce bg-spruce-light px-2.5 py-0.5 rounded-full border border-spruce/30">
-                <Check className="w-3 h-3 stroke-[2.5]" />
+                <Check className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
                 Available
               </span>
             )}
             {!isChecking && isAvailable === false && (
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-ribbon bg-ribbon-light px-2.5 py-0.5 rounded-full border border-ribbon/30">
-                <X className="w-3 h-3 stroke-[2.5]" />
+                <X className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
                 Taken
               </span>
             )}
@@ -152,7 +149,7 @@ export default function OnboardingForm({ userId, petName }: { userId: string, pe
         </div>
 
         {error && (
-          <p className="mt-1.5 text-xs text-ribbon font-medium">
+          <p role="alert" className="mt-1.5 text-xs text-ribbon font-medium">
             {error}
           </p>
         )}
@@ -169,7 +166,7 @@ export default function OnboardingForm({ userId, petName }: { userId: string, pe
                 key={suggestion}
                 type="button"
                 onClick={() => setUsername(suggestion)}
-                className="px-3 py-1 text-xs font-semibold bg-parchment-light border border-parchment hover:border-caramel text-ink rounded-full transition-all cursor-pointer shadow-2xs"
+                className="px-3 py-1 text-xs font-semibold bg-parchment-light border border-parchment hover:border-caramel text-ink rounded-full transition-colors cursor-pointer shadow-2xs"
               >
                 @{suggestion}
               </button>
@@ -181,17 +178,17 @@ export default function OnboardingForm({ userId, petName }: { userId: string, pe
       <button
         type="submit"
         disabled={!isAvailable || !!error || isSubmitting}
-        className="posh-button-primary w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+        className="posh-button-primary w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl text-sm font-semibold transition-colors shadow-xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
       >
         {isSubmitting ? (
           <>
-            <Loader2 className="w-4 h-4 animate-spin" />
-            <span>Claiming Handle...</span>
+            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            <span>Claiming Handle…</span>
           </>
         ) : (
           <>
             <span>Claim My Wishlink</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </>
         )}
       </button>

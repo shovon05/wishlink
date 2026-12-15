@@ -1,17 +1,22 @@
 import { createClient } from '@/lib/supabase/server'
-import SortableAddresses from '@/components/SortableAddresses'
-import { ShieldCheck } from 'lucide-react'
+import { redirect } from 'next/navigation'
+import SortableAddresses, { AddressItem } from '@/components/SortableAddresses'
+import { getCurrentUser } from '@/lib/dal/auth'
+import { ShieldCheck, AlertCircle } from 'lucide-react'
 
 export default async function AddressesPage() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getCurrentUser()
+  if (!user) {
+    redirect('/login')
+  }
 
-  const { data: addresses } = await supabase
+  const supabase = await createClient()
+  const { data: addresses, error } = await supabase
     .from('addresses')
-    .select('*')
-    .eq('user_id', user!.id)
+    .select(
+      'id, user_id, label, full_address, recipient_name, street_line_1, street_line_2, city, region, postal_code, country, phone, delivery_notes, is_default, priority'
+    )
+    .eq('user_id', user.id)
     .order('priority', { ascending: true })
 
   return (
@@ -28,12 +33,24 @@ export default async function AddressesPage() {
         </div>
 
         <div className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-spruce-light text-spruce text-xs font-semibold border border-spruce/30 shadow-2xs">
-          <ShieldCheck className="w-3.5 h-3.5" />
-          <span>Zero Public Exposure</span>
+          <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Never Publicly Exposed</span>
         </div>
       </div>
 
-      <SortableAddresses initialAddresses={addresses || []} userId={user!.id} />
+      {error ? (
+        <div className="paper-tag rounded-3xl p-8 text-center border border-ribbon/35 bg-ribbon-light space-y-2">
+          <AlertCircle className="w-8 h-8 text-ribbon mx-auto" aria-hidden="true" />
+          <h2 className="text-sm font-serif font-bold text-ink">
+            Unable to load saved delivery addresses
+          </h2>
+          <p className="text-xs text-slate-muted">
+            Please refresh the page or re-verify your session if two-factor authentication is active.
+          </p>
+        </div>
+      ) : (
+        <SortableAddresses initialAddresses={(addresses || []) as AddressItem[]} userId={user.id} />
+      )}
     </div>
   )
 }

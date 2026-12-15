@@ -16,7 +16,7 @@ export const dictionaries = {
       signOut: 'Sign Out',
     },
     hero: {
-      tagline: 'Universal registry · Zero-leak address privacy',
+      tagline: 'Universal registry · Per-request address privacy',
       headline: 'One link for everything you want.',
       headlineAccent: 'Your home address stays 100% private.',
       subheading:

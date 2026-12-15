@@ -16,9 +16,7 @@ This document explains how to apply the initial database schema to your Supabase
     *   Click the **New Query** button. This will open a blank SQL editor window.
 
 4.  **Paste and Run:**
-    *   Copy the entire contents of the `supabase/migrations/<timestamp>_initial_schema.sql` file.
-    *   Paste it into the blank SQL editor window.
-    *   Click the **Run** button (or press `Cmd/Ctrl + Enter`) to execute the SQL commands.
+    *   Apply the canonical versioned migrations `001` through `009` in order from `supabase/migrations/` (or run `supabase db push`).
 
 5.  **Verify Execution:**
     *   Look at the "Results" panel below the SQL editor. You should see a success message indicating that the commands ran without errors. If there are errors, they will be displayed here in red text.

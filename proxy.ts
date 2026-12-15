@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { getSafeNextPath } from '@/lib/url-utils'
 
 const AUTH_TIMEOUT_MS = 3500
 const MFA_TIMEOUT_MS = 2500
@@ -25,7 +26,11 @@ async function safeWithTimeout<T>(
   }
 }
 
-function buildLoginRedirectUrl(request: NextRequest, includeNext: boolean): URL {
+function buildLoginRedirectUrl(
+  request: NextRequest,
+  includeNext: boolean,
+  errorCode?: string
+): URL {
   const url = new URL('/login', request.url)
   if (includeNext) {
     const intendedPath = `${request.nextUrl.pathname}${request.nextUrl.search}`
@@ -33,15 +38,21 @@ function buildLoginRedirectUrl(request: NextRequest, includeNext: boolean): URL 
       url.searchParams.set('next', intendedPath)
     }
   }
+  if (errorCode) {
+    url.searchParams.set('error', errorCode)
+  }
   return url
 }
 
-function sanitizeNextParam(rawNext: string | null): string {
-  if (!rawNext) return '/dashboard'
-  if (rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.startsWith('/\\')) {
-    return rawNext
-  }
-  return '/dashboard'
+function redirectWithSessionCookies(
+  targetUrl: URL,
+  sourceResponse: NextResponse
+): NextResponse {
+  const redirectResponse = NextResponse.redirect(targetUrl)
+  sourceResponse.cookies.getAll().forEach((cookie) => {
+    redirectResponse.cookies.set(cookie)
+  })
+  return redirectResponse
 }
 
 export async function proxy(request: NextRequest) {
@@ -55,7 +66,6 @@ export async function proxy(request: NextRequest) {
 
   const isProtectedRoute =
     pathname.startsWith('/dashboard') || pathname.startsWith('/onboarding')
-  // Allow explicit Home navigation via "/?home=1" without redirecting signed-in users back to Studio
   const allowSignedInHome = pathname === '/' && searchParams.get('home') === '1'
   const isAuthEntryRoute = (pathname === '/' && !allowSignedInHome) || pathname.startsWith('/login')
 
@@ -65,7 +75,6 @@ export async function proxy(request: NextRequest) {
     .getAll()
     .some((cookie) => cookie.name.startsWith('sb-'))
 
-  // Fast-path when env is unconfigured or the visitor has no Supabase session cookie
   if (!supabaseUrl || !supabaseAnonKey || !hasSupabaseCookie) {
     if (isProtectedRoute) {
       return NextResponse.redirect(buildLoginRedirectUrl(request, true))
@@ -92,7 +101,10 @@ export async function proxy(request: NextRequest) {
 
   if (userResult.failed) {
     if (isProtectedRoute) {
-      return NextResponse.redirect(buildLoginRedirectUrl(request, true))
+      return redirectWithSessionCookies(
+        buildLoginRedirectUrl(request, true, 'session_timeout'),
+        supabaseResponse
+      )
     }
     return supabaseResponse
   }
@@ -101,7 +113,7 @@ export async function proxy(request: NextRequest) {
 
   if (!user) {
     if (isProtectedRoute) {
-      return NextResponse.redirect(buildLoginRedirectUrl(request, true))
+      return redirectWithSessionCookies(buildLoginRedirectUrl(request, true), supabaseResponse)
     }
     return supabaseResponse
   }
@@ -111,6 +123,20 @@ export async function proxy(request: NextRequest) {
       supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
       MFA_TIMEOUT_MS
     )
+
+    // Fail closed on MFA verification timeout/error
+    if (mfaResult.failed || mfaResult.value?.error) {
+      if (isProtectedRoute) {
+        const challengeUrl = new URL('/mfa-challenge', request.url)
+        const intended = `${pathname}${request.nextUrl.search}`
+        if (intended && intended !== '/dashboard') {
+          challengeUrl.searchParams.set('next', intended)
+        }
+        return redirectWithSessionCookies(challengeUrl, supabaseResponse)
+      }
+      return supabaseResponse
+    }
+
     const mfaData = mfaResult.value?.data
     const requiresMfa =
       mfaData?.nextLevel === 'aal2' && mfaData?.currentLevel !== 'aal2'
@@ -122,17 +148,17 @@ export async function proxy(request: NextRequest) {
         if (intended && intended !== '/dashboard') {
           url.searchParams.set('next', intended)
         }
-        return NextResponse.redirect(url)
+        return redirectWithSessionCookies(url, supabaseResponse)
       }
     } else if (isAuthEntryRoute) {
       const targetNext = pathname.startsWith('/login')
-        ? sanitizeNextParam(searchParams.get('next'))
+        ? getSafeNextPath(searchParams.get('next'))
         : '/dashboard'
       const url = new URL(requiresMfa ? '/mfa-challenge' : targetNext, request.url)
       if (requiresMfa && targetNext !== '/dashboard') {
         url.searchParams.set('next', targetNext)
       }
-      return NextResponse.redirect(url)
+      return redirectWithSessionCookies(url, supabaseResponse)
     }
   }
 

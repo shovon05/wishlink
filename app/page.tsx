@@ -1,8 +1,10 @@
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import ThemeToggle from '@/components/ThemeToggle'
-import InteractiveFlowShowcase from '@/components/InteractiveFlowShowcase'
+import { getDictionary } from '@/lib/i18n'
 import {
   Gift,
   ShieldCheck,
@@ -15,6 +17,17 @@ import {
   EyeOff,
 } from 'lucide-react'
 
+const InteractiveFlowShowcase = dynamic(
+  () => import('@/components/InteractiveFlowShowcase'),
+  {
+    loading: () => (
+      <div className="paper-tag rounded-3xl p-8 border border-parchment text-center text-xs text-slate-muted">
+        Loading interactive workflow preview…
+      </div>
+    ),
+  }
+)
+
 type HomeProps = {
   searchParams?: Promise<{ home?: string }>
 }
@@ -23,30 +36,37 @@ export default async function Home({ searchParams }: HomeProps) {
   const resolvedSearchParams = searchParams ? await searchParams : {}
   const allowSignedInHome = resolvedSearchParams?.home === '1'
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const cookieStore = await cookies()
+  const hasSupabaseCookie = cookieStore.getAll().some((c) => c.name.startsWith('sb-'))
 
-  if (user && !allowSignedInHome) {
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('username, onboarding_completed')
-      .eq('id', user.id)
-      .maybeSingle()
+  let user: { id: string } | null = null
+  if (hasSupabaseCookie) {
+    const supabase = await createClient()
+    const { data } = await supabase.auth.getUser()
+    user = data.user
 
-    if (!profile || profile.username?.startsWith('user_') || profile.onboarding_completed === false) {
-      redirect('/onboarding')
-    } else {
-      redirect('/dashboard')
+    if (user && !allowSignedInHome) {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('username, onboarding_completed')
+        .eq('id', user.id)
+        .maybeSingle()
+
+      if (!profile || profile.username?.startsWith('user_') || profile.onboarding_completed === false) {
+        redirect('/onboarding')
+      } else {
+        redirect('/dashboard')
+      }
     }
   }
+
+  const dict = getDictionary('en')
 
   const comparisonRows = [
     {
       feature: 'Delivery address privacy',
       traditional: 'Exposes your full name, city, and street address publicly or to any guest.',
-      wishlink: 'Locked at the database layer. Only disclosed per gift after your explicit approval.',
+      wishlink: 'Isolated by Row-Level Security. Only disclosed per gift after your explicit approval.',
     },
     {
       feature: 'Store flexibility',
@@ -61,7 +81,7 @@ export default async function Home({ searchParams }: HomeProps) {
     {
       feature: 'Duplicate prevention & surprises',
       traditional: 'Double-buys happen frequently, or reservation lists spoil the surprise.',
-      wishlink: 'Atomic reservations prevent duplicates; optional Spoiler Mode hides claimed titles.',
+      wishlink: 'Atomic reservations prevent duplicates; Spoiler Mode redacts reserved items server-side.',
     },
   ]
 
@@ -69,22 +89,22 @@ export default async function Home({ searchParams }: HomeProps) {
     {
       question: 'How do friends ship gifts if my address stays private?',
       answer:
-        'When someone reserves an item on your Wishlink, you receive a private request alert. You pick which saved address to approve for that specific reservation, and your friend receives a single-use tracking ticket containing those shipping instructions. You can revoke access at any time.',
+        'When someone reserves an item on your Wishlink, you receive a private request alert. You pick which saved destination and which fields to approve for that specific reservation, and your friend views that snapshot on a private fragment-token ticket. You can revoke further access at any time.',
     },
     {
       question: 'Do friends or relatives need an account to buy me something?',
       answer:
-        'No. Anyone with your link can open it on phone or desktop, reserve an available wish anonymously or with a short note, and receive their private delivery ticket without signing up.',
+        'No. Anyone with your link can open it on phone or desktop, reserve an available wish anonymously or with a short note, optionally add an email for approval updates, and receive their private delivery ticket without signing up.',
     },
     {
       question: 'Can I save products from local shops or international currencies?',
       answer:
-        'Yes. Paste any HTTP/HTTPS product link and Wishlink extracts title, photo, price, and currency automatically. If a boutique website blocks automated previews, you can enter or adjust details in two seconds.',
+        'Yes. Paste any HTTP/HTTPS product link and Wishlink extracts title, photo, price, and currency automatically. If a boutique website blocks automated previews, you can enter or adjust details manually.',
     },
     {
       question: 'Can I keep gifts a surprise until I open them?',
       answer:
-        'Yes. Enable Spoiler-Free Mode in your studio header. Wishlink lets you approve shipping requests without showing which exact item was reserved until after your celebration.',
+        'Yes. Enable Spoiler Mode in your studio header. Reserved item details are redacted server-side on your public page and hidden in your notifications while still letting you approve shipping requests.',
     },
   ]
 
@@ -95,12 +115,15 @@ export default async function Home({ searchParams }: HomeProps) {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5 group shrink-0">
             <div className="w-8 h-8 rounded-xl bg-mocha text-cotton flex items-center justify-center shadow-xs border border-parchment group-hover:scale-105 transition-transform">
-              <Gift className="w-4 h-4 text-[#FAC846] dark:text-[#101D25] stroke-[2.2]" />
+              <Gift
+                className="w-4 h-4 text-[#FAC846] dark:text-[#101D25] stroke-[2.2]"
+                aria-hidden="true"
+              />
             </div>
             <span className="font-serif font-bold text-lg text-ink tracking-tight">Wishlink</span>
           </Link>
 
-          <nav className="flex items-center gap-2 sm:gap-3">
+          <nav className="flex items-center gap-2 sm:gap-3" aria-label="Primary navigation">
             <a
               href="#how-it-works"
               className="hidden sm:inline-flex text-xs font-semibold text-slate-muted hover:text-ink transition-colors px-2.5 py-1.5 rounded-xl hover:bg-parchment-light"
@@ -129,13 +152,13 @@ export default async function Home({ searchParams }: HomeProps) {
                   href="/login"
                   className="hidden sm:inline-flex px-3 py-2 text-xs font-semibold text-slate-muted hover:text-ink transition-colors"
                 >
-                  Sign In
+                  {dict.nav.signIn}
                 </Link>
                 <Link
                   href="/login"
                   className="posh-button-primary px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
                 >
-                  Start Free List
+                  {dict.nav.getStarted}
                 </Link>
               </>
             )}
@@ -174,7 +197,7 @@ export default async function Home({ searchParams }: HomeProps) {
                   className="posh-button-primary inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-sm font-semibold cursor-pointer min-h-[46px]"
                 >
                   <span>{user ? 'Go to My Studio' : 'Claim Your Wishlink'}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
                 <a
                   href="#how-it-works"
@@ -186,7 +209,6 @@ export default async function Home({ searchParams }: HomeProps) {
             </div>
           </div>
 
-          {/* Interactive Workflow Showcase — Direct Product Demonstration */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
               <p className="text-xs font-semibold text-ink flex items-center gap-2">
@@ -194,7 +216,7 @@ export default async function Home({ searchParams }: HomeProps) {
                 <span>Try the interactive Wishlink workflow right here:</span>
               </p>
               <p className="text-[11px] font-mono text-slate-muted">
-                No sign-up for friends &middot; Free for creators
+                No sign-up for friends &middot; Free to create
               </p>
             </div>
             <InteractiveFlowShowcase />
@@ -218,7 +240,7 @@ export default async function Home({ searchParams }: HomeProps) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-3.5 border border-parchment">
               <div className="w-10 h-10 rounded-xl bg-[#E8F3F0] dark:bg-[#173134] border border-[#5F9B8C]/40 flex items-center justify-center text-caramel">
-                <Globe2 className="w-5 h-5" />
+                <Globe2 className="w-5 h-5" aria-hidden="true" />
               </div>
               <h3 className="text-lg font-serif font-bold text-ink">Any store, any currency</h3>
               <p className="text-xs sm:text-sm text-slate-muted leading-relaxed">
@@ -229,23 +251,23 @@ export default async function Home({ searchParams }: HomeProps) {
 
             <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-3.5 border border-parchment">
               <div className="w-10 h-10 rounded-xl bg-[#FFF8DF] dark:bg-[#2B2718] border border-[#FAC846]/60 flex items-center justify-center text-[#233C4B] dark:text-[#FAC846]">
-                <Lock className="w-5 h-5" />
+                <Lock className="w-5 h-5" aria-hidden="true" />
               </div>
               <h3 className="text-lg font-serif font-bold text-ink">Per-request address vault</h3>
               <p className="text-xs sm:text-sm text-slate-muted leading-relaxed">
-                Addresses are protected by PostgreSQL Row-Level Security and 2FA assurance. Only
-                you decide which gifter receives a shipping ticket—and you can revoke access later.
+                Addresses are isolated by PostgreSQL Row-Level Security and 2FA assurance. Only you
+                decide which fields a gifter sees—and you can revoke access later.
               </p>
             </div>
 
             <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-3.5 border border-parchment">
               <div className="w-10 h-10 rounded-xl bg-[#FFF1E6] dark:bg-[#352116] border border-[#FF7D2D]/45 flex items-center justify-center text-ribbon">
-                <EyeOff className="w-5 h-5" />
+                <EyeOff className="w-5 h-5" aria-hidden="true" />
               </div>
               <h3 className="text-lg font-serif font-bold text-ink">Zero duplicates or spoilers</h3>
               <p className="text-xs sm:text-sm text-slate-muted leading-relaxed">
                 Reservations lock atomically so two friends never buy the same item. Switch on
-                Spoiler Mode if you want gift selections hidden until celebration day.
+                Spoiler Mode to redact reserved item details server-side until celebration day.
               </p>
             </div>
           </div>
@@ -281,11 +303,11 @@ export default async function Home({ searchParams }: HomeProps) {
                     {row.feature}
                   </div>
                   <div className="md:col-span-4 text-slate-muted flex items-start gap-2 leading-relaxed">
-                    <X className="w-4 h-4 text-ribbon shrink-0 mt-0.5" />
+                    <X className="w-4 h-4 text-ribbon shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{row.traditional}</span>
                   </div>
                   <div className="md:col-span-5 text-ink font-medium flex items-start gap-2 leading-relaxed">
-                    <Check className="w-4 h-4 text-spruce shrink-0 mt-0.5" />
+                    <Check className="w-4 h-4 text-spruce shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{row.wishlink}</span>
                   </div>
                 </div>
@@ -315,7 +337,10 @@ export default async function Home({ searchParams }: HomeProps) {
               >
                 <summary className="flex items-center justify-between gap-4 p-5 cursor-pointer list-none font-serif font-bold text-sm sm:text-base text-ink select-none">
                   <span>{faq.question}</span>
-                  <ChevronDown className="w-4 h-4 text-caramel shrink-0 transition-transform duration-200 group-open:rotate-180" />
+                  <ChevronDown
+                    className="w-4 h-4 text-caramel shrink-0 transition-transform duration-200 group-open:rotate-180"
+                    aria-hidden="true"
+                  />
                 </summary>
                 <div className="px-5 pb-5 text-xs sm:text-sm text-slate-muted leading-relaxed border-t border-parchment/50 mt-0 pt-3">
                   {faq.answer}
@@ -331,7 +356,7 @@ export default async function Home({ searchParams }: HomeProps) {
         <div className="max-w-4xl mx-auto paper-tag rounded-3xl p-8 sm:p-12 border border-parchment flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-spruce-light border border-spruce/30 text-[11px] font-semibold text-spruce">
-              <ShieldCheck className="w-3.5 h-3.5" />
+              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Ready in under 60 seconds</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-ink tracking-tight">
@@ -348,7 +373,7 @@ export default async function Home({ searchParams }: HomeProps) {
             className="posh-button-rose inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-sm font-semibold cursor-pointer shrink-0 min-h-[48px]"
           >
             <span>{user ? 'Open Studio' : 'Get Started Free'}</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </div>
       </section>
@@ -357,9 +382,9 @@ export default async function Home({ searchParams }: HomeProps) {
       <footer className="border-t border-parchment py-9 text-xs text-slate-muted bg-surface-paper">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <Gift className="w-4 h-4 text-[#FF7D2D]" />
+            <Gift className="w-4 h-4 text-[#FF7D2D]" aria-hidden="true" />
             <span className="font-serif font-bold text-ink">Wishlink</span>
-            <span>Private universal wishlist & gift coordination</span>
+            <span>Private universal wishlist &amp; gift coordination</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-5">

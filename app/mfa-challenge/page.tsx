@@ -7,13 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import ThemeToggle from '@/components/ThemeToggle'
 import MaterialErrorBanner from '@/components/MaterialErrorBanner'
 import { ShieldCheck, Loader2, ArrowLeft } from 'lucide-react'
-
-function getSafeNextPath(rawNext: string | null): string {
-  if (rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.startsWith('/\\')) {
-    return rawNext
-  }
-  return '/dashboard'
-}
+import { getSafeNextPath } from '@/lib/url-utils'
 
 function MfaChallengeContent() {
   const supabase = createClient()

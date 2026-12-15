@@ -1,13 +1,14 @@
 import { MetadataRoute } from 'next'
+import { getSafeSiteUrl } from '@/lib/url-utils'
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://wishlink.me'
+  const baseUrl = getSafeSiteUrl().origin
 
   return {
     rules: [
       {
         userAgent: '*',
-        allow: ['/', '/about', '/demo', '/privacy', '/terms', '/login'],
+        allow: ['/', '/about', '/demo', '/privacy', '/terms'],
         disallow: [
           '/dashboard',
           '/dashboard/*',
@@ -16,6 +17,7 @@ export default function robots(): MetadataRoute.Robots {
           '/reservations/*',
           '/mfa-challenge',
           '/onboarding',
+          '/login',
         ],
       },
     ],

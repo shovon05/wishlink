@@ -366,3 +366,29 @@ All timestamps are recorded in `Asia/Dhaka` (+06:00) with ISO-8601 offset format
 - Side effects and follow-ups:
   - Push changes to GitHub repository for Vercel deployment.
 - Master spec cross-reference: Section 2.1 (Profile and Identity), Section 5.1 (Visual Aesthetics).
+
+
+---
+
+## WL-LOG-0013 — Comprehensive Security, Privacy, Lifecycle & UX Remediation
+- Timestamp: 2026-12-15T14:11:46+06:00
+- Category: Security, Privacy, Database, Product Lifecycle & Testing
+- Phase: Full Audit Remediation
+- Author: Antigravity Agent
+- Context: Remediated consolidated P0/P1/P2 audit findings across database schema, network/SSRF security, auth proxy, Surprise Mode redaction, gifter-owner gift loop, settings/export/deletion, accessibility, SEO, and test coverage.
+- Changed:
+  - `supabase/migrations/009_comprehensive_security_and_lifecycle.sql` (new), `supabase/config.toml` (new), removed duplicate `lib/supabase/migrations/`
+  - `lib/network-security.mjs`, `lib/token-utils.mjs`, `lib/url-utils.ts` (new), `lib/privacy.ts` (new), `lib/dal/auth.ts` (new), `lib/email/mailer.ts`, `lib/email/templates.ts`, `lib/i18n/index.ts`
+  - `lib/supabase/client.ts`, `lib/supabase/server.ts`, `proxy.ts`, `next.config.ts`, `.github/workflows/ci.yml`, `.env.local.example`
+  - `app/api/extract-metadata/route.ts`, `app/api/webhooks/notification-created/route.ts`, `app/api/wishlist/item/route.ts`, `app/api/reservations/route.ts` (new), `app/api/reservations/[reservationId]/sent/route.ts` (new), `app/api/reservations/[reservationId]/decision/route.ts` (new), `app/api/cron/sweep-and-remind/route.ts` (new), `app/api/account/export/route.ts` (new), `app/api/account/delete/route.ts` (new), `app/auth/callback/route.ts`
+  - `app/[username]/page.tsx`, `app/[username]/gift/[itemId]/page.tsx`, `app/reservations/[reservationId]/page.tsx`, `app/reservations/[reservationId]/layout.tsx` (new), `app/(auth)/login/page.tsx`, `app/(auth)/login/layout.tsx` (new), `app/mfa-challenge/page.tsx`, `app/onboarding/OnboardingForm.tsx`
+  - `app/dashboard/layout.tsx`, `app/dashboard/page.tsx`, `app/dashboard/addresses/page.tsx`, `app/dashboard/notifications/page.tsx`, `app/dashboard/security/page.tsx`, `app/dashboard/settings/page.tsx` (new), `app/dashboard/settings/SettingsForm.tsx` (new)
+  - `app/page.tsx`, `app/layout.tsx`, `app/opengraph-image.tsx` (new), `app/privacy/page.tsx`, `app/terms/page.tsx`, `app/demo/page.tsx`, `app/robots.ts`, `app/sitemap.ts`
+  - `components/AddWishlistItemForm.tsx`, `components/DashboardNav.tsx`, `components/GiftReservationForm.tsx`, `components/MyGiftReservations.tsx`, `components/PublicWishlistCatalog.tsx`, `components/SafeProductImage.tsx`, `components/SortableAddresses.tsx`, `components/SortableWishlist.tsx`, `components/TotpSetup.tsx`
+  - `tests/security.test.mjs`, `tests/privacy-redaction.test.mjs` (new), `tests/api-routes.test.mjs` (new), `DECISIONS.md`, `AUDIT_REPORT.md`
+- Verification:
+  - `npm run verify`: `tsc --noEmit` (0 errors), `npm run lint` (0 errors/warnings), `npm test` (46/46 passing across 17 suites).
+  - `npm run build`: Next.js 16.4.6 (Turbopack) compiled 29/29 routes cleanly.
+- Open issues:
+  - Migration `009_comprehensive_security_and_lifecycle.sql` must be applied to target Supabase environment (`supabase db push` / SQL Editor) before deploying updated code.
+  - External business/legal tasks (counsel review, Cloudflare Turnstile keys, market validation metrics) require owner/environment setup.

@@ -1,10 +1,22 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { isPrivateOrReservedIP } from '../lib/network-security.mjs'
+import {
+  isPrivateOrReservedIP,
+  validateExternalFetchUrl,
+  selectPinnedPublicAddress,
+  isAllowedHtmlContentType,
+} from '../lib/network-security.mjs'
 import { resolveTokenFromUrl } from '../lib/token-utils.mjs'
 import { parsePriceString, formatCurrencyAmount } from '../lib/currency.ts'
-import { generateWelcomeEmail } from '../lib/email/templates.ts'
+import { generateWelcomeEmail, generateReservationLifecycleEmail } from '../lib/email/templates.ts'
 import { parseAppError } from '../lib/error-utils.ts'
+import {
+  normalizeHttpUrl,
+  validateHttpUrl,
+  getSafeHttpUrl,
+  getSafeSiteUrl,
+  getSafeNextPath,
+} from '../lib/url-utils.ts'
 import {
   RESERVED_HANDLES,
   isReservedHandle,
@@ -14,8 +26,7 @@ import {
 } from '../lib/username-utils.ts'
 
 describe('Wishlink Engineering & Security Test Suite', () => {
-
-  describe('SSRF & Private IP Blacklisting', () => {
+  describe('SSRF, IP Pinning, Redirect & Content-Type Guards', () => {
     it('should block IPv4 loopback addresses', () => {
       assert.equal(isPrivateOrReservedIP('127.0.0.1'), true)
       assert.equal(isPrivateOrReservedIP('127.1.2.3'), true)
@@ -34,7 +45,6 @@ describe('Wishlink Engineering & Security Test Suite', () => {
       assert.equal(isPrivateOrReservedIP('172.16.0.1'), true)
       assert.equal(isPrivateOrReservedIP('172.31.255.255'), true)
       assert.equal(isPrivateOrReservedIP('100.64.0.1'), true)
-      // Ensure 172.32 and 100.128 are NOT blocked (public IPs)
       assert.equal(isPrivateOrReservedIP('172.32.0.1'), false)
       assert.equal(isPrivateOrReservedIP('100.128.0.1'), false)
     })
@@ -64,49 +74,110 @@ describe('Wishlink Engineering & Security Test Suite', () => {
       assert.equal(isPrivateOrReservedIP('142.250.190.46'), false)
       assert.equal(isPrivateOrReservedIP('2606:4700:4700::1111'), false)
     })
+
+    it('should reject credentials, unsupported ports, and private targets in external fetch URLs', () => {
+      assert.equal(validateExternalFetchUrl('https://user:pass@amazon.com/item').valid, false)
+      assert.equal(validateExternalFetchUrl('https://amazon.com:8443/item').valid, false)
+      assert.equal(validateExternalFetchUrl('http://amazon.com:8080/item').valid, false)
+      assert.equal(validateExternalFetchUrl('http://169.254.169.254/latest/meta-data').valid, false)
+      assert.equal(validateExternalFetchUrl('file:///etc/passwd').valid, false)
+      assert.equal(validateExternalFetchUrl('javascript:alert(1)').valid, false)
+      assert.equal(validateExternalFetchUrl('https://www.amazon.com/dp/B001').valid, true)
+      assert.equal(validateExternalFetchUrl('https://www.amazon.com:443/dp/B001').valid, true)
+    })
+
+    it('should reject mixed DNS answers containing any private IP when pinning', () => {
+      assert.equal(
+        selectPinnedPublicAddress([
+          { address: '93.184.216.34', family: 4 },
+          { address: '169.254.169.254', family: 4 },
+        ]),
+        null
+      )
+      assert.deepEqual(
+        selectPinnedPublicAddress([{ address: '93.184.216.34', family: 4 }]),
+        { address: '93.184.216.34', family: 4 }
+      )
+    })
+
+    it('should allow only HTML/XHTML Content-Types for metadata extraction', () => {
+      assert.equal(isAllowedHtmlContentType('text/html; charset=utf-8'), true)
+      assert.equal(isAllowedHtmlContentType('application/xhtml+xml'), true)
+      assert.equal(isAllowedHtmlContentType('application/json'), false)
+      assert.equal(isAllowedHtmlContentType('image/png'), false)
+      assert.equal(isAllowedHtmlContentType('application/pdf'), false)
+      assert.equal(isAllowedHtmlContentType(null), false)
+    })
   })
 
-  describe('Reservation Token URL Handling', () => {
+  describe('Reservation Token URL Handling (Fragment-Only DEC-003)', () => {
     it('should extract token from URL fragment hash', () => {
-      const token = resolveTokenFromUrl('#token=abc1234567890abcdef', '')
+      const token = resolveTokenFromUrl('#token=abc1234567890abcdef')
       assert.equal(token, 'abc1234567890abcdef')
     })
 
     it('should extract token when combined with other hash parameters', () => {
-      const token = resolveTokenFromUrl('#view=ticket&token=secret_hex_9988&source=mobile', '')
+      const token = resolveTokenFromUrl('#view=ticket&token=secret_hex_9988&source=mobile')
       assert.equal(token, 'secret_hex_9988')
     })
 
     it('should require exact token parameter name boundaries', () => {
-      assert.equal(resolveTokenFromUrl('#my_token=wrong&token=right', ''), 'right')
-      assert.equal(resolveTokenFromUrl('', '?foo_token=wrong'), null)
+      assert.equal(resolveTokenFromUrl('#my_token=wrong&token=right'), 'right')
+      assert.equal(resolveTokenFromUrl('#foo_token=wrong'), null)
     })
 
     it('should properly URL-decode complex tokens and tolerate malformed percent encoding', () => {
-      const token = resolveTokenFromUrl('#token=abc%2Bdef%3D123', '')
+      const token = resolveTokenFromUrl('#token=abc%2Bdef%3D123')
       assert.equal(token, 'abc+def=123')
 
       assert.doesNotThrow(() => {
-        const malformed = resolveTokenFromUrl('#token=%E0%A4%A', '')
+        const malformed = resolveTokenFromUrl('#token=%E0%A4%A')
         assert.equal(malformed, '%E0%A4%A')
       })
     })
 
-    it('should prioritize fragment over query string to prevent log leakage', () => {
-      const token = resolveTokenFromUrl('#token=frag_token', '?token=query_token')
-      assert.equal(token, 'frag_token')
-    })
-
-    it('should fallback to query string for backward compatibility', () => {
-      const token = resolveTokenFromUrl('', '?token=legacy_token')
-      assert.equal(token, 'legacy_token')
+    it('should reject query-string tokens completely to prevent log leakage (DEC-003)', () => {
+      assert.equal(resolveTokenFromUrl(''), null)
+      assert.equal(resolveTokenFromUrl('?token=legacy_token'), null)
+      assert.equal(resolveTokenFromUrl('', '?token=legacy_token'), null)
     })
 
     it('should return null when token is missing or empty', () => {
-      assert.equal(resolveTokenFromUrl('', ''), null)
-      assert.equal(resolveTokenFromUrl('#token=', ''), null)
-      assert.equal(resolveTokenFromUrl('#other=123', '?foo=bar'), null)
-      assert.equal(resolveTokenFromUrl(undefined, undefined), null)
+      assert.equal(resolveTokenFromUrl(''), null)
+      assert.equal(resolveTokenFromUrl('#token='), null)
+      assert.equal(resolveTokenFromUrl('#other=123'), null)
+      assert.equal(resolveTokenFromUrl(undefined), null)
+    })
+  })
+
+  describe('URL, Redirect & Site Origin Sanitization', () => {
+    it('should block javascript: and data: URLs while allowing valid http/https URLs', () => {
+      assert.equal(getSafeHttpUrl('javascript:alert(1)'), null)
+      assert.equal(getSafeHttpUrl('data:text/html,<script>alert(1)</script>'), null)
+      assert.equal(getSafeHttpUrl('https://user:secret@example.com/'), null)
+      assert.equal(getSafeHttpUrl('https://example.com/product'), 'https://example.com/product')
+      assert.equal(validateHttpUrl('javascript:alert(1)'), null)
+      assert.equal(normalizeHttpUrl('example.com/item'), 'https://example.com/item')
+    })
+
+    it('should enforce strict same-origin relative redirect allowlist', () => {
+      assert.equal(getSafeNextPath('/dashboard/addresses'), '/dashboard/addresses')
+      assert.equal(getSafeNextPath('/dashboard?tab=1'), '/dashboard?tab=1')
+      assert.equal(getSafeNextPath('//evil.com'), '/dashboard')
+      assert.equal(getSafeNextPath('/\\evil.com'), '/dashboard')
+      assert.equal(getSafeNextPath('https://evil.com'), '/dashboard')
+      assert.equal(getSafeNextPath('/path\r\nHeader: evil'), '/dashboard')
+    })
+
+    it('should never throw on malformed NEXT_PUBLIC_SITE_URL', () => {
+      const prev = process.env.NEXT_PUBLIC_SITE_URL
+      process.env.NEXT_PUBLIC_SITE_URL = 'not-a-valid-url'
+      try {
+        assert.equal(getSafeSiteUrl().origin, 'https://wishlink.me')
+      } finally {
+        if (prev === undefined) delete process.env.NEXT_PUBLIC_SITE_URL
+        else process.env.NEXT_PUBLIC_SITE_URL = prev
+      }
     })
   })
 
@@ -144,10 +215,19 @@ describe('Wishlink Engineering & Security Test Suite', () => {
       assert.equal(formattedUSD, '$74.50')
 
       const formattedBDT = formatCurrencyAmount(1200, 'BDT', 'bn-BD')
-      assert.ok(formattedBDT.includes('1,200') || formattedBDT.includes('১২০০') || formattedBDT.includes('BDT') || formattedBDT.includes('৳'))
+      assert.ok(
+        formattedBDT.includes('1,200') ||
+          formattedBDT.includes('১২০০') ||
+          formattedBDT.includes('BDT') ||
+          formattedBDT.includes('৳')
+      )
 
       const formattedJPY = formatCurrencyAmount(5000, 'JPY', 'ja-JP')
-      assert.ok(formattedJPY.includes('5,000') || formattedJPY.includes('￥') || formattedJPY.includes('¥'))
+      assert.ok(
+        formattedJPY.includes('5,000') ||
+          formattedJPY.includes('￥') ||
+          formattedJPY.includes('¥')
+      )
     })
   })
 
@@ -179,7 +259,7 @@ describe('Wishlink Engineering & Security Test Suite', () => {
     })
   })
 
-  describe('Welcome Email Generation, Localization & XSS Escaping', () => {
+  describe('Email Generation, Localization & XSS Escaping', () => {
     it('should generate English welcome email with plain-text fallback', () => {
       const email = generateWelcomeEmail({
         recipientEmail: 'elena@example.com',
@@ -203,7 +283,7 @@ describe('Wishlink Engineering & Security Test Suite', () => {
 
       assert.ok(email.subject.includes('উইশলিংকে স্বাগতম'))
       assert.ok(email.text.includes('তানজিম'))
-      assert.ok(email.html.includes('জিরো-অ্যাড্রেস লিক'))
+      assert.ok(email.html.includes('অনুমতি-ভিত্তিক প্রাইভেসি প্রোটোকল'))
     })
 
     it('should HTML-escape unsafe displayName values in email HTML body', () => {
@@ -216,6 +296,21 @@ describe('Wishlink Engineering & Security Test Suite', () => {
 
       assert.equal(email.html.includes('<script>alert(1)</script>'), false)
       assert.ok(email.html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'))
+    })
+
+    it('should redact item titles in Surprise Mode lifecycle emails and never embed secrets', () => {
+      const email = generateReservationLifecycleEmail({
+        type: 'gift_reserved',
+        recipientEmail: 'owner@example.com',
+        actionUrl: 'https://wishlink.me/dashboard/notifications',
+        itemTitle: 'Espresso Machine',
+        gifterName: 'Sam',
+        isSurprise: true,
+      })
+
+      assert.equal(email.html.includes('Espresso Machine'), false)
+      assert.equal(email.text.includes('Espresso Machine'), false)
+      assert.ok(email.html.includes('mystery gift'))
     })
   })
 
@@ -257,5 +352,4 @@ describe('Wishlink Engineering & Security Test Suite', () => {
       }
     })
   })
-
 })

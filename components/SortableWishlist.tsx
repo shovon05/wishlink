@@ -20,7 +20,6 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
-import Image from 'next/image'
 import {
   GripVertical,
   Trash2,
@@ -35,11 +34,16 @@ import {
   X,
   Loader2,
   Check,
+  ArrowUp,
+  ArrowDown,
+  Star,
 } from 'lucide-react'
 import MaterialErrorBanner from '@/components/MaterialErrorBanner'
+import SafeProductImage from '@/components/SafeProductImage'
 import { getCategoryTheme } from '@/lib/category-theme'
 import { formatCurrencyAmount, parsePriceString } from '@/lib/currency'
 import { CATEGORY_GROUPS, CURRENCIES } from '@/components/AddWishlistItemForm'
+import { validateHttpUrl, getSafeHttpUrl } from '@/lib/url-utils'
 
 export interface WishlistItem {
   id: string
@@ -51,6 +55,8 @@ export interface WishlistItem {
   price_amount?: number | null
   price_currency?: string | null
   category: string | null
+  priority?: 'most_wanted' | 'normal' | 'nice_to_have' | null
+  notes?: string | null
   sort_order: number
   status: 'available' | 'reserved' | 'gifted'
   created_at?: string
@@ -85,40 +91,31 @@ function getHideGiftedServerSnapshot(): boolean {
   return false
 }
 
-function normalizeAndValidateHttpUrl(raw: string): string | null {
-  const trimmed = raw.trim()
-  if (!trimmed) return ''
-  const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
-  try {
-    const parsed = new URL(withScheme)
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null
-    return parsed.toString()
-  } catch {
-    return null
-  }
-}
-
 export default function SortableWishlist({
   items: initialItems,
+  totalCount: initialTotalCount,
   surpriseMode = false,
 }: {
   items: WishlistItem[]
+  totalCount?: number
   surpriseMode?: boolean
 }) {
   const [items, setItems] = useState<WishlistItem[]>(initialItems)
+  const [totalCount, setTotalCount] = useState<number>(initialTotalCount ?? initialItems.length)
   const [prevInitialItems, setPrevInitialItems] = useState(initialItems)
 
   if (prevInitialItems !== initialItems) {
     setPrevInitialItems(initialItems)
     setItems(initialItems)
+    setTotalCount(initialTotalCount ?? initialItems.length)
   }
 
   const [filterMode, setFilterMode] = useState<'all' | 'available' | 'gifted'>('all')
   const [categoryFilter, setCategoryFilter] = useState<string>('all')
   const [dbError, setDbError] = useState<unknown | null>(null)
   const [statusNotice, setStatusNotice] = useState('')
+  const [loadingMore, setLoadingMore] = useState(false)
 
-  // SSR-safe localStorage sync prevents hydration mismatches
   const hideGifted = useSyncExternalStore(
     subscribeHideGifted,
     getHideGiftedSnapshot,
@@ -133,8 +130,10 @@ export default function SortableWishlist({
   const [editPrice, setEditPrice] = useState('')
   const [editCurrency, setEditCurrency] = useState('USD')
   const [editCategory, setEditCategory] = useState('All Gifts')
+  const [editPriority, setEditPriority] = useState<'most_wanted' | 'normal' | 'nice_to_have'>('normal')
   const [editProductUrl, setEditProductUrl] = useState('')
   const [editImageUrl, setEditImageUrl] = useState('')
+  const [editNotes, setEditNotes] = useState('')
   const [savingEdit, setSavingEdit] = useState(false)
 
   useEffect(() => {
@@ -157,8 +156,14 @@ export default function SortableWishlist({
     )
     setEditCurrency(item.price_currency || 'USD')
     setEditCategory(item.category || 'All Gifts')
+    setEditPriority(
+      item.priority === 'most_wanted' || item.priority === 'nice_to_have'
+        ? item.priority
+        : 'normal'
+    )
     setEditProductUrl(item.product_url === 'https://wishlink.me' ? '' : item.product_url || '')
     setEditImageUrl(item.image_url || '')
+    setEditNotes(item.notes || '')
   }
 
   const toggleHideGifted = () => {
@@ -195,41 +200,56 @@ export default function SortableWishlist({
     })
   )
 
+  const isFiltered =
+    filterMode !== 'all' ||
+    categoryFilter !== 'all' ||
+    hiddenItemIds.length > 0 ||
+    (hideGifted && items.some((i) => i.status === 'gifted'))
+
+  const persistReorder = async (newItems: WishlistItem[], previousItems: WishlistItem[]) => {
+    setItems(newItems)
+    try {
+      const { error: rpcError } = await supabase.rpc('reorder_wishlist_items', {
+        p_item_ids: newItems.map((i) => i.id),
+      })
+
+      if (rpcError) {
+        setItems(previousItems)
+        setDbError(rpcError)
+        return
+      }
+      router.refresh()
+    } catch (err) {
+      setItems(previousItems)
+      setDbError(err)
+    }
+  }
+
   const handleDragEnd = async (event: DragEndEvent) => {
+    if (isFiltered) return
     const { active, over } = event
     if (!over || active.id === over.id) return
 
     setDbError(null)
-
     const oldIndex = items.findIndex((item) => item.id === active.id)
     const newIndex = items.findIndex((item) => item.id === over.id)
 
     if (oldIndex !== -1 && newIndex !== -1) {
+      const previousItems = [...items]
       const newItems = arrayMove(items, oldIndex, newIndex)
-      setItems(newItems)
-
-      try {
-        const { error: rpcError } = await supabase.rpc('reorder_wishlist_items', {
-          p_item_ids: newItems.map((i) => i.id),
-        })
-
-        if (rpcError) {
-          const updates = newItems.map((item, index) =>
-            supabase.from('wishlist_items').update({ sort_order: index }).eq('id', item.id)
-          )
-          const results = await Promise.all(updates)
-          const failedResult = results.find((r) => r.error)
-          if (failedResult?.error) {
-            setDbError(failedResult.error)
-            return
-          }
-        }
-
-        router.refresh()
-      } catch (err) {
-        setDbError(err)
-      }
+      await persistReorder(newItems, previousItems)
     }
+  }
+
+  const handleMoveItem = async (itemId: string, direction: -1 | 1) => {
+    if (isFiltered) return
+    const index = items.findIndex((i) => i.id === itemId)
+    const target = index + direction
+    if (index === -1 || target < 0 || target >= items.length) return
+    setDbError(null)
+    const previousItems = [...items]
+    const newItems = arrayMove(items, index, target)
+    await persistReorder(newItems, previousItems)
   }
 
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
@@ -241,19 +261,16 @@ export default function SortableWishlist({
     setItems((prev) => prev.filter((i) => i.id !== itemId))
     setHiddenItemIds((prev) => prev.filter((id) => id !== itemId))
     try {
-      const { error: delError } = await supabase.from('wishlist_items').delete().eq('id', itemId)
-      if (delError) {
-        const serverRes = await fetch(`/api/wishlist/item?id=${encodeURIComponent(itemId)}`, {
-          method: 'DELETE',
-        }).catch(() => null)
-        if (serverRes && serverRes.ok) {
-          router.refresh()
-          return
-        }
+      const serverRes = await fetch(`/api/wishlist/item?id=${encodeURIComponent(itemId)}`, {
+        method: 'DELETE',
+      })
+      if (!serverRes.ok) {
+        const errJson = await serverRes.json().catch(() => ({}))
         setItems(previousItems)
-        setDbError(delError)
+        setDbError(errJson.error || 'Unable to delete item.')
         return
       }
+      setTotalCount((c) => Math.max(0, c - 1))
       router.refresh()
     } catch (err) {
       setItems(previousItems)
@@ -270,14 +287,14 @@ export default function SortableWishlist({
       return
     }
 
-    const validatedProductUrl = normalizeAndValidateHttpUrl(editProductUrl)
+    const validatedProductUrl = validateHttpUrl(editProductUrl)
     if (validatedProductUrl === null) {
       setDbError('Please enter a valid http:// or https:// store link.')
       return
     }
     const resolvedUrl = validatedProductUrl || 'https://wishlink.me'
 
-    const validatedImageUrl = normalizeAndValidateHttpUrl(editImageUrl)
+    const validatedImageUrl = validateHttpUrl(editImageUrl)
     if (validatedImageUrl === null) {
       setDbError('Please enter a valid http:// or https:// image URL.')
       return
@@ -301,23 +318,19 @@ export default function SortableWishlist({
         price_amount: priceAmount,
         price_currency: editCurrency || 'USD',
         category: editCategory || 'All Gifts',
+        priority: editPriority,
+        notes: editNotes.trim() || null,
       }
 
-      const { error: updateErr } = await supabase
-        .from('wishlist_items')
-        .update(updates)
-        .eq('id', editingItem.id)
+      const serverRes = await fetch('/api/wishlist/item', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: editingItem.id, ...updates }),
+      })
 
-      if (updateErr) {
-        const serverRes = await fetch('/api/wishlist/item', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: editingItem.id, ...updates }),
-        })
-        if (!serverRes.ok) {
-          const payload = await serverRes.json().catch(() => ({}))
-          throw new Error(payload.error || updateErr.message || 'Unable to update item.')
-        }
+      if (!serverRes.ok) {
+        const payload = await serverRes.json().catch(() => ({}))
+        throw new Error(payload.error || 'Unable to update item.')
       }
 
       setItems((prev) =>
@@ -334,6 +347,40 @@ export default function SortableWishlist({
     }
   }
 
+  const handleLoadMore = async () => {
+    if (loadingMore) return
+    setLoadingMore(true)
+    setDbError(null)
+    try {
+      const res = await fetch(`/api/wishlist/item?limit=100&offset=${items.length}`)
+      const payload = (await res.json().catch(() => ({}))) as {
+        items?: WishlistItem[]
+        totalCount?: number
+        error?: string
+      }
+      if (!res.ok) {
+        throw new Error(payload.error || 'Unable to load more items.')
+      }
+      if (Array.isArray(payload.items)) {
+        setItems((prev) => {
+          const seen = new Set(prev.map((i) => i.id))
+          const next = [...prev]
+          for (const item of payload.items!) {
+            if (!seen.has(item.id)) next.push(item)
+          }
+          return next
+        })
+      }
+      if (typeof payload.totalCount === 'number') {
+        setTotalCount(payload.totalCount)
+      }
+    } catch (err) {
+      setDbError(err)
+    } finally {
+      setLoadingMore(false)
+    }
+  }
+
   const uniqueCategories = useMemo(() => {
     const set = new Set<string>()
     items.forEach((i) => {
@@ -347,7 +394,6 @@ export default function SortableWishlist({
   const giftedCount = items.filter((i) => i.status === 'gifted').length
   const reservedCount = items.filter((i) => i.status === 'reserved').length
   const rawAvailableCount = items.filter((i) => i.status === 'available').length
-  // When Surprise Mode is enabled, treat ungifted reserved items as available in counts and filters so surprises aren't spoiled
   const displayedAvailableCount = surpriseMode ? rawAvailableCount + reservedCount : rawAvailableCount
   const displayedGiftedTabCount = surpriseMode ? giftedCount : giftedCount + reservedCount
 
@@ -385,8 +431,12 @@ export default function SortableWishlist({
       )}
 
       {statusNotice && (
-        <div className="p-3.5 rounded-2xl bg-spruce-light border border-spruce/35 text-xs font-semibold text-spruce flex items-center gap-2">
-          <Check className="w-4 h-4 shrink-0" />
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-3.5 rounded-2xl bg-spruce-light border border-spruce/35 text-xs font-semibold text-spruce flex items-center gap-2"
+        >
+          <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{statusNotice}</span>
         </div>
       )}
@@ -398,7 +448,7 @@ export default function SortableWishlist({
             <button
               type="button"
               onClick={() => setFilterMode('all')}
-              className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 min-h-[36px] ${
+              className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 min-h-[36px] ${
                 filterMode === 'all'
                   ? 'bg-surface-paper text-ink shadow-2xs border border-parchment'
                   : 'text-slate-muted hover:text-ink'
@@ -409,7 +459,7 @@ export default function SortableWishlist({
             <button
               type="button"
               onClick={() => setFilterMode('available')}
-              className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 min-h-[36px] ${
+              className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 min-h-[36px] ${
                 filterMode === 'available'
                   ? 'bg-surface-paper text-ink shadow-2xs border border-parchment'
                   : 'text-slate-muted hover:text-ink'
@@ -420,7 +470,7 @@ export default function SortableWishlist({
             <button
               type="button"
               onClick={() => setFilterMode('gifted')}
-              className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 min-h-[36px] ${
+              className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 min-h-[36px] ${
                 filterMode === 'gifted'
                   ? 'bg-surface-paper text-ink shadow-2xs border border-parchment'
                   : 'text-slate-muted hover:text-ink'
@@ -437,16 +487,16 @@ export default function SortableWishlist({
               <button
                 type="button"
                 onClick={toggleHideGifted}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer min-h-[36px] border ${
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer min-h-[36px] border ${
                   hideGifted
                     ? 'bg-mocha text-cotton border-mocha shadow-xs'
                     : 'bg-surface-paper text-slate-muted hover:text-ink border-parchment hover:bg-parchment-light'
                 }`}
               >
                 {hideGifted ? (
-                  <EyeOff className="w-3.5 h-3.5 text-[#FAC846] dark:text-[#101D25]" />
+                  <EyeOff className="w-3.5 h-3.5 text-[#FAC846] dark:text-[#101D25]" aria-hidden="true" />
                 ) : (
-                  <Eye className="w-3.5 h-3.5 text-caramel" />
+                  <Eye className="w-3.5 h-3.5 text-caramel" aria-hidden="true" />
                 )}
                 <span>{hideGifted ? 'Gifted: Hidden' : 'Hide Gifted'}</span>
               </button>
@@ -467,14 +517,14 @@ export default function SortableWishlist({
         {uniqueCategories.length > 0 && (
           <div className="flex items-center gap-2 pt-2 border-t border-parchment/60 overflow-x-auto scrollbar-none">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-muted shrink-0 flex items-center gap-1">
-              <Layers className="w-3 h-3 text-caramel" />
+              <Layers className="w-3 h-3 text-caramel" aria-hidden="true" />
               <span>Category:</span>
             </span>
 
             <button
               type="button"
               onClick={() => setCategoryFilter('all')}
-              className={`px-2.5 py-1 rounded-full text-xs font-medium transition-all shrink-0 cursor-pointer border ${
+              className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors shrink-0 cursor-pointer border ${
                 categoryFilter === 'all'
                   ? 'bg-mocha text-cotton border-mocha font-semibold shadow-2xs'
                   : 'bg-surface-paper text-slate-muted hover:text-ink border-parchment'
@@ -491,7 +541,7 @@ export default function SortableWishlist({
                   key={cat}
                   type="button"
                   onClick={() => setCategoryFilter(isSelected ? 'all' : cat)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs transition-all shrink-0 cursor-pointer border ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs transition-colors shrink-0 cursor-pointer border ${
                     isSelected
                       ? `${theme.badgeClass} ring-2 ring-[#5F9B8C]/40 font-semibold shadow-2xs`
                       : 'bg-surface-paper text-slate-muted hover:text-ink border-parchment'
@@ -504,6 +554,25 @@ export default function SortableWishlist({
             })}
           </div>
         )}
+
+        {isFiltered && items.length > 1 && (
+          <p className="text-[11px] text-slate-muted pt-1 border-t border-parchment/50">
+            Reordering is paused while filters or hidden items are active. Switch to{' '}
+            <button
+              type="button"
+              onClick={() => {
+                setFilterMode('all')
+                setCategoryFilter('all')
+                setHiddenItemIds([])
+                if (hideGifted) toggleHideGifted()
+              }}
+              className="text-caramel font-semibold underline cursor-pointer"
+            >
+              All Items
+            </button>{' '}
+            to reorder safely.
+          </p>
+        )}
       </div>
 
       {/* Wishlist Items List */}
@@ -514,15 +583,20 @@ export default function SortableWishlist({
             strategy={verticalListSortingStrategy}
           >
             <div className="space-y-3">
-              {visibleItems.map((item) => (
+              {visibleItems.map((item, idx) => (
                 <SortableItem
                   key={item.id}
                   item={item}
+                  index={idx}
+                  totalVisible={visibleItems.length}
+                  reorderEnabled={!isFiltered}
                   surpriseMode={surpriseMode}
                   confirmDeleteId={confirmDeleteId}
                   setConfirmDeleteId={setConfirmDeleteId}
                   onEdit={() => openEditModal(item)}
                   onDelete={handleDeleteItem}
+                  onMoveUp={() => handleMoveItem(item.id, -1)}
+                  onMoveDown={() => handleMoveItem(item.id, 1)}
                   onToggleHide={toggleHideSpecificItem}
                   isIndividuallyHidden={hiddenItemIds.includes(item.id)}
                 />
@@ -533,7 +607,7 @@ export default function SortableWishlist({
       ) : (
         <div className="paper-tag rounded-3xl p-10 text-center space-y-3 border border-parchment md-elevation-1">
           <div className="w-12 h-12 rounded-2xl bg-parchment-light text-caramel flex items-center justify-center mx-auto border border-parchment">
-            <PackageOpen className="w-6 h-6 stroke-1 text-slate-muted" />
+            <PackageOpen className="w-6 h-6 stroke-1 text-slate-muted" aria-hidden="true" />
           </div>
           <div className="space-y-1">
             <h3 className="font-serif font-bold text-ink text-sm sm:text-base">
@@ -550,10 +624,28 @@ export default function SortableWishlist({
         </div>
       )}
 
+      {items.length < totalCount && (
+        <div className="flex justify-center pt-2">
+          <button
+            type="button"
+            onClick={handleLoadMore}
+            disabled={loadingMore}
+            className="px-5 py-2.5 rounded-xl border border-parchment bg-surface-paper hover:bg-parchment-light text-xs font-semibold text-ink cursor-pointer inline-flex items-center gap-2 min-h-[40px]"
+          >
+            {loadingMore && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
+            <span>
+              {loadingMore
+                ? 'Loading more wishes…'
+                : `Load more wishes (${items.length} of ${totalCount})`}
+            </span>
+          </button>
+        </div>
+      )}
+
       {/* Edit Item Modal */}
       {editingItem && (
         <div
-          className="fixed inset-0 z-50 bg-[#101D25]/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#101D25]/60 backdrop-blur-xs flex items-center justify-center p-4 overscroll-contain"
           onClick={() => setEditingItem(null)}
         >
           <div
@@ -561,7 +653,7 @@ export default function SortableWishlist({
             aria-modal="true"
             aria-labelledby="edit-item-heading"
             onClick={(e) => e.stopPropagation()}
-            className="paper-tag rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5 border border-parchment md-elevation-4 transition-all"
+            className="paper-tag rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 space-y-5 border border-parchment md-elevation-4 transition-colors"
           >
             <div className="flex items-center justify-between">
               <h3 id="edit-item-heading" className="text-lg font-serif font-bold text-ink">
@@ -573,18 +665,20 @@ export default function SortableWishlist({
                 aria-label="Close modal"
                 className="p-1.5 rounded-xl text-slate-muted hover:text-ink hover:bg-parchment-light cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
             <form onSubmit={handleSaveEdit} className="space-y-4">
               <div>
-                <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+                <label htmlFor="edit-item-title" className="text-[11px] font-semibold text-slate-muted block mb-1">
                   Product Title *
                 </label>
                 <input
+                  id="edit-item-title"
                   type="text"
                   required
+                  maxLength={250}
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
                   className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs sm:text-sm bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[42px]"
@@ -593,22 +687,25 @@ export default function SortableWishlist({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+                  <label htmlFor="edit-item-price" className="text-[11px] font-semibold text-slate-muted block mb-1">
                     Price
                   </label>
                   <input
+                    id="edit-item-price"
                     type="text"
+                    maxLength={50}
                     value={editPrice}
                     onChange={(e) => setEditPrice(e.target.value)}
-                    placeholder="e.g. 74.00"
+                    placeholder="e.g. 74.00…"
                     className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs sm:text-sm bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[42px]"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+                  <label htmlFor="edit-item-currency" className="text-[11px] font-semibold text-slate-muted block mb-1">
                     Currency
                   </label>
                   <select
+                    id="edit-item-currency"
                     value={editCurrency}
                     onChange={(e) => setEditCurrency(e.target.value)}
                     className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs sm:text-sm bg-surface-paper text-ink focus:outline-none focus:border-caramel cursor-pointer min-h-[42px]"
@@ -622,51 +719,91 @@ export default function SortableWishlist({
                 </div>
               </div>
 
-              <div>
-                <label className="text-[11px] font-semibold text-slate-muted block mb-1">
-                  Category &amp; Color Tag
-                </label>
-                <select
-                  value={editCategory}
-                  onChange={(e) => setEditCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs sm:text-sm bg-surface-paper text-ink focus:outline-none focus:border-caramel cursor-pointer min-h-[42px]"
-                >
-                  {CATEGORY_GROUPS.map((group) => (
-                    <optgroup key={group.name} label={group.name}>
-                      {group.items.map((cat) => (
-                        <option key={cat} value={cat}>
-                          {cat}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="edit-item-category" className="text-[11px] font-semibold text-slate-muted block mb-1">
+                    Category &amp; Color Tag
+                  </label>
+                  <select
+                    id="edit-item-category"
+                    value={editCategory}
+                    onChange={(e) => setEditCategory(e.target.value)}
+                    className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs sm:text-sm bg-surface-paper text-ink focus:outline-none focus:border-caramel cursor-pointer min-h-[42px]"
+                  >
+                    {CATEGORY_GROUPS.map((group) => (
+                      <optgroup key={group.name} label={group.name}>
+                        {group.items.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="edit-item-priority" className="text-[11px] font-semibold text-slate-muted block mb-1">
+                    Priority Level
+                  </label>
+                  <select
+                    id="edit-item-priority"
+                    value={editPriority}
+                    onChange={(e) =>
+                      setEditPriority(
+                        e.target.value as 'most_wanted' | 'normal' | 'nice_to_have'
+                      )
+                    }
+                    className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs sm:text-sm bg-surface-paper text-ink focus:outline-none focus:border-caramel cursor-pointer min-h-[42px]"
+                  >
+                    <option value="most_wanted">Most Wanted</option>
+                    <option value="normal">Standard Wish</option>
+                    <option value="nice_to_have">Nice to Have</option>
+                  </select>
+                </div>
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+                <label htmlFor="edit-item-url" className="text-[11px] font-semibold text-slate-muted block mb-1">
                   Store Product Link (optional)
                 </label>
                 <input
+                  id="edit-item-url"
                   type="text"
                   inputMode="url"
                   value={editProductUrl}
                   onChange={(e) => setEditProductUrl(e.target.value)}
-                  placeholder="https://store.example.com/product"
+                  placeholder="https://store.example.com/product…"
                   className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs sm:text-sm bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[42px]"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-slate-muted block mb-1">
+                <label htmlFor="edit-item-image" className="text-[11px] font-semibold text-slate-muted block mb-1">
                   Image URL (optional)
                 </label>
                 <input
+                  id="edit-item-image"
                   type="text"
                   inputMode="url"
                   value={editImageUrl}
                   onChange={(e) => setEditImageUrl(e.target.value)}
-                  placeholder="https://...image.jpg"
+                  placeholder="https://…image.jpg…"
+                  className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs sm:text-sm bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[42px]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="edit-item-notes" className="text-[11px] font-semibold text-slate-muted block mb-1">
+                  Private Owner Note (optional)
+                </label>
+                <input
+                  id="edit-item-notes"
+                  type="text"
+                  maxLength={500}
+                  value={editNotes}
+                  onChange={(e) => setEditNotes(e.target.value)}
+                  placeholder="Size, color, or personal note…"
                   className="w-full px-3.5 py-2.5 border border-parchment rounded-xl text-xs sm:text-sm bg-surface-paper text-ink focus:outline-none focus:border-caramel min-h-[42px]"
                 />
               </div>
@@ -686,8 +823,8 @@ export default function SortableWishlist({
                 >
                   {savingEdit ? (
                     <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Saving...</span>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                      <span>Saving…</span>
                     </>
                   ) : (
                     <span>Save Changes</span>
@@ -704,33 +841,37 @@ export default function SortableWishlist({
 
 function SortableItem({
   item,
+  index,
+  totalVisible,
+  reorderEnabled,
   surpriseMode,
   confirmDeleteId,
   setConfirmDeleteId,
   onEdit,
   onDelete,
+  onMoveUp,
+  onMoveDown,
   onToggleHide,
   isIndividuallyHidden,
 }: {
   item: WishlistItem
+  index: number
+  totalVisible: number
+  reorderEnabled: boolean
   surpriseMode?: boolean
   confirmDeleteId: string | null
   setConfirmDeleteId: (id: string | null) => void
   onEdit: () => void
   onDelete: (id: string) => void
+  onMoveUp: () => void
+  onMoveDown: () => void
   onToggleHide: (id: string) => void
   isIndividuallyHidden: boolean
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
+    disabled: !reorderEnabled,
   })
-  const [imgError, setImgError] = useState(false)
-  const [prevImgUrl, setPrevImgUrl] = useState(item.image_url)
-
-  if (prevImgUrl !== item.image_url) {
-    setPrevImgUrl(item.image_url)
-    setImgError(false)
-  }
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -741,6 +882,7 @@ function SortableItem({
   const isGifted = item.status === 'gifted'
   const isReserved = item.status === 'reserved'
   const categoryTheme = getCategoryTheme(item.category)
+  const safeStoreUrl = getSafeHttpUrl(item.product_url)
 
   const formattedPrice =
     item.price_amount != null && item.price_amount > 0
@@ -751,37 +893,59 @@ function SortableItem({
     <div
       ref={setNodeRef}
       style={style}
-      className={`paper-tag rounded-2xl p-3 sm:p-4 flex items-center gap-3 sm:gap-4 transition-all border border-parchment md-elevation-1 ${
+      className={`paper-tag rounded-2xl p-3 sm:p-4 flex items-center gap-3 sm:gap-4 transition-shadow border border-parchment md-elevation-1 ${
         isDragging
           ? 'shadow-xl ring-2 ring-[#5F9B8C]/50 opacity-95 scale-[1.01]'
           : `${categoryTheme.borderAccentClass} hover:md-elevation-2`
       } ${isGifted ? 'opacity-85' : ''}`}
     >
-      <button
-        {...attributes}
-        {...listeners}
-        type="button"
-        aria-label="Drag to reorder"
-        className="cursor-grab active:cursor-grabbing text-slate-muted hover:text-ink focus:outline-none p-2 rounded-xl hover:bg-parchment-light transition-colors shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center"
-      >
-        <GripVertical className="w-4 h-4 text-slate-muted/70" />
-      </button>
+      <div className="flex flex-col items-center gap-0.5 shrink-0">
+        {reorderEnabled && (
+          <button
+            type="button"
+            onClick={onMoveUp}
+            disabled={index === 0}
+            aria-label="Move item up"
+            className="p-1 text-slate-muted hover:text-ink disabled:opacity-25 cursor-pointer rounded-md"
+          >
+            <ArrowUp className="w-3 h-3" aria-hidden="true" />
+          </button>
+        )}
+        <button
+          {...(reorderEnabled ? attributes : {})}
+          {...(reorderEnabled ? listeners : {})}
+          type="button"
+          disabled={!reorderEnabled}
+          aria-label={reorderEnabled ? 'Drag to reorder' : 'Clear filters to reorder'}
+          title={reorderEnabled ? 'Drag to reorder' : 'Clear filters to reorder'}
+          className={`p-1.5 rounded-xl transition-colors min-w-[34px] min-h-[34px] flex items-center justify-center ${
+            reorderEnabled
+              ? 'cursor-grab active:cursor-grabbing text-slate-muted hover:text-ink hover:bg-parchment-light'
+              : 'cursor-not-allowed text-slate-muted/35'
+          }`}
+        >
+          <GripVertical className="w-4 h-4" aria-hidden="true" />
+        </button>
+        {reorderEnabled && (
+          <button
+            type="button"
+            onClick={onMoveDown}
+            disabled={index === totalVisible - 1}
+            aria-label="Move item down"
+            className="p-1 text-slate-muted hover:text-ink disabled:opacity-25 cursor-pointer rounded-md"
+          >
+            <ArrowDown className="w-3 h-3" aria-hidden="true" />
+          </button>
+        )}
+      </div>
 
       <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-parchment-light relative shrink-0 border border-parchment">
-        {item.image_url && !imgError ? (
-          <Image
-            src={item.image_url}
-            alt={item.title || 'Product'}
-            fill
-            sizes="80px"
-            onError={() => setImgError(true)}
-            className="object-cover"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-slate-muted">
-            <PackageOpen className="w-6 h-6 stroke-1 text-caramel/65" />
-          </div>
-        )}
+        <SafeProductImage
+          src={item.image_url}
+          alt={item.title || 'Product'}
+          sizes="80px"
+          className="object-cover"
+        />
         {isGifted && (
           <div className="absolute inset-0 bg-[#233C4B]/45 backdrop-blur-xs flex items-center justify-center">
             <span className="text-[10px] font-bold badge-olivine px-2 py-0.5 rounded-full uppercase tracking-wider">
@@ -797,101 +961,113 @@ function SortableItem({
             {item.title || 'Untitled Wish'}
           </h3>
 
-          {isGifted && (
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-spruce bg-spruce-light px-2 py-0.5 rounded-full border border-spruce/30">
-              <CheckCircle2 className="w-3 h-3 text-spruce" />
-              Gifted
+          {item.priority === 'most_wanted' && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold badge-sun">
+              <Star className="w-2.5 h-2.5" aria-hidden="true" />
+              <span>Most Wanted</span>
             </span>
           )}
-          {/* Hide reservation status pill when Surprise Mode is active so surprises aren't spoiled */}
-          {isReserved && !isGifted && !surpriseMode && (
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-ribbon bg-ribbon-light px-2 py-0.5 rounded-full border border-ribbon/35">
-              <Sparkles className="w-3 h-3 text-ribbon" />
+
+          {isGifted && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold badge-olivine border border-[#A0C382]">
+              <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+              <span>Received</span>
+            </span>
+          )}
+
+          {isReserved && !surpriseMode && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold badge-sun">
               <span>Reserved</span>
+            </span>
+          )}
+
+          {isReserved && surpriseMode && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-parchment-light text-slate-muted border border-parchment">
+              <Sparkles className="w-2.5 h-2.5 text-caramel" aria-hidden="true" />
+              <span>Surprise Active</span>
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 text-xs text-slate-muted flex-wrap">
+        <div className="flex items-center gap-2.5 text-xs text-slate-muted flex-wrap">
           {formattedPrice && (
-            <span className="font-semibold text-ink font-mono">{formattedPrice}</span>
+            <span className="font-mono font-semibold text-caramel tabular-nums">
+              {formattedPrice}
+            </span>
           )}
+
           {item.category && item.category !== 'All Gifts' && (
             <span
-              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${categoryTheme.badgeClass}`}
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${categoryTheme.badgeClass}`}
             >
               <span className={`w-1.5 h-1.5 rounded-full ${categoryTheme.dotClass}`} />
               <span>{item.category}</span>
             </span>
           )}
-          {item.product_url && item.product_url !== 'https://wishlink.me' && (
+
+          {safeStoreUrl && safeStoreUrl !== 'https://wishlink.me' && safeStoreUrl !== 'https://wishlink.me/' && (
             <a
-              href={item.product_url}
+              href={safeStoreUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-caramel hover:text-ink transition-colors"
+              className="inline-flex items-center gap-1 text-[11px] hover:text-ink underline underline-offset-2 transition-colors"
             >
-              <span>Store Link</span>
-              <ExternalLink className="w-3 h-3" />
+              <span>Store link</span>
+              <ExternalLink className="w-3 h-3 text-caramel" aria-hidden="true" />
             </a>
           )}
         </div>
       </div>
 
-      <div className="flex items-center gap-1 shrink-0">
-        <button
-          type="button"
-          onClick={onEdit}
-          title="Edit item details"
-          aria-label="Edit item details"
-          className="p-2 text-slate-muted hover:text-ink hover:bg-parchment-light rounded-xl transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
-        >
-          <Pencil className="w-4 h-4" />
-        </button>
+      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        {isGifted && (
+          <button
+            type="button"
+            onClick={() => onToggleHide(item.id)}
+            title={isIndividuallyHidden ? 'Show item' : 'Hide gifted item from view'}
+            aria-label={isIndividuallyHidden ? 'Show item' : 'Hide gifted item from view'}
+            className="p-2 rounded-xl text-slate-muted hover:text-ink hover:bg-parchment-light transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
+          >
+            <EyeOff className="w-4 h-4" aria-hidden="true" />
+          </button>
+        )}
 
         <button
           type="button"
-          onClick={() => onToggleHide(item.id)}
-          title={isIndividuallyHidden ? 'Show item' : 'Hide from studio view'}
-          aria-label={isIndividuallyHidden ? 'Show item' : 'Hide from studio view'}
-          className="p-2 text-slate-muted hover:text-ink hover:bg-parchment-light rounded-xl transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
+          onClick={onEdit}
+          title="Edit item"
+          aria-label="Edit item"
+          className="p-2 rounded-xl text-slate-muted hover:text-ink hover:bg-parchment-light transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
         >
-          {isIndividuallyHidden ? (
-            <Eye className="w-4 h-4 text-caramel" />
-          ) : (
-            <EyeOff className="w-4 h-4" />
-          )}
+          <Pencil className="w-4 h-4" aria-hidden="true" />
         </button>
 
         {confirmDeleteId === item.id ? (
           <div className="flex items-center gap-1 bg-ribbon-light p-1 rounded-xl border border-ribbon/35">
-            <span className="text-[10px] text-ribbon font-semibold px-1 max-w-[170px] leading-tight">
-              {isReserved ? 'Active gifter reservation will be cancelled. Delete?' : 'Delete?'}
-            </span>
             <button
               type="button"
               onClick={() => onDelete(item.id)}
               className="px-2 py-1 rounded-lg bg-[#FF7D2D] text-[#142530] text-[10px] font-bold hover:bg-[#FF8F4A] cursor-pointer"
             >
-              Yes
+              Delete
             </button>
             <button
               type="button"
               onClick={() => setConfirmDeleteId(null)}
               className="px-2 py-1 rounded-lg bg-surface-paper text-ink text-[10px] font-semibold border border-parchment cursor-pointer"
             >
-              No
+              Cancel
             </button>
           </div>
         ) : (
           <button
             type="button"
             onClick={() => setConfirmDeleteId(item.id)}
-            title="Delete item"
-            aria-label="Delete item"
-            className="p-2 text-slate-muted hover:text-ribbon hover:bg-ribbon-light rounded-xl transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
+            title="Remove item"
+            aria-label="Remove item"
+            className="p-2 rounded-xl text-slate-muted hover:text-ribbon hover:bg-ribbon-light transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
       </div>

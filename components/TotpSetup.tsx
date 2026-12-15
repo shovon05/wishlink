@@ -143,26 +143,30 @@ export default function TotpSetup({
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      // Fallback
+      // Clipboard fallback
     }
   }
 
   if (loading) {
     return (
       <div className="paper-tag rounded-3xl p-6 text-xs text-slate-muted bg-surface-paper border border-parchment">
-        Checking Two-Factor Authentication status...
+        Checking Two-Factor Authentication status…
       </div>
     )
   }
+
+  const qrImgSrc = qrCode.startsWith('data:image')
+    ? qrCode
+    : `data:image/svg+xml;utf-8,${encodeURIComponent(qrCode)}`
 
   return (
     <div className="paper-tag rounded-3xl p-6 sm:p-7 space-y-5 bg-surface-paper border border-parchment">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-base font-serif font-bold text-ink flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-caramel stroke-[2.2]" />
+          <h3 className="text-base font-serif font-bold text-ink flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-caramel stroke-[2.2]" aria-hidden="true" />
             <span>Authenticator App (TOTP 2FA)</span>
-          </h2>
+          </h3>
           <p className="text-xs text-slate-muted mt-1 leading-relaxed">
             Standard RFC 6238 time-based one-time passcodes compatible with Google Authenticator,
             1Password, Bitwarden, and Aegis.
@@ -208,8 +212,12 @@ export default function TotpSetup({
       )}
 
       {successMsg && (
-        <div className="p-3.5 rounded-2xl bg-spruce-light border border-spruce/30 text-spruce text-xs font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-3.5 rounded-2xl bg-spruce-light border border-spruce/30 text-spruce text-xs font-semibold flex items-center gap-2"
+        >
+          <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{successMsg}</span>
         </div>
       )}
@@ -217,7 +225,7 @@ export default function TotpSetup({
       {isEnrolled ? (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-spruce-light/70 border border-spruce/30">
           <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="w-4 h-4 text-spruce shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-spruce shrink-0" aria-hidden="true" />
             <div>
               <p className="text-xs font-semibold text-spruce">Active &amp; Verified</p>
               <p className="text-[11px] text-slate-muted">
@@ -234,7 +242,7 @@ export default function TotpSetup({
                 disabled={actionLoading}
                 className="px-2.5 py-1 rounded-lg bg-[#FF7D2D] text-[#142530] text-[11px] font-bold hover:bg-[#FF8F4A] cursor-pointer"
               >
-                {actionLoading ? 'Removing...' : 'Yes, Disable'}
+                {actionLoading ? 'Removing…' : 'Yes, Disable'}
               </button>
               <button
                 type="button"
@@ -262,26 +270,15 @@ export default function TotpSetup({
           </p>
 
           <div className="p-3 bg-white rounded-2xl border border-parchment shadow-2xs">
-            {qrCode.startsWith('data:image') ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={qrCode}
-                alt="Authenticator QR Code"
-                className="w-[166px] h-[166px] object-contain"
-              />
-            ) : qrCode.startsWith('<svg') ? (
-              <div
-                className="w-[166px] h-[166px] flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
-                dangerouslySetInnerHTML={{ __html: qrCode }}
-              />
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={`data:image/svg+xml;utf-8,${encodeURIComponent(qrCode)}`}
-                alt="Authenticator QR Code"
-                className="w-[166px] h-[166px] object-contain"
-              />
-            )}
+            {/* Render QR via <img> data URI instead of raw SVG DOM injection */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={qrImgSrc}
+              alt="Authenticator QR Code"
+              width={166}
+              height={166}
+              className="w-[166px] h-[166px] object-contain"
+            />
           </div>
 
           <div className="w-full space-y-1">
@@ -293,22 +290,29 @@ export default function TotpSetup({
               <button
                 onClick={copySecret}
                 type="button"
+                aria-label="Copy secret key"
                 className="p-1.5 text-slate-muted hover:text-ink bg-parchment-light rounded-lg transition-colors cursor-pointer"
                 title="Copy secret key"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-spruce" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? (
+                  <Check className="w-3.5 h-3.5 text-spruce" aria-hidden="true" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
               </button>
             </div>
           </div>
 
           <div className="w-full space-y-3 pt-2">
             <div>
-              <label className="block text-xs font-semibold text-ink mb-1.5 text-center">
+              <label htmlFor="totp-verify-code" className="block text-xs font-semibold text-ink mb-1.5 text-center">
                 Enter 6-digit confirmation code
               </label>
               <input
+                id="totp-verify-code"
                 type="text"
                 inputMode="numeric"
+                autoComplete="one-time-code"
                 maxLength={6}
                 value={verifyCode}
                 onChange={(e) => setVerifyCode(e.target.value.replace(/[^0-9]/g, ''))}
@@ -330,9 +334,9 @@ export default function TotpSetup({
                 onClick={handleVerify}
                 disabled={actionLoading || verifyCode.length !== 6}
                 type="button"
-                className="posh-button-primary flex-1 py-2.5 rounded-xl text-xs font-semibold transition-all shadow-xs cursor-pointer disabled:opacity-40"
+                className="posh-button-primary flex-1 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-xs cursor-pointer disabled:opacity-40"
               >
-                {actionLoading ? 'Verifying...' : 'Verify & Activate 2FA'}
+                {actionLoading ? 'Verifying…' : 'Verify & Activate 2FA'}
               </button>
             </div>
           </div>
@@ -347,12 +351,15 @@ export default function TotpSetup({
           >
             {actionLoading ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Generating QR Key...</span>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                <span>Generating QR Key…</span>
               </>
             ) : (
               <>
-                <KeyRound className="w-3.5 h-3.5 stroke-[2.2] text-[#FAC846] dark:text-[#142530]" />
+                <KeyRound
+                  className="w-3.5 h-3.5 stroke-[2.2] text-[#FAC846] dark:text-[#142530]"
+                  aria-hidden="true"
+                />
                 <span>Enable Authenticator 2FA</span>
               </>
             )}

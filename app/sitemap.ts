@@ -1,7 +1,8 @@
 import { MetadataRoute } from 'next'
+import { getSafeSiteUrl } from '@/lib/url-utils'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://wishlink.me'
+  const baseUrl = getSafeSiteUrl().origin
   const lastModified = new Date()
 
   return [
@@ -20,8 +21,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: `${baseUrl}/demo`,
       lastModified,
-      changeFrequency: 'weekly',
-      priority: 0.8,
+      changeFrequency: 'monthly',
+      priority: 0.3,
     },
     {
       url: `${baseUrl}/privacy`,
